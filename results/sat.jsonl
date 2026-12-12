@@ -1,0 +1,3 @@
+{"n": 5, "r": 3, "b": 3, "status": "SAT", "encode_seconds": 0.0, "solve_seconds": 0.0, "vars": 10, "clauses": 20, "verified": true, "detail": "valid 2-colouring of K5: no red K3, no blue K3 => R(3,3) > 5", "total_seconds": 0.0}
+{"n": 6, "r": 3, "b": 3, "status": "UNSAT", "encode_seconds": 0.0, "solve_seconds": 0.0, "vars": 15, "clauses": 40, "implies": "R(3,3) <= 6", "total_seconds": 0.0}
+{"n": 24, "r": 4, "b": 5, "status": "SAT", "encode_seconds": 0.2, "solve_seconds": 250.1, "vars": 276, "clauses": 53130, "verified": true, "detail": "valid 2-colouring of K24: no red K4, no blue K5 => R(4,5) > 24", "total_seconds": 250.3}
