@@ -2039,3 +2039,34 @@ sao classicas em design theory e em construcoes de grafos C4-livres.
 identidade por tras antes de celebrar ou de desistir.** Aqui `n*maxSidon` nao e'
 uma heuristica que as vezes funciona: e' a construcao de plano projetivo, e ela
 ser otima em `q^2+q+1` e' uma propriedade da geometria, nao do meu codigo.
+
+---
+
+## L80. META: `docs/LICOES.md` tem DUAS series de numeracao sobrepostas -- e nao vou fingir que nao
+
+Estado medido do arquivo: 46 cabecalhos `## L<numero>`, mas o maximo e' L148.
+Series presentes:
+- **L73..L79** -- serie desta linha de trabalho (cap set -> zarankiewicz)
+- **L120..L148** -- serie de outra linha (C5/overlap de Erdos, codigos de
+  cobertura, T0/temperatura)
+
+Elas se intercalam por ordem de insercao, nao por numero. A L77 (cap set) aparece
+na linha 1406 e a L135 na 1474; a L79 (zarankiewicz) esta' no fim, depois da L148.
+
+### Por que isso importa
+Uma licao e' lida em contexto. `L141` ("verifique se o limite e' de
+discretizacao") e `L78` ("a familia tem teto exato n*maxSidon") sao a MESMA
+regra aplicada a dominios distintos -- e quem ler o arquivo em sequencia numerica
+vai achar que a segunda nao existe.
+
+### O que faco, e o que NAO faco
+- **Nao renumero nada.** Renumerar 46 licoes quebraria toda referencia existente
+  (`docs/PRODUTO-ALGEBRICO.md`, notas do vault, mensagens antigas).
+- **Adiciono este cabecalho** para que o proximo leitor saiba que a numeração
+  nao e' cronologica.
+- **Referencias passam a ser por titulo** quando cruzam as duas series.
+
+### Regra
+**Numeracao sequencial em arquivo append-only nao sobrevive a sessoes paralelas.**
+Se o arquivo vai crescer por meses, o identificador tem de ser estavel e a
+ordem tem de ser explicita (data, ou um indice no topo), nao inferida do numero.
