@@ -1402,3 +1402,71 @@ que ela precisa passar primeiro: o que garante tamanho >= 112?
 
 Antes de implementar: calcular o teto da construcao eliptica. Se for < 112,
 nao vale escrever o codigo.
+
+## L77. CORRECAO: r_3(6)=112 e' EXATO, nao "melhor conhecido" -- e cap set n<=6 nao tem recorde possivel
+
+Eu escrevi de memoria "112 e' melhor conhecido, limite 112<=r<=114". **Errado.**
+Verificado em leapsinbounds.org/constants/cap-set-6/, Delft (TU) e arXiv 1809.05117:
+
+```
+n    menor   maior   status
+1      2       2     EXATO
+2      4       4     EXATO
+3      9       9     EXATO
+4     20      20     EXATO
+5     45      45     EXATO
+6    112     112     EXATO
+7    236     291     ABERTO (gap 55)
+8    496     771     ABERTO (gap 275)
+9   1064    2070     ABERTO
+10  2240    5619     ABERTO
+```
+
+Provas dos dois lados em n=6:
+- `>= 112`: Calderbank & Fishburn 1994 (construcao)
+- `<= 112`: **Potechin 2008**, *Maximal caps in AG(6,3)* -- mostrou que 113 e 114
+  nao existem. Fechou o gap de Bierbrauer-Edel 2002 (que era <=114).
+
+### O que isso invalida no meu proprio trabalho
+O `OTIMO = {3:9, 4:20, 5:45, 6:112}` do `records-lab` estava **certo nos
+valores** mas a interpretacao que usei ("72,3% do otimo", "gap de 31 pontos")
+sugeria que havia espaco para crescer em n=6. **Nao ha'.** 112 e' o maximo.
+
+Meu resultado de n=4 (produto+perturbacao = 20/20) e' solido justamente porque
+20 **e'** o maximo. Em n=6 nada pode passar de 112, e 112 exige a construcao
+de Hill -- nao um gerador.
+
+### Onde esta' o espaco real, e o que o FunSearch fez
+Nature 2023 (FunSearch), tabela de cap sets:
+
+```
+        n=3  4   5    6    7    8
+melhor   9   20  45   112  236  496
+FunSearch 9  20  45   112  236  512
+```
+
+FunSearch **empatou** em n=3..7 e **melhorou apenas em n=8** (496 -> 512). Um
+caso em seis. Isso e' a calibragem honesta de expectativa: o metodo
+gerador+verificador nao e' magico, ele acerta onde ha' espaco estrutural
+inexplorado.
+
+### Regra (a mesma da L71/L72, generalizada)
+**Antes de escolher um alvo por "gap", verificar se o gap existe.** Um numero
+citado de memoria como "melhor conhecido" pode ser um valor exato provado. A
+diferenca decide se o projeto tem alvo ou nao.
+
+Consultar a fonte antes de declarar alvo:
+- `leapsinbounds.org/constants/<nome>/` da' lower bound, upper bound e a data
+  de cada um, com certificados.
+- Se `lower == upper`: **fechado**. Nenhum gerador melhora.
+- Se `lower < upper`: aberto, e o tamanho do gap diz quanto ha' a ganhar.
+
+### Consequencia para a proxima decisao
+`r_3(7) = 236` (nao 236<=r<=291 como eu disse antes de verificar -- o 236 e'
+o menor, o 291 o maior; o gap e' real mas o FunSearch nao o fechou).
+`r_3(8) = 496` com maximo 771, e o FunSearch subiu para 512. **n=8 e' o unico
+ponto onde um gerador ja' melhorou o melhor conhecido.**
+
+Antes de escrever qualquer codigo para n=7/n=8: verificar o teto da construcao
+que eu vou usar (L76). Produto de caps em n=8: r3(4)*r3(4) = 20*20 = 400 < 496.
+Fechado tambem. Precisa de construcao nao-produto.

@@ -1,0 +1,41 @@
+{
+  "controles_ok": true,
+  "formula": "bound = 1 - (2/n)*min_k sum_i h_i h_{i+k}, sum h_i = n/2",
+  "alvo_2026": 0.38085562833194947,
+  "recorde_2016": 0.380927,
+  "historico": [
+    [
+      "Erdos 1955",
+      0.5
+    ],
+    [
+      "Haugland 1996",
+      0.382002
+    ],
+    [
+      "Haugland 2016",
+      0.380927
+    ],
+    [
+      "AlphaEvolve 2025",
+      0.380924
+    ],
+    [
+      "TTT-Discover 2026",
+      0.380876
+    ],
+    [
+      "Together AI 2026",
+      0.380871
+    ],
+    [
+      "SimpleTES 2026",
+      0.380868
+    ],
+    [
+      "Samar 2026",
+      0.3808556283
+    ]
+  ],
+  "limite": "upper only; lower exige programa dual (White 2023)"
+}

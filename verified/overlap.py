@@ -101,7 +101,8 @@ def main():
     ]
     for h, desc in invalidos:
         b, m, lag, val, mot = bound_exato(h)
-        print(f"    h={[str(x) for x in h]:<28} valido={val}  {mot}")
+        hs = str([str(x) for x in h])
+        print(f"    h={hs:<30} valido={val}  {mot}")
 
     print()
     print("  [controle 3] a familia de degraus reproduz o bound trivial e")
