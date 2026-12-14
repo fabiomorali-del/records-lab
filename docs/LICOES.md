@@ -2683,3 +2683,35 @@ regime estava errada.
 Regra: **antes de concluir "o problema e' estrutural" a partir de uma medicao,
 verificar `git log` do intervalo recente.** Se houve commits nos ultimos
 minutos, o que eu medi pode ser um transiente, nao um estado.
+
+## L124. Levantamento denso: 3 denominadores que reorganizam o problema
+
+Mapa completo em `docs/METODOS.md`. O que sobrou depois de atravessar 5
+familias de metodo (busca local, programacao matematica exata, LP dual,
+SDP/hierarquias, construcoes algebricas):
+
+**D3 -- simetria e' o unico recurso que ajuda os dois lados.** Aut(q,n) age em
+codigos (reduz o espaco de busca) e em vetores duais (bloca a matriz do PSD). E'
+por isso que aparece tanto em Marosi (seeding) quanto em Gijswijt-Polak
+(Lasserre). Nao e' coincidencia de duas literaturas: e' a mesma alavanca.
+
+**D5 -- o gargalo nao e' achar nem provar, e' a interface.** Busca local nunca
+prova; SAT prova mas nao acha em espaco grande. Todo tempo perdido neste repo
+foi gasto tentando fazer uma coisa fazer as duas (pedir UNSAT quando so' se
+precisava de construcao -- L122, e' o exemplo exato: 17,8 s por subespaco
+viraram 5 ms depois de separar os papeis).
+
+**D7 -- reduzir e levantar e' o padrao vencedor.** LNS reduz a janela, SAT
+reduz por propagacao, simetria reduz por orbita, minha reducao por quociente
+reduz por subespaco. Todo metodo que funciona em escala e' uma reducao seguida
+de levantamento, nunca busca no espaco cheio.
+
+**D8 -- a lacuna real do campo.** Nenhum dos papers de 2025-2026 tem um gerador
+de ESTRUTURA no laco; todos otimizam CONJUNTOS. E' exatamente onde
+FunSearch/AlphaEvolve operam e onde um LLM tem trabalho nao trivial. Nao e'
+"usar IA para buscar mais rapido" -- e' usar IA para propor a forma.
+
+Corrigido tambem o que eu tinha errado no levantamento anterior: o lado
+INFERIOR nao esta' exposto. Gijswijt & Polak (2504.01932v2, revisado jun/2026)
+registram novos bounds inferiores em faixa ampla com Lasserre + simetria. O que
+ficou exposto e' o lado SUPERIOR (Marosi, ago/2026) -- e a interface.
