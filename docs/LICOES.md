@@ -1470,3 +1470,56 @@ ponto onde um gerador ja' melhorou o melhor conhecido.**
 Antes de escrever qualquer codigo para n=7/n=8: verificar o teto da construcao
 que eu vou usar (L76). Produto de caps em n=8: r3(4)*r3(4) = 20*20 = 400 < 496.
 Fechado tambem. Precisa de construcao nao-produto.
+
+## L135. "Calibrar T0 por taxa de aceitacao" e' FALSO aqui — e o regime frio vence
+
+A L134 mandou calibrar T0 por criterio independente do tamanho. Usei taxa de
+aceitacao inicial ~50%. **O criterio nao e' satisfazivel neste problema:**
+
+    T0      taxa de aceitacao inicial
+    0.3     0.159
+    0.5     0.165
+    0.8     0.211
+    1.2     0.269
+    2.0     0.294
+    3.0     0.334
+    5.0     0.396     <- nem em T0=5 chega a 0.5
+
+O modelo de aceitacao `exp(d/T)` com `d` inteiro em unidades de conflito faz
+com que, com T grande, metade dos movimentos seja aceita por serem nao
+piorantes (`d >= 0`), e a outra metade tem `|d|` grande demais para qualquer T
+razoavel compensar. A taxa assintota em ~0.4 e nao existe T0 que de' 50%.
+
+**E o resultado desmente o proprio criterio:**
+
+    T0=0.3 (taxa 0.159) -> max 83    <- melhor, medido na L133
+    T0=5.0 (taxa 0.396) -> max 33    <- "mais calibrado", muito pior
+
+Com T0=5.0, a familia de scores toda colapsou:
+
+    f1 max=33  f2 max=33  f3 max=26  f4 max=23  f5 max=33  f6 max=26
+
+**Nenhuma estrutura de score supera o baseline** (ganho +0 na metrica unica).
+Diferenca entre estruturas: 10 pontos. Diferenca entre T0=0.3 e T0=5.0: **50
+pontos**.
+
+**Conclusao em tres camadas, todas negativas, todas com custo registrado:**
+1. A estrutura de score nao e' o gargalo (L134, L135) — 6 familias, 0 ganho.
+2. A temperatura domina qualquer estrutura (L134) — 69 pontos vs 12.
+3. O criterio de calibracao de temperatura por aceitacao e' inaplicavel aqui
+   (L135), e o regime que ele reprovaria (frio) e' o melhor.
+
+**Onde a parede esta' de verdade:** em n=6 o recozimento com qualquer destas
+estruturas satura em 33-83 dependendo de T0, contra otimo 112. A busca e'
+o problema, nao o objetivo. Trocar a ESTRUTURA do score nao move; trocar a
+TEMPERATURA move 50 pontos e ainda fica longe.
+
+**Custo total deste eixo:** ~7,5 core-hora (L131 3,2 + L133 1,5 + L134 0,05 +
+L135 ~1,4 + controle 0,5 + calibracoes). Resultado: **nenhum ganho verificado
+sobre o estado da arte local (83 em n=6, contra 112 do otimo provado).**
+
+**Regra:** quando tres parametros (temperatura, estrutura, orcamento) interagem
+e a variancia de um excede o efeito dos outros por 5x, nao ha' experimento de
+fator unico possivel sem instrumento reprodutivel. A ordem correta e':
+(1) instrumento deterministico, (2) medir variancia de mesma-semente,
+(3) so' entao variar um fator. Eu fiz na ordem inversa nas L131-L134.
