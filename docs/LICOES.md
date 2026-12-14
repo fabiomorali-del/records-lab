@@ -1244,3 +1244,99 @@ Consequencia pratica: K_3(6,1) (729 palavras) esta' fora do alcance do SAT
 ingenuo. Precisaria de quebra de simetria por automorfismo de grupo (a bola de
 Hamming e' invariante por permutacao de coordenadas e por translacao em Z_q^n),
 que e' a direcao tecnica correta e ainda nao foi implementada.
+
+## L75. O gerador tinha um invariante oculto que eu nao vi -- e ele explicava o teto
+
+A L74 disse: "o otimo PERTURBA o produto, nao o estende". Escrevi o gerador de
+perturbacao. Ele parou em **18 de 20** em n=4 e falhou a validacao.
+
+### O diagnostico, ponto a ponto
+
+```
+base A x A (16):          fibras [4,4,4,4]
+gerador antigo (18):      fibras [1,1,4,4,4,4]   4 cheias + 2 unitarias
+otimo real (20):          fibras [1,1,1,1,4,4,4,4]  4 cheias + 4 unitarias
+```
+
+A diferenca parecia ser "+2 pontos". Nao era. Examinando **quais** fibras:
+
+```
+gerador antigo: cheias em (0,0),(0,1),(1,0),(1,1)   <- exatamente o produto base
+otimo real:     cheias em (0,0),(0,1),(1,0),(2,1)   <- (1,1) migrou para (2,1)
+```
+
+O gerador **preservava as 4 fibras originais do produto**. O otimo **quebra uma
+delas** (`(1,1)` vira tamanho 1) e ganha uma fibra cheia nova em outro lugar.
+
+### O invariante oculto
+"Eu realloco pontos dentro das fibras, mas nunca movo uma fibra cheia de
+posicao." Isso nao estava escrito em lugar nenhum -- nem no meu raciocinio, nem
+no codigo como comentario. Estava so' na estrutura do loop.
+
+### A correcao
+Reescrever o gerador para poder **remover TODAS as fibras cheias e recolocar em
+posicoes novas**. Resultado:
+
+```
+n=4, k=2 fibras migrando, 3 seeds, 400 tentativas cada:
+   [20, 20, 20]   20/20 = 100% do otimo   VERIFICADO
+```
+
+Validacao PASSOU. Antes: 18 (90%). Depois: 20 (100%).
+
+### A regra (quarta aparicao nesta sessao, e a mais util)
+
+**Quando um gerador satura abaixo do otimo, procure o invariante que ele
+preserva sem querer.** Nao e' "o gerador e' fraco" -- e' que ele varre um
+subespaco. Pergunte: o que TODOS os meus candidatos tem em comum que o otimo
+nao tem? No n=4 a resposta era "as 4 fibras cheias ficam no mesmo lugar".
+
+E o teste e' barato: compare a assinatura do melhor candidato com a assinatura
+de um otimo conhecido (n=4 e' enumeravel em 2,7 s). A diferenca aponta o
+invariante.
+
+### Isto e' o mesmo erro que a L18 e a L69, em outra roupa
+```
+L18  k_bar=0 -> o mecanismo de barreira estava desligado
+L69  CPU/REAL -> nao sabia se estava rodando ou esperando
+L74  maximal -> nao sabia se o alvo era um piso ou um teto
+L75  invariante oculto -> nao sabia qual subespaco o gerador varria
+```
+Quatro vezes: **o erro nao estava no resultado, estava no que eu nao sabia que
+estava fixo.**
+
+## L134. O score e' irrelevante comparado a` TEMPERATURA — medido, e corrige o experimento
+
+O teste da camada 1 rodou 6 familias de score, 200k sweeps x 8 seeds, n=6.
+Deu max=14 para `f1` — mas a L133 mediu `f1`=83 com o MESMO orcamento.
+
+**A diferenca era um parametro que eu variei sem notar: T0.**
+L133 usava T0=0.3; o teste da camada 1 usou T0=0.5. Nada mais.
+
+Consequencia: 83 -> 14 causado por T0, enquanto TODAS as seis estruturas de
+score juntas moveram o resultado entre 14 e 26. A variacao por ESTRUTURA e'
+~12 pontos; a variacao por TEMPERATURA e' ~69 pontos. O gerador de score estava
+sendo comparado dentro de um regime onde a temperatura domina tudo.
+
+    f1  lam=1                 max=14   media=11.9
+    f2  lam=1, k=2            max=26   media=21.5   <- melhor
+    f3  lam=1, mu=1e-3        max=14   media=11.5
+    f4  lam=1, rho=0.5        max=18   media=12.1
+    f5  lam=1 (sqrt)          max=19   media=14.0
+    f6  lam=1, nu=1e-2        max=14   media=10.8
+
+**Isto e' o achado do turno, e e' negativo sobre a minha propria arquitetura:**
+a camada 1 (gerador de estrutura de score) so' tem algo a dizer DEPOIS de a
+temperatura estar calibrada. Comparar familias de score em T0 errado e' medir
+o ruido de um parametro com outro.
+
+**Regra dura:** ao comparar estruturas de objetivo num anealer, fixar primeiro
+T0/T1 por um criterio *independente do resultado que se quer medir* (ex.:
+aceitacao inicial ~50%), e so' entao variar a estrutura. Caso contrario a
+comparacao e' confundida. Isto tambem explica a L114: aquela grade de T0/T1/p_add
+foi medida com orcamento por TEMPO (invalido, L132), e portanto pode ter
+escolhido um T0 que so' pareceu bom.
+
+**O que NAO esta' provado:** que nenhuma estrutura de score ajuda. So' esta'
+provado que, neste T0, f2 > f1 por +12 e as outras nao. O experimento correto
+— calibrar T0 primeiro, depois levantar a familia — nao foi rodado ainda.
