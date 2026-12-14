@@ -1203,3 +1203,44 @@ elimina toda a familia "melhorar adicionando".
 Backtracking n=4: 2,7 s (primeiro cap), 146 s (20 caps). Greedy de maximalidade:
 0,1 s. Total abaixo de 3 min de CPU -- contra os 960 s da busca local que
 chegou a 66 em n=6.
+
+## L120. Códigos de cobertura: a decisão exata fecha, e o mapa de escala medido
+
+Construí duas coisas, com a separação exigida entre gerador e verificador.
+
+`covering.py` -- busca local focada + `verify()` em Python puro (enumera Z_q^n,
+`itertools`, sem numpy). Verificador 10/10 nos controles negativos (grau, raio,
+palavra nao coberta). A BUSCA, porem, e' fraca: nao fecha nem K_2(4,1)=4 em 20 s.
+Bug meu no `move_delta` (mascara de saida errada) encontrado comparando contra
+forca bruta em 900 trials -- nao por leitura. Corrigido, 900/900.
+
+`covering_sat.py` -- DECISAO EXATA, que e' o que importa:
+
+    SAT   -> cobertura de tamanho M existe (testemunha verificada)
+    UNSAT -> nenhuma existe ==> K_q(n,R) > M   (PROVA, nao ausencia)
+
+CONTROLES 5/5, cada um com SAT na cota e UNSAT em K-1 (prova de otimalidade):
+    K_2(3,1)=2   K_2(4,1)=4   K_2(5,1)=7   K_2(6,1)=12   K_2(7,1)=16
+    tempos do UNSAT: 0.0 / 0.0 / 0.07 / 30.7 / 212.3 s   (explosao clara)
+
+MAPA DE ESCALA MEDIDO (corte 110 s por instancia):
+    K_2(7,1) M=16   SAT     0.95 s   verificado
+    K_2(7,1) M=15   LIMITE
+    K_2(8,1) M=32   SAT    11.34 s   verificado
+    K_2(8,1) M=31   LIMITE          <- a prova de otimalidade nao sai
+    K_2(9,1) M=62   LIMITE
+    K_3(5,1) M=27   SAT    17.68 s   verificado
+    K_3(5,1) M=26   LIMITE
+    K_3(6,1) M=73   LIMITE
+    K_4(4,1) M=24   LIMITE
+
+**Regra:** a fronteira util desta maquina e' q^n ~ 256 para SAT e q^n ~ 243 para
+o bolao ternario. SAT com M exato fecha rapido; UNSAT (a prova) e' uma ordem de
+magnitude mais caro e morre primeiro. Ou seja: este pipeline ACHA coberturas,
+mas quase nunca PROVA que sao otimas nessa faixa. Para publicar um bound novo e'
+preciso o UNSAT em M-1 -- sem ele o achado e' so' "achei uma de tamanho M".
+
+Consequencia pratica: K_3(6,1) (729 palavras) esta' fora do alcance do SAT
+ingenuo. Precisaria de quebra de simetria por automorfismo de grupo (a bola de
+Hamming e' invariante por permutacao de coordenadas e por translacao em Z_q^n),
+que e' a direcao tecnica correta e ainda nao foi implementada.

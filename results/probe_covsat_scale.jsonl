@@ -166,5 +166,14 @@
   "status": "LIMITE",
   "note": "cortado em 110s",
   "tag": "UNSAT daria prova"
+ },
+ {
+  "q": 3,
+  "n": 6,
+  "R": 1,
+  "M": 73,
+  "status": "LIMITE",
+  "note": "cortado em 110s",
+  "tag": "football pool K_3(6,1) tabela"
  }
 ]
