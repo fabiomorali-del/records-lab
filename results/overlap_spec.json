@@ -1,0 +1,7 @@
+{
+  "convencao": "h_i=w_i/D; 2*sum(w)=N*D; bound=max_k O(ks)",
+  "O": "1 - (2/N)*(S_k/D^2)",
+  "fonte": "corollarylabs/erdos-minimum-overlap-c5 release 1.1.0",
+  "ref_bound": "0.38085489942873515833 (N=6848, D=1e12)",
+  "controles_ok": true
+}

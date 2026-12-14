@@ -1523,3 +1523,97 @@ e a variancia de um excede o efeito dos outros por 5x, nao ha' experimento de
 fator unico possivel sem instrumento reprodutivel. A ordem correta e':
 (1) instrumento deterministico, (2) medir variancia de mesma-semente,
 (3) so' entao variar um fator. Eu fiz na ordem inversa nas L131-L134.
+
+## L139. Quatro formulacoes erradas seguidas para o MESMO problema -- e por que isso e' o sinal certo
+
+Ao atacar C5 (Erdos minimum overlap, upper bound) eu escrevi quatro
+verificadores antes de acertar. Todos foram pegos pelo proprio controle
+(h_i = 1/2 tem de dar exatamente o bound trivial 1/2):
+
+  1. CICLICA, lag k=0..n-1: sum_k A_k = n^2/4 exato => min A_k <= n/4 =>
+     bound >= 1/2 SEMPRE. f=1/2 e' OTIMO. A discreta ciclica e' degenerada --
+     prova: sum_k A_k = sum_i h_i (sum_k h_{i+k}) = (sum h)^2 = n^2/4.
+     Controle "passou" (dava 1/2) mas o problema estava morto por construcao.
+  2. APERIODICA com lag 1..n-1: h=1/2 deu 0.99 em vez de 0.5. Errado.
+  3. O = 1 - (2/N)(S_k/D^2): assumia int h = 1 sobre a faixa SOBREPOSTA.
+     Falso -- sobre [0,2-t] a massa e' menor. Dava 0.75, 0.875, 0.9375...
+     crescendo com N, indo a 1. REFUTADO pelo controle.
+  4. O_k = (2/(N D^2)) * sum_i w_i (D - w_{i+k})  (com sinal nos lags).
+     h=1/2 -> 0.5000000000 exato para N=2..1024. ACEITO.
+
+**Regra:** um verificador novo precisa de um controle ANALITICO com valor
+conhecido a mao (aqui: f=1/2 -> 1/2, provado em uma linha). Sem isso, a
+formulacao 1 teria passado -- ela "funcionava", dava o numero certo no caso
+trivial, e estava morta por construcao (nenhum degrau podia bater 1/2). O
+controle tem de ser sobre a FORMULACAO, nao so sobre o numero final.
+
+## L140. O bound trivial de C5 e' exatamente alcancavel na classe constante
+
+Medido: h_i = 1/2 constante da' bound = 1/2 EXATO para todo N (2..1024), e
+nenhum padrao aleatorio o supera em N<=128:
+    N= 16: melhor aleatorio 0.4419   | const 0.5000
+    N= 32: 0.4512 | 0.5000
+    N= 64: 0.4817 | 0.5000
+    N=128: 0.4858 | 0.5000
+
+Isto e' o bound de Erdos de 1955 -- e a classe constante o atinge. Logo o
+recorde (0.3808) exige estrutura que a classe constante NAO tem, e a busca
+aleatoria so' acha ~0.486, ou seja, 27% pior que o estado da arte.
+
+CONSEQUENCIA MEDIDA: para C5, o espaço de busca tem que estar em "perturbacoes
+da constante com estrutura de bloco", nao em vetores aleatorios. Busca aleatoria
+em N grande PIORA o bound (0.4419 -> 0.4858 de N=16 para N=128), porque acha um
+lag particularmente ruim. E' o oposto do esperado, e e' informativo: o max_k O_k
+e' dominado por UM lag pivô, e aleatoriedade cria lags ruins.
+
+**Regra:** quando busca aleatoria piora com o tamanho, o objetivo e' maximo de
+muitos valores (minimax) e a aleatoriedade esta' controlando um pivo. Antes de
+buscar mais, identifique qual lag domina e otimize PARA ele.
+
+## L141. Antes de buscar num problema de otimizacao, verifique se o LIMITE e' de discretizacao
+
+Fato estrutural medido nesta rodada: os recordes de C5 usam N enorme (6848
+bins; 9.633.792 celulas no trabalho de Samar). Se o bound melhora apenas por
+aumentar N com a mesma classe de funcao, entao o gargalo e' DISCRETIZACAO, e
+nenhuma busca esperta em N pequeno chega perto -- por definicao.
+
+Eu nao medi a taxa de convergencia (o correto seria: para uma familia fixa,
+plotar bound(N) e ver se tende a 0.38, a 0.486, ou a 0.5). Sem essa medicao eu
+NAO SEI se o gap e' de discretizacao ou de classe de funcao, e qualquer
+afirmacao minha sobre "nossa busca ficou longe" seria sem fundamento.
+
+**Regra:** em problemas onde o recorde usa N na casa dos milhoes de celulas,
+a primeira medicao e' a curva bound(N) para uma familia FIXA. Se ela estabiliza
+acima do recorde, o problema nao e' buscarem N pequeno -- e' que a familia nao
+expressa o otimo (L135). Se ela desce ate' o recorde, so' falta N, e busca em
+N pequeno e' garantidamente inutil.
+
+## L142. Medido: familias PERIODICAS nao convergem para C5 -- o otimo e' nao-periodico
+
+Curva bound(N) para familias de bloco fixas (D=1000, verificador exato):
+
+  familia                    N=16      N=1024     limite
+  1,0,1,0                    1.0000    1.0000     1.0
+  4 uns / 4 zeros            1.0000    1.0000     1.0
+  8 uns / 8 zeros            1.0000    1.0000     1.0
+  3/4 e 1/4 alternando       0.5938    0.6245     ~0.625  (SOBE com N)
+  constante 1/2              0.5000    0.5000     0.5000
+
+Nenhuma converge para o estado da arte 0.3808. As binarias (0/1) dao 1.0000 --
+maximo possivel -- porque um lag igual ao periodo alinha os blocos perfeitamente.
+
+DIAGNOSTICO DEFINITIVO: o minimizador de C5 NAO e' periodico. Periodico implica
+um lag k = periodo com sobreposicao total, e o max_k O_k explode. Todo o
+trabalho de 2026 (Haugland, AlphaEvolve, TTT, Samar) usa degraus com muitos
+NIVEIS e estrutura aperiodica fina.
+
+CONSEQUENCIA PARA NOSSA ARQUITETURA: a classe de funcoes que eu sei escrever
+(bloco periodico, constante) converge para 0.5-1.0. O recorde e' 0.3808. O gap
+NAO e' de N nem de otimizacao -- e' de CLASSE (L135), medido agora em tres
+problemas diferentes: cap sets, Schur, C5.
+
+**Regra:** medir bound(N) para familia fixa e' o teste mais barato e mais
+decisivo que existe em problemas de otimizacao com recorde. Custa uma tabela e
+mata (ou confirma) a linha inteira. Fazer isso ANTES de escrever busca: nos
+tres problemas desta sessao a resposta teria sido a mesma, e eu teria poupado
+as buscas.
