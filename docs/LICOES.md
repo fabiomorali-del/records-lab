@@ -733,3 +733,35 @@ parede de **escala do recozimento**. 84 contra 112 com 8 reinicios de 15 s
 sugere que o problema e' o numero de reinicios e o tempo por reinicio, nao a
 representacao. Isso e' falsificavel e barato: dobrar reinicios e tempo deve
 mover 84 para cima se a hipotese for verdadeira.
+
+## L131. A parede em n=6 e' de ESCALA, mas a escala e' logaritmica — medido
+
+A L130 deixou uma previsao falsificavel: se 84 e' sub-exploracao, mais recurso
+deve mover para cima. Medido (36 nucleos reais, `--restarts` e `--secs`):
+
+    config                      melhor   reinicios (distribuicao)
+    n=6  60s x  8 reinicios       84     [84,84,83,83,83,83,83,82]
+    n=6  60s x 36 reinicios       89     [89,85,84,84,84,84,83...82]
+    n=6 240s x 36 reinicios       92     [...]
+
+**A hipotese sobrevive: sobe.** 84 -> 89 -> 92, monotono nas duas dimensoes de
+recurso. Nao e' representation wall: o score `|S| - lambda*conflitos` continua
+achando conjuntos maiores com mais tempo e mais reinicios.
+
+**Mas a taxa e' o problema.** De 60s para 240s (4x o tempo, 36 reinicios) o
+ganho foi +3 pontos. Assumindo logaritmico, para sair de 92 e chegar a 112
+(otimo) seriam necessarios ~20x mais tempo -- e cada reinicio custa 240s. A
+distribuicao e' de CAUDA PESADA: a maioria dos 36 reinicios fica em 82-85, e
+apenas outliers raros chegam a 89-92. Ou seja, o retorno vem de **n raro de
+reinicios sortudos**, nao de refinamento gradual -- o que favorece muitos
+reinicios curtos sobre poucos longos.
+
+**Leitura honesta:** em n=6 o pipeline NAO bate 112 e nao vai bater por escala
+de tempo no hardware local. A distancia 92 vs 112 e' 20 pontos, e a curva diz
+que isso custa mais do que a maquina tem. Isso e' informacao real sobre o
+tamanho da parede -- exatamente o que o experimento deveria medir.
+
+**Descoberta lateral com valor pratico:** a distribuicao de reinicios e' o dado
+util, nao o maximo. 34 de 36 reinicios em 82-85 com 1 em 89 diz que o
+recozimento satura rapido e a variancia entre sementes e' o sinal. Proxima vez:
+medir a CAUDA (quantos reinicios excedem X) em vez de so' o melhor.
