@@ -593,3 +593,85 @@ novo a licao "procure o teto do espaco antes do metodo". Os recordes de
 grau-diametro vem de grupos NAO abelianos (metaciclicos, simple groups) e de
 voltage graphs, que e' onde a estrutura permite diametro menor para a mesma
 ordem.
+
+## L130. Schur S(6): o alvo escolhido DEPOIS de procurar unicidade (o oposto de L125)
+
+Escolha da proxima linha, aplicando L126 antes de propor:
+  verificacao  : O(N^2) em inteiros exatos, completa, sem meio-termo
+  certificado  : a propria particao (construida, nao deduzida)
+  unicidade    : NAO existe teorema de unicidade para S(6) -- ao contrario dos
+                 112-caps (L126). O valor esta' num intervalo de 1291.
+  estado       : 536 (2000) -> 537 (out/2026) -> 538 (nov/2026) ->
+                 545 (certificado 12/dez/2026, 2 dias antes desta sessao).
+                 Teto publicado 1836. Aberto, e MOVENDO-SE agora.
+
+Contraste deliberado com cap sets: la' a unicidade matou a linha; aqui o valor
+e' desconhecido e o recorde acabou de mudar 3 vezes em 2 meses. E' o perfil que
+L129 pediu.
+
+**Regra:** ao escolher linha, procure PRIMEIRO "uniqueness theorem <problema>".
+Se existir, o alvo e' fechado por construcao (L126). Se nao, e houver movimento
+recente no recorde, e' convite.
+
+## L131. Controle de Schur: k=3 e k=4 passam; k=5 expoe o limite do DFS cru
+
+Arbitro (verified/schur.py) -- controles: S(1)=1, S(2)=4, S(3)=13 (particoes
+otimas verificadas) + controle NEGATIVO (1+1=2 monocromatico, rejeitado --
+Schur permite x=y, entao {1} sozinho ja' falha). Todos passaram.
+
+Busca (verified/schur_busca.py):
+  k=3, N=13 : ACHOU, 141 nos, 0.0s   -> 100% do provado  CONTROLE PASSOU
+  k=4, N=44 : ACHOU, 6.316.667 nos, 19.8s -> 100%       CONTROLE PASSOU
+  k=5, N=60 : NAO achou em 85.077.657 nos / 420s        CONTROLE FALHOU
+
+A explosao de k=4 (6.3M nos) para k=5 (>85M sem solucao a N=60) e' o fato duro:
+DFS cru nao escala, e e' exatamente por isso que Heule precisou de SAT
+massivamente paralelo + prova DRAT de 2 PB para S(5)=160.
+
+NOTA: a primeira versao de schur_busca.py usava "restarts" que reexploravam a
+MESMA arvore (rng.shuffle na ordem das cores nao muda a arvore, so' a ordem).
+Chegou a 43/44 -- perto, mas o defeito era do restart, nao da busca. Trocado por
+DFS puro: 44/44 em 19.8s.
+
+**Regra:** restart que reexplora a mesma arvore nao e' restart, e' reordenacao.
+Se o resultado fica perto mas nao exato, suspeite do reinicio antes do algoritmo.
+
+## L132. A simetria de Schur e' a REFLEXAO, e eu testei-a fora do dominio (L115 de novo)
+
+Implementei duas simetrias e calibrei nos valores provados:
+  [A] reflexao  c(i) = c(N+1-i)
+  [B] multiplicativa  c(i) = c(i*p mod (N+1)),  p coprimo
+
+Resultado de [B] em k=3, N=13: dos p coprimos com 14, APENAS p=13 (= -1 mod 14)
+funciona. Isto e', a "multiplicativa" de Heule e' a REFLEXAO quando p = -1.
+As outras orbitas sao fortes demais e nao admitem particao.
+
+Resultado de [A]: k=3 chega a 13 (44 nos, contra 141 da busca livre) -> a
+reflexao e' VALIDA e COMPENSA. Em k=4 nao passou de 12 (testado ate' 5e6 nos
+por N).
+
+MEU ERRO: rodei o laco comecando em N=2 e reportei "reflexao alcanca 0". Em N=2,
+1 e 2 sao espelhos (c(1)=c(2)), mas 1+1=2 exige cores diferentes -- N=2 esta'
+FORA do dominio da restricao. Reportei fracasso total por testar fora do
+dominio, o MESMO erro da L115 (n=3 no bound de cap sets).
+
+**Regra:** ao calibrar uma restricao, comece o laco onde a restricao e'
+satisfazivel. Um "0%" quase sempre e' bug de dominio, nao resultado.
+
+## L133. Sob simetria, a busca NAO e' monotona em N -- busca incremental esta errada
+
+Medido com reflexao em k=3:
+    N=8  : nao existe
+    N=10 : existe
+    N=12 : existe
+    N=13 : existe
+    (k=4: N=12 existe, N=20 nao, N=44 nao)
+
+Ou seja: a existencia de particao SIMETRICA nao e' monotona em N. Meu
+`maior_prefixo` (tenta N, N+1, N+2 e para no primeiro fracasso) e' portanto
+INCORRETO para busca com simetria: ele para em N=8 e nunca ve' N=13.
+
+**Regra:** monotonicidade de "existe particao de [1,N]" vale para o problema
+SEM restricao (se vale para N+1, vale para N restringindo). Com simetria
+adicional ela QUEBRA, e busca incremental por N e' invalida. Teste pontos
+especificos, nunca "o maior que passou".
