@@ -845,3 +845,79 @@ que expresse a estrutura do problema.
 (alcancado/otimo conhecido) do GERADOR, nao o "verificou": o verificador sempre
 verifica. Um pipeline que devolve 47.7% do baseline com 100% de verificacao
 esta' medindo a forca do gerador, e e' essa que precisa subir.
+
+## L137. A alavanca que funciona em k=5 NAO se estende a k=6 -- a parede e' de k, nao de N
+
+Medicao completa dos dois jobs, mesma maquina, mesmo arbitro:
+
+  k=5 + reflexao (5e6 nos por N):
+    N=60: ACHOU, 513.544 nos, 3.0s
+    N=50: NAO, 5.000.057 nos, 27.1s
+    N=40: ACHOU, 1.714 nos, 0.0s
+    N=30: ACHOU, 1.293 nos, 0.0s
+    N=20: NAO, 877.518 nos, 3.1s
+
+  k=6 + reflexao (30e6 nos por N):
+    N=100: NAO, 30.000.177 nos, 313.3s
+    N=200: NAO, 30.000.229 nos, 398.0s
+    N=300: NAO, 30.000.229 nos, 242.8s
+    N=400: NAO, 30.000.229 nos, 245.2s
+    N=450: NAO, 30.000.229 nos, 250.8s
+    (N=500 nunca rodou -- timeout externo)
+
+  k=4 + reflexao (5e6 nos por N):
+    ACHOU 43, 42, 40, 36, 34, 30, 28, 24, 22
+    NAO   44, 41, 38, 32, 26, 20
+
+TRES LICOES QUE SO' APARECEM COM OS DOIS JOBS JUNTOS:
+
+1. A reflexao e' alavanca REAL em k=5 (N=60 em 513K nos contra 85M da busca
+   livre, fator >165). MAS em k=6 ela nao acha nem N=100 com 30M nos. A alavanca
+   compra uma DIMENSAO, nao um fator universal. Subir k e' o que mata, nao subir
+   N.
+
+2. N=100 falhando e' mais informativo que N=450 falhando. Se o metodo nao
+   alcanca 18% do recorde (100 de 545), o recorde nao esta' proximo do alcance
+   -- o metodo esta' qualitativamente fora da regiao. Falhar em N=450 seria
+   "quase la'"; falhar em N=100 e' "em outro lugar".
+
+3. NAO-MONOTONIA confirmada em duas dimensoes independentes (k=3, k=4, k=5):
+   k=5 acha 60 e NAO acha 50; k=4 acha 43 e NAO acha 44. Qualquer busca que
+   assuma monotonia em N esta' errada (L133) -- e isso vale tambem para
+   heuristica, nao so' para o laco de "maior_prefixo".
+
+**Regra:** ao medir uma alavanca, meca em DOIS valores de k. Uma simetria que
+funciona em k=5 e falha em k=6 nao e' uma alavanca "parcial": ela e' especifica
+da dimensao, e todo o orcamento gasto assumindo transferencia e' desperdicado.
+Teste de sanidade barato: a alavanca alcanca >= 50% do recorde no k alvo? Se
+nao, o k alvo esta' fora do alcance daquele metodo, independente de N.
+
+## L138. Fechamento da linha Schur: parede de GERADOR medida em tres metodos
+
+Estado final, todos os numeros verificados pelo arbitro schur.py:
+
+  METODO             k=3      k=4         k=5              k=6
+  DFS puro           13/13    44/44       60 nao (85M)     --
+  DFS + reflexao     13 (44n) 43/44       60 (513K nos)    100 nao (30M)
+  loop evolutivo     12/13    21/44 (48%) --               --
+
+  Recordes: S(3)=13 S(4)=44 S(5)=160 S(6)>=545 (12/dez/2026), teto 1836.
+
+Razao de forca do gerador (alcancado/recorde):
+  k=5: DFS+reflexao 60/160 = 37.5%
+  k=6: DFS+reflexao < 100/545 = <18.3%
+
+VEREDITO: nenhum recorde. A linha fecha por parede de gerador medida em tres
+metodos independentes, exatamente como cap sets fechou por completude e
+conservacao. O verificador esta' perfeito; o gerador esta' 5x a 6x abaixo do
+recorde em k=5 e pior em k=6.
+
+O que NAO foi tentado (registrado para a proxima sessao, sem prometer):
+  - SAT/DRAT em k=6 (o caminho real -- foi assim que S(5)=160 caiu, com 2 PB)
+  - classe de programas que expresse recursao/reflexao (L135), nao periodo
+  - construcoes de Fredricksen-Sweet generalizadas (nao a reflexao sozinha)
+
+**Regra:** fechar linha com razao do gerador medida e' melhor que fechar com
+"nao deu tempo". 37.5% e <18% sao numeros que dizem ONDE a parede esta' e
+quanto falta -- e impedem que a proxima sessao repita o mesmo orcamento
+esperando outro resultado.
