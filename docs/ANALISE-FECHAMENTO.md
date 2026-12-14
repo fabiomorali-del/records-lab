@@ -90,3 +90,66 @@ O que quebra teto é sempre a mesma tríade: gerador amplo, verificador
 independente e exato, compute massivo. Não é jargão, não é subdimensão
 quântica, não é vontade. É 250 segundos de CaDiCaL dizendo SAT e um
 verificador que não compartilha uma linha com o buscador.
+
+---
+
+## 4. Coloracao simetrica de Ramsey: o instrumento e o resultado honesto
+
+Data: 2026-12-14. Scripts: `sat/circulant_ramsey.py`, `sat/cayley_ramsey.py`.
+
+### O que foi construido
+
+Encoding CNF exato de coloracao de K_n com estrutura **circulante** (depende so'
+da classe de diferenca em Z_n) e **Cayley** (grupo abeliano qualquer), com
+verificador independente que reenumera todos os r- e b-subconjuntos.
+
+A reducao por translacao corta o espaco: em vez de C(n,2) variaveis, sao
+floor(n/2). Para n=36/r=4/b=6: **18 variaveis e 16.794 clausulas**.
+
+### Validacao do instrumento (o que da' sentido ao resto)
+
+Antes de olhar qualquer alvo, o encoder foi obrigado a reproduzir o que ja' se
+sabe. Todos passaram:
+
+| caso | esperado | obtido | veredito |
+|---|---|---|---|
+| n=5 r=3 b=3 | SAT (R(3,3)=6) | SAT, verificado | ok |
+| n=6 r=3 b=3 | UNSAT (R(3,3)<=6) | UNSAT | ok |
+| n=24 r=4 b=5 | SAT (R(4,5)=25) | SAT, verificado | ok |
+| n=33 r=4 b=6 | SAT | SAT, verificado | ok |
+| n=34 r=4 b=6 | UNSAT (R_C(4,6)=34) | UNSAT | ok |
+
+O caso n=6 e' o mais importante: mostra que UNSAT nao e' falso negativo.
+O caso n=33/34 e' uma bancada externa -- o valor publicado R_C(4,6)=34
+(maior circulante (4,6) tem 33 vertices) e' reproduzido exatamente.
+
+### Resultado
+
+```
+Z/35 r=4 b=6   UNSAT  2.97 s   17 vars  12.874 clausulas
+Z/36 r=4 b=6   UNSAT  3.47 s   18 vars  16.794 clausulas
+Z/37 r=4 b=6   UNSAT  4.05 s   18 vars  20.196 clausulas
+Cayley Z/36    UNSAT
+```
+
+**Nao e' recorde.** E' a demonstracao de que a familia simetrica nao alcanca
+R(4,6)>=37 -- o que ja' era esperado: o valor publicado R_C(4,6)=34 diz que
+nenhuma coloracao circulante passa de 33 vertices, e a coloracao de Exoo
+(R(4,6)>=36, 2012) **nao e' circulante**. Nosso UNSAT em 35/36/37 e' consistente
+com isso e chega em segundos.
+
+### O que este exercicio ensina (e vale mais que o numero)
+
+1. **Verificador primeiro.** O encoder so' vale porque reproduziu 5 fatos
+   externos antes de tocar no alvo. Sem esse controle, UNSAT em 0.03 s teria
+   parecido "prova" e era vazio de familia.
+2. **UNSAT rapido e' sinal de familia vazia, nao de dificuldade.** 0.03 s para
+   16k clausulas nao e' um solver vencendo; e' um espaco que nao contem solucao
+   por construcao.
+3. **Busca de um lado.** SAT => recorde verificavel. UNSAT => silencio sobre
+   K_n geral. Essa assimetria e' honesta e precisa ser declarada junto ao numero.
+4. **O lugar onde mora a dificuldade real.** Exoo chegou a K_35 com busca
+   heuristica e a K_36 por extensao de um vertice a partir de 37 coloracoes
+   conhecidas. A estrutura nao esta' em grupo simetrico -- esta' numa
+   coloracao assimetrica que nao tem atalho algebrico. E' por isso que o
+   problema esta' aberto desde 2012.

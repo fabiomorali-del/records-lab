@@ -1,0 +1,56 @@
+{
+  "experimento": "bound_capset_certificado",
+  "formula": "|A| <= 3 * sum_{k<=floor(2n/3)} C(n,k)_2",
+  "controle": {
+    "ok": 4,
+    "total": 4
+  },
+  "erros_meus": [
+    "usei r_3(6)=112 como se fosse o bound EG (112 e' o valor exato)",
+    "omiti o fator 3 e contei grau<=k em vez de grau==k por k"
+  ],
+  "valores": {
+    "1": {
+      "d": 0,
+      "bound": 3,
+      "r3_conhecido": 2
+    },
+    "2": {
+      "d": 1,
+      "bound": 9,
+      "r3_conhecido": 4
+    },
+    "3": {
+      "d": 2,
+      "bound": 30,
+      "r3_conhecido": 9
+    },
+    "4": {
+      "d": 2,
+      "bound": 45,
+      "r3_conhecido": 20
+    },
+    "5": {
+      "d": 3,
+      "bound": 153,
+      "r3_conhecido": 45
+    },
+    "6": {
+      "d": 4,
+      "bound": 504,
+      "r3_conhecido": 112
+    },
+    "7": {
+      "d": 4,
+      "bound": 822,
+      "r3_conhecido": null
+    },
+    "8": {
+      "d": 5,
+      "bound": 2781,
+      "r3_conhecido": null
+    }
+  },
+  "prior_art": "Tao 2016; Ellenberg-Gijswijt 2017, Annals 185",
+  "veredito": "certificado construtivo validado; bound frouxo em n pequeno (esperado); nenhum bound novo"
+}

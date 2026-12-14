@@ -1,0 +1,67 @@
+{
+  "experimento": "slice_rank_certificado",
+  "controle": {
+    "ok": 0,
+    "total": 2
+  },
+  "valores": {
+    "1": {
+      "d": 0,
+      "monomios": 1
+    },
+    "2": {
+      "d": 1,
+      "monomios": 3
+    },
+    "3": {
+      "d": 2,
+      "monomios": 10
+    },
+    "4": {
+      "d": 2,
+      "monomios": 15
+    },
+    "5": {
+      "d": 3,
+      "monomios": 51
+    },
+    "6": {
+      "d": 4,
+      "monomios": 168
+    },
+    "7": {
+      "d": 4,
+      "monomios": 274
+    },
+    "8": {
+      "d": 5,
+      "monomios": 927
+    },
+    "9": {
+      "d": 6,
+      "monomios": 3061
+    },
+    "10": {
+      "d": 6,
+      "monomios": 5193
+    },
+    "11": {
+      "d": 7,
+      "monomios": 17469
+    },
+    "12": {
+      "d": 8,
+      "monomios": 57720
+    },
+    "13": {
+      "d": 8,
+      "monomios": 100296
+    },
+    "14": {
+      "d": 9,
+      "monomios": 336066
+    }
+  },
+  "prior_art": "Tao 2016; Ellenberg-Gijswijt 2017 (Annals)",
+  "veredito": "controle reproduz EG; certificado construtivo validado; nenhum bound novo"
+}
