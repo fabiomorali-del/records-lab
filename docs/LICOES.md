@@ -1050,3 +1050,63 @@ otimo provado); em n=6 NAO (84 vs 112), e o custo para tentar foi ~3,2
 core-hora sem ganho atribuivel a recurso. O negativo fica registrado com o
 custo, como pedido — mas o motivo do negativo e' parede de REPRESENTACAO
 (o score nao tem gradiente suficiente em n=6), nao falta de tempo.
+
+## L73. Cap sets: o produto e' um MAXIMAL, nao um piso -- e a torcao nao pode crescer
+
+`records-lab/docs/PRODUTO-ALGEBRICO.md` estabeleceu: `B x B = 81` pontos em
+F_3^6, verificado, contra otimo 112. A pergunta seguinte era se uma torcao
+quebraria o piso.
+
+### A torcao e' estruturalmente incapaz de crescer
+
+```
+S = { (x + sigma(y), y) : x in X, y in Y }
+```
+
+Para cada `y` fixo, `x -> x + sigma(y)` e' uma **bijecao** de F_3^d. Logo o
+numero de pontos com aquele `y` e' exatamente `|X|`, para todo `y`.
+Total `= |X| * |Y| = 81`. **Sempre.** Independente de `M` e `b`.
+
+Medido: 3000 pares (M,b) sorteados, **nenhum** deu mais que 81. E o mecanismo
+estava ativo -- confirmei que `M=I,b=0`, `M=2I`, `M=perm` produzem conjuntos
+**diferentes** do plano (todos com 81 e todos cap). So' `M=0` degenera no plano.
+
+Nao foi falta de tentativas. E' invariante de cardinalidade.
+
+### O achado maior: 81 e' MAXIMAL
+
+Greedy sobre os **648 pontos fora do produto** (F_3^6 tem 729): adicionou **+0**.
+
+```
+produto B x B:        81 pontos, cap=True
++ greedy sobre fora:  81 pontos (+0), cap=True
+otimo conhecido:     112
+```
+
+Nenhum ponto do espaco pode ser adicionado a esse conjunto. Ele e' uma cap
+**saturada/maximal** -- mas maximal nao e' maximo: existe cap de 112.
+
+Isso e' mais informativo que "produto da 72%": diz que o produto e' um
+**ponto fixo local do espaco de caps**, e que os 31 pontos que faltam exigem
+uma construcao que **nao contem** este produto inteiro -- tem de ser uma
+configuracao estruturalmente diferente, nao uma extensao.
+
+### A regra que isto produz
+Antes de buscar extensao de uma construcao, testar se ela e' maximal. Se for,
+nenhum teste de adicao a partir dela pode funcionar, e todo orcamento gasto
+ali e' zero por construcao. Um teste de maximalidade custa O(|fora| * |S|),
+leva segundos, e poupa horas.
+
+### O que fica medido
+
+```
+construcao               pontos  %otimo(n=6)  verificado  custo
+busca local (30s x4)         66      58,9%      PASS      960s CPU
+produto algebrico            81      72,3%      PASS      0s (instantaneo)
+produto + torcao (3000)      81      72,3%      PASS      0,8s
+produto + greedy (648)       81      72,3%      PASS      0,1s
+otimo conhecido             112
+```
+
+Tres metodos independentes convergem em 81. Nenhum passa. O teto da familia
+produto esta' medido, e nao e' o teto do problema.
