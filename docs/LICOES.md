@@ -1340,3 +1340,65 @@ escolhido um T0 que so' pareceu bom.
 **O que NAO esta' provado:** que nenhuma estrutura de score ajuda. So' esta'
 provado que, neste T0, f2 > f1 por +12 e as outras nao. O experimento correto
 — calibrar T0 primeiro, depois levantar a familia — nao foi rodado ainda.
+
+## L76. A perturbacao do produto tem teto ARITMETICO -- e o teto e' o proprio produto
+
+Rodei o gerador de perturbacao (L75, validado: recupera 20/20 em n=4) em n=6.
+Resultado: **81, delta +0**, em todas as combinacoes de k e seeds.
+
+### Por que era previsivel, e eu nao previ
+
+```
+minha fibra: (x, y) com x em F_3^3, y em F_3^3
+  fibras = 3^3 = 9
+  max por fibra = |Y| = 9
+  TETO DA ESTRUTURA = 81
+otimo n=6 = 112
+112 > 81  => IMPOSSIVEL dentro da estrutura
+```
+
+Nenhuma realocacao dentro da estrutura de fibra muda o teto, porque o teto **e'
+a estrutura**: `|X| * |Y|`.
+
+Em n=4 funcionou porque o otimo (20) cabe: 4 fibras cheias (16) + 4 unitarias
+(4) = 20, e as unitarias ocupam fibras NOVAS, nao dentro das cheias. A
+capacidade 3^4 = 81 dividida em 9 fibras de 9 comporta 20 com folga.
+
+Em n=6, 112 > 81: **nao cabe**. A mesma perturbacao nao tem onde por os pontos.
+
+### A assimetria que decide
+```
+n=4:  otimo 20  <  produto estrutural maximo  (4*4 + folga)  -> ABERTA
+n=6:  otimo 112 >  produto 9*9 = 81                          -> FECHADA
+```
+
+### Regra (a conta que deve vir ANTES do codigo)
+Antes de escrever um gerador de perturbacao, calcular o **teto da estrutura**:
+
+- estrutura de fibra sobre X x Y: teto = `|X| * |Y|`
+- se `otimo > teto`: nenhuma perturbacao dentro dela alcanca o alvo. Zero.
+- se `otimo <= teto`: ha' espaco, e vale implementar.
+
+No n=6 o teste teria custado 30 segundos de lapis e poupado o ciclo inteiro.
+
+### O que ficou medido nesta linha de cap sets
+```
+construcao                             n=4        n=6        custo
+busca local (decrescimento)            16/20      57/112     960 s
+produto de caps otimos                 16/20      81/112     0 s
+produto + perturbacao (movendo fibras) 20/20      81/112     9 s + 2.4 s
+otimo conhecido                        20         112
+```
+
+O produto + perturbacao **acerta o otimo em n=4** (isso e' real e verificado)
+mas em n=6 nao sai do produto porque o teto estrutural e' 81.
+
+### Onde a parede realmente esta'
+Nao e' "o gerador e' fraco". E' que **produto e perturbacao vivem no mesmo
+subespaco de teto 81**. Para passar disso e' preciso uma construcao cuja
+estrutura tenha teto >= 112 -- isto e' , caps que NAO sao produto de caps
+menores. A construcao eliptica por orbita e' a candidata classica, e a conta
+que ela precisa passar primeiro: o que garante tamanho >= 112?
+
+Antes de implementar: calcular o teto da construcao eliptica. Se for < 112,
+nao vale escrever o codigo.
