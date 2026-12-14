@@ -1,0 +1,20 @@
+{
+  "resultados": [
+    {
+      "k": 3,
+      "palindromo": 10,
+      "provado": 13
+    },
+    {
+      "k": 4,
+      "palindromo": 10,
+      "provado": 44
+    },
+    {
+      "k": 5,
+      "palindromo": 10,
+      "provado": 160
+    }
+  ],
+  "fonte": "Heule AAAI 2018 nota sobre sigma_p; Fredricksen-Sweet EJC 7 (2000) R32"
+}

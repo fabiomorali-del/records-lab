@@ -559,3 +559,37 @@ por completude (L122) e por conservacao (L128), com unicidade do ingrediente
 conservacao) e resultado, nao fracasso. O ledger agora impede que a proxima
 sessao repita estes 6 turnos. Escolher a proxima linha com o mesmo criterio:
 verificacao barata, geracao dificil, e SEM teorema de unicidade conhecido.
+
+## L119. Mudei o alvo para Cayley abelianas e a classe nao tem forca -- medido
+
+Continuacao da L118. Aplicando o criterio que faltava (verificacao barata e
+completa + espaco enumeravel), escolhi o problema grau-diametro com Cayley de
+grupo ABELIANO: BFS e' verificacao completa, o grupo e' finito.
+
+Verificador independente `dd_cayley.verify` -- Python puro, BFS por fila, nao
+compartilha nada com o buscador vetorizado. 10/10 controles, incluindo os que
+devem FALHAR (grafo de diametro real maior que k, S nao simetrico, identidade
+em S, grau > d).
+
+Erro meu nos controles (L115 de novo): escrevi que Z5xZ5 com +-(1,0),+-(0,1)
+tem diametro 8. Tem 4 (cada eixo custa <= 2 passos). O teste estava errado, o
+verificador estava certo.
+
+MEDIDO (melhor Cayley abeliano vs tabela publicada out/2026):
+
+  (d,k)   abeliano   publicado   Moore   fracao
+  (4,3)      25         41        53      0.61
+  (4,4)      41        104       161      0.39
+  (5,3)      36         76       106      0.47
+
+PROVA DE AUSENCIA, por enumeracao exaustiva de todos os S simetricos em todos
+os grupos abelianos de ordem N:
+  N=14,15,16,17 com d=4,k=2: NENHUM Cayley abeliano existe.
+
+**Regra:** a classe das Cayley abelianas fica em 39-61% do recorde publicado e
+nao contem o grafo (4,2)=15. Buscar recorde nela e' buscar no deserto. Antes de
+otimizar dentro de uma classe, MEDIR a forca da classe contra a tabela -- de
+novo a licao "procure o teto do espaco antes do metodo". Os recordes de
+grau-diametro vem de grupos NAO abelianos (metaciclicos, simple groups) e de
+voltage graphs, que e' onde a estrutura permite diametro menor para a mesma
+ordem.

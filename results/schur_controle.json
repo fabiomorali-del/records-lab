@@ -1,0 +1,16 @@
+{
+  "controles_ok": true,
+  "valores_provados": {
+    "S(1)": 1,
+    "S(2)": 4,
+    "S(3)": 13,
+    "S(4)": 44,
+    "S(5)": 160
+  },
+  "S6_estado_2026_12_14": {
+    "lower": 545,
+    "upper": 1836
+  },
+  "fonte_lower_545": "leapsinbounds.org/constants/schur-6/ certificado 2026-12-12",
+  "arbitro": "prova lower bounds apenas; upper exige SAT"
+}

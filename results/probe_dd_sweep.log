@@ -1,0 +1,4 @@
+(d=4,k=3) abeliano=25 publicado=41 Moore=53 ratio=0.6097560975609756 Cayley(Z[25]) com 25 vertices, grau 4 <= 4, diametro <= 3 (BFS visitou todos)
+(d=4,k=4) abeliano=41 publicado=104 Moore=161 ratio=0.3942307692307692 Cayley(Z[41]) com 41 vertices, grau 4 <= 4, diametro <= 4 (BFS visitou todos)
+(d=5,k=3) abeliano=36 publicado=76 Moore=106 ratio=0.47368421052631576 Cayley(Z[2, 2, 3, 3]) com 36 vertices, grau 5 <= 5, diametro <= 3 (BFS visitou todos)
+EXIT=143
