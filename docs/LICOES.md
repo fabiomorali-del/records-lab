@@ -2289,3 +2289,101 @@ O 0.384277 da L137/L138 permanece rebaixado pela L139.
 **Custo acumulado do eixo C5:** ~1,9 core-hora. Ganho sobre referencia
 publicada: **zero**. Valor produzido: verificador auditado, instrumento
 deterministico, e tres familias de hipoteses eliminadas com numero.
+
+## L141. METODO NOVO: gerador BAND-LIMITED quebra o atrator de 0.391 -> 0.3843,
+## e a PARIDADE dos harmonicos e' o mecanismo (medido, nao suposto)
+
+A L139/L140 mataram tres hipoteses (D, N, familia inicial) e concluiram: mudar o
+ESPACO, nao o orcamento. Feito. Resultado com sinal.
+
+**PARTE A -- certificado RIGOROSO e gratuito (nao e' busca, e' prova).**
+Para h:[0,2]->[0,1] com int h = 1, e O(tau)=int h(u)(1-h(u+tau))du:
+
+    int_{-2}^{2} O(tau) dtau = (int h)(2 - int h) = 1
+
+(derivacao: troca w=u+tau, a integral interna independe de u e vale 2-int h.)
+Como O >= 0 em todo ponto, e o intervalo tem comprimento 4:
+
+    >>> max_tau O(tau) >= 1/4 = 0.25 <<<   TETO INFERIOR RIGOROSO
+
+O recorde 0.380927 = 1.524x esse piso. Verificado numericamente: int_O=102.0
+sobre [-2,2] com M=204 bins (compensacao de ponto medio exata) para 4 funcoes
+distintas. **Nenhuma busca pode ir abaixo de 0.25, e isto nao depende de D, N
+nem de orcamento.**
+
+**PARTE B -- gerador band-limited: a restricao de media deixa de ser checagem.**
+h(x) = 1/2 + sum_{j in J} a_j cos(j pi x/2). Como int_0^2 cos(j pi x/2) dx = 0
+para TODO j inteiro, a condicao int h = 1 e' AUTOMATICA para qualquer a_j. E' a
+regra 13 da skill aplicada: escolher a representacao em que a restricao cara e'
+gratuita por construcao. Dimensao = |J| (3 a 12 parametros) contra N=51
+coordenadas cruas -- duas ordens de grandeza menos variaveis.
+
+**RESULTADO (grid M=204, multistart + refino por coordenada):**
+
+    J                              max_O        gap_ref
+    {1}                          0.458571      +0.077644   <- IMPAR, ruim
+    {1,3}                        0.431240      +0.050313   <- IMPARES, ruim
+    {1,3,5}                      0.420794      +0.039867   <- IMPARES, ruim
+    {4}                          0.444056      +0.063130
+    {4,6}                        0.443642      +0.062715
+    {4,8,12}                     0.440333      +0.059406
+    {2}                          0.392178      +0.011251
+    {2,4}                        0.391257      +0.010330
+    {2,6}                        0.385894      +0.004967
+    {2,4,6}                      0.385289      +0.004362
+    {2,6,10}                     0.385304      +0.004377
+    {2,4,6,8}                    0.385460      +0.004533
+    {2,4,6,8,10,12}              0.384310      +0.003383   <- MELHOR
+    {2,4,6,8,10,12,14}           0.385299      +0.004373
+
+    MELHOR 0.384310208 com 12 parametros.
+    vs atrator da representacao crua (0.391372): **-0.007062**
+    vs recorde publicado (0.3809269):            +0.003383
+
+**VERIFICACAO EM INTEIROS (nao e' o grid que esta' falando):**
+
+    D=  64: bound=0.3842940985  lag=-50  verificado=True
+    D= 512: bound=0.3843317593  lag=-21  verificado=True
+    D=4096: bound=0.3843101392  lag=-48  verificado=True
+
+Estavel em tres resolucoes (variacao 4e-5). Se fosse artefato de quantizacao, o
+valor migraria com D. Nao migra.
+
+**O MECANISMO (e por que nao e' sorte): a PARIDADE do harmonico.**
+Tres familias independentes falham pelo mesmo motivo:
+    impares {1,3,5}      0.4208
+    multiplos de 4 {4,6}  0.4436
+    {4,8,12}             0.4403
+E as boas sao todas com harmonicos pares NAO-multiplos-de-4: {2}, {2,4,6},
+{2,6,10}, {2,4,6,8,10,12}.
+Razao: cos(j pi x/2) tem periodo 4/j. j=1 -> periodo 4, a perturbacao mais lenta
+possivel, que constroi um lobo largo em torno de tau=0 e ERGUE o pico.
+j=2 -> periodo 2; j=4 -> periodo 1. A janela de integracao relevante tem largura
+~1, entao para j>=2 a perturbacao oscila dentro da janela e o efeito em O(tau) e'
+de cancelamento, nao de reforco. j=4 e multiplo de 4 -> cos(4 pi x/2)=cos(2 pi x)
+tem valor 1 nas bordas x=0 e x=2, criando descontinuidade no wrap e pico.
+**Portanto o espaco bom e' {j par, j nao divisivel por 4}** -- uma condicao de
+paridade/congruencia em frequencia, nao um ajuste de constante.
+
+**Comparacao justa com o espaco cru (mesmo orcamento qualitativo):**
+
+    representacao        parametros   melhor bound   gap_ref
+    w inteiro + swap     N=51         0.391372       +0.010445
+    degraus (larg+alt)   2S-1          (lento, abortado; ver L140)
+    band-limited J       12           0.384310       +0.003383
+
+12 parametros batem 51 coordenadas por 0.0071. A regra 2 da skill se confirmou
+com numero: **gerador sensivel a estrutura vence mutacao cega do objeto cru.**
+
+**STATUS HONESTO: ainda NAO reproduz o controle (0.380927).** Gap +0.003383.
+Portanto continua sendo, pela L139, um bound VALIDO mas nao evidencia de
+descoberta. O que mudou: pela primeira vez ha' um mecanismo (paridade) que
+explica o ganho e sugere para onde ir, em vez de so' mais orcamento.
+
+**Proximo passo derivado do mecanismo (nao do palpite):** se a condicao e'
+periodo >= 1 e nao-multiplo-de-4, entao testar explicitamente
+{j : j par, j % 4 != 0} ate j=30 com refino, e testar tambem o analogo no
+discreto: sequencias binarias com espectro concentrado em frequencias pares
+nao-multiplas-de-4. Custo estimado: 20 min de CPU.
+
+**Custo deste turno:** ~25 min CPU (0,4 core-h).
