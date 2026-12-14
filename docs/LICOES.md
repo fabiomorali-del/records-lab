@@ -397,3 +397,107 @@ A saida para "resultado verificado em semanas" nao e' destes dois. E' um alvo
 onde o certificado e' um OBJETO verificavel de construcao barata -- ponto dual
 viavel, empacotamento explicito, bound inferior com testemunha -- e nao uma
 decisao de existencia sobre espaco gigante.
+
+## L126. A avenida que eu propus foi FECHADA pela literatura: o Hill cap e' UNICO
+
+Na rodada anterior eu escrevi (L125) que passar de 236 exigia "gerar um cap de
+F_3^6 diferente de H, e isso e' um problema de construcao". Fui verificar antes
+de construir. Resultado:
+
+  Potechin, "Maximal caps in AG(6,3)", Des. Codes Cryptogr. 46 (2008) 243-259:
+    "the maximal size for a cap in AG(6,3) is equal to 112, and the 112-caps in
+     AG(6,3) are UNIQUE UP TO AFFINE EQUIVALENCE."
+
+  Bierbrauer-Edel, CapSurvey: "When applied to the Hill cap, doubling yields a
+  112-cap in AG(6,3). Potechin showed that this cap is maximal and uniquely
+  determined."
+
+  arXiv:2206.09804 (The cap set problem: up to dimension 7): "Potechin proved
+  that there is a unique 112-cap 6-flat up to isomorphism."
+
+Medido aqui antes de saber disso, e coerente:
+  |H+H| = 729/729  (a soma cobre TODO F_3^6 -- H e' perfect difference set)
+  remover 1 ponto de H e reencher em 30 ordens aleatorias -> 112 SEMPRE,
+  nunca 113. Experimento 30/30 identico em tamanho.
+
+CONSEQUENCIA DURA: nao existe "outro 112-cap" para usar como camada. Toda
+camada de tamanho 112 em qualquer cap de F_3^7 e' afim-equivalente a H, e
+(112,112,12) e' o maximo dessa familia. Logo:
+
+  toda melhoria de 236 exige |A|=|B|=112 com uma camada de tamanho < 112
+  escolhida para DESBLOQUEAR espaco para a terceira -- e a terceira teria que
+  compensar a perda. Como (H,Hbar) ja' deixa exatamente 12 disponiveis e 12 e'
+  o maximo, o ganho teria que vir de uma camada de 111 ou menos que liberasse
+  >= 13 pontos. Nao testei essa possibilidade; ela NAO esta' fechada.
+
+**Regra:** antes de anunciar uma avenida de pesquisa, procure o teorema de
+unicidade. Eu propus "gerar caps alternativos" e a literatura ja' tinha provado
+que nao ha' nenhum. Custo da busca: 1 consulta. Custo de nao buscar: uma rodada
+inteira construindo algo que nao pode existir.
+
+## L127. Corrigi minha propria conclusao duas vezes em tres turnos -- isso e' o metodo
+
+Tres conclusoes minhas, em sequencia, e o que aconteceu com cada uma:
+  L122 "o cap e' completo -> busca local esta' bloqueada"        : sobreviveu
+  L125 "basta gerar outro 112-cap de F_3^6"                      : MORTA (L126)
+  L124 "236 e' saturado, 12 de 12 pontos usados"                 : sobreviveu
+
+Taxa de conclusao errada nesta linha: 1 em 3, pega por consulta a literatura em
+ambos os sentidos (L118 dizia que 4 em 5 hipoteses morrem no prior art).
+
+**Regra:** registre as conclusoes como hipoteses datadas, nao como fatos. As que
+sobrevivem ganham valor por terem sido atacadas; as que morrem ficam no ledger
+com o motivo. Uma linha de pesquisa sem nenhuma conclusao retratada e' sinal de
+que ninguem tentou derrubar nada -- inclusive o proprio autor.
+
+## L126. A avenida que eu propus foi FECHADA pela literatura: o Hill cap e UNICO
+
+Na rodada anterior eu escrevi (L125) que passar de 236 exigia "gerar um cap de
+F_3^6 diferente de H, e isso e um problema de construcao". Fui verificar antes
+de construir. Resultado:
+
+  Potechin, "Maximal caps in AG(6,3)", Des. Codes Cryptogr. 46 (2008) 243-259:
+    "the maximal size for a cap in AG(6,3) is equal to 112, and the 112-caps in
+     AG(6,3) are UNIQUE UP TO AFFINE EQUIVALENCE."
+
+  Bierbrauer-Edel, CapSurvey: "When applied to the Hill cap, doubling yields a
+  112-cap in AG(6,3). Potechin showed that this cap is maximal and uniquely
+  determined."
+
+  arXiv:2206.09804 (The cap set problem: up to dimension 7): "Potechin proved
+  that there is a unique 112-cap 6-flat up to isomorphism."
+
+Medido aqui antes de saber disso, e coerente:
+  |H+H| = 729/729  (a soma cobre TODO F_3^6 -- H e perfect difference set)
+  remover 1 ponto de H e reencher em 30 ordens aleatorias -> 112 SEMPRE,
+  nunca 113. Experimento 30/30 identico em tamanho.
+
+CONSEQUENCIA DURA: nao existe "outro 112-cap" para usar como camada. Toda
+camada de tamanho 112 em qualquer cap de F_3^7 e afim-equivalente a H, e
+(112,112,12) e o maximo dessa familia. Logo:
+
+  toda melhoria de 236 exige |A|+|B|+|C| > 236 com alguma camada de tamanho
+  MENOR que 112, escolhida para DESBLOQUEAR espaco na terceira. Como (H,Hbar)
+  ja deixa exatamente 12 disponiveis e 12 e o maximo, o ganho teria que vir de
+  uma camada de 111 ou menos que liberasse >= 13 pontos. Nao testei essa
+  possibilidade; ela NAO esta fechada.
+
+**Regra:** antes de anunciar uma avenida de pesquisa, procure o teorema de
+unicidade. Eu propus "gerar caps alternativos" e a literatura ja tinha provado
+que nao ha nenhum. Custo da busca: 1 consulta. Custo de nao buscar: uma rodada
+inteira construindo algo que nao pode existir.
+
+## L127. Corrigi minha propria conclusao duas vezes em tres turnos -- isso e o metodo
+
+Tres conclusoes minhas, em sequencia, e o que aconteceu com cada uma:
+  L122 "o cap e completo -> busca local esta bloqueada"   : sobreviveu
+  L125 "basta gerar outro 112-cap de F_3^6"               : MORTA (L126)
+  L124 "236 e saturado, 12 de 12 pontos usados"           : sobreviveu
+
+Taxa de conclusao errada nesta linha: 1 em 3, pega por consulta a literatura
+em ambos os sentidos (L118 dizia que 4 em 5 hipoteses morrem no prior art).
+
+**Regra:** registre as conclusoes como hipoteses datadas, nao como fatos. As que
+sobrevivem ganham valor por terem sido atacadas; as que morrem ficam no ledger
+com o motivo. Uma linha de pesquisa sem nenhuma conclusao retratada e sinal de
+que ninguem tentou derrubar nada -- inclusive o proprio autor.
