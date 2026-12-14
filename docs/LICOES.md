@@ -501,3 +501,61 @@ em ambos os sentidos (L118 dizia que 4 em 5 hipoteses morrem no prior art).
 sobrevivem ganham valor por terem sido atacadas; as que morrem ficam no ledger
 com o motivo. Uma linha de pesquisa sem nenhuma conclusao retratada e sinal de
 que ninguem tentou derrubar nada -- inclusive o proprio autor.
+
+## L128. Lei de conservacao medida: remover ponto de uma camada nao libera nada
+
+O unico caminho que L126 deixou aberto ("uma camada de 111 ou menos que libere
+>= 13 pontos") foi TESTADO e nao responde. Medido, com A=H truncado, B=Hbar:
+
+    |A|   |-(A+B)| bloqueado   livres   max C   TOTAL
+    112          717              12      12     236
+    111          717              12      12     235
+    ...
+    100          717              12      12     224
+
+O bloqueio NAO se move (717 constante) e os livres NAO se movem (12 constante).
+Cada ponto removido de A e PERDA LIQUIDA de 1 no total. C nenhum cresce.
+
+E com B=H (o par que satura tudo), o total e CONSTANTE em 224:
+    |A|=112 -> livres 0, C=0, total 224
+    |A|=111 -> livres 1, C=1, total 224
+    |A|=110 -> livres 2, C=2, total 224
+    |A|= 96 -> livres 16, C=16, total 224
+    |A|= 80 -> livres 32, C=32, total 224
+
+Ou seja: |A| + |C| = 224 e' INVARIANTE. Toda unidade liberada na terceira
+camada e' paga com uma unidade removida da primeira, exatamente. Lei de
+conservacao, nao heuristica.
+
+CONSEQUENCIA: dentro da familia "(duas camadas quase Hill) + (terceira camada)",
+236 e' um MAXIMO GLOBAL, nao apenas local. Nao ha ajuste fino de tamanhos que
+melhore. Para passar de 236 e' necessario que A e B NAO sejam subconjuntos de
+Hill caps distintos -- isto e', uma construcao estruturalmente diferente, e o
+fato de que 3*112 = 336 nunca foi alcancado sugere que o acoplamento e' o
+obstaculo real.
+
+**Regra:** quando remover recurso A nao aumenta recurso C, o sistema tem
+conservacao. Meça isso ANTES de projetar busca em tamanhos intermediarios: se
+|A|+|C| e constante, todo o espaco intermediario e' irrelevante e a busca
+inteira colapsa para um ponto. Foi uma tabela de 13 linhas que mostrou isso,
+nao 10 mil iteracoes.
+
+## L129. Limite da linha: registrado como familia fechada, nao como fracasso
+
+Estado da linha de cap sets, apos 6 turnos:
+  CONSTRUIDO e verificado: Hill cap 112 (otimo provado), 236 de Calderbank-
+    Fishburn, completude dos dois (0 adicionaveis), design 2-(6,3,2) e Dbar.
+  MEDIDO: 236 satura (717/729 bloqueados, 12 de 12 usados); H e' perfect
+    difference set (|H+H| = 729); 112-caps sao unicos (Potechin, literatura).
+  MEDIDO: lei de conservacao |A|+|C| = 224 no par (H,H); remover nao libera.
+  BUSCAS REPROVADAS no controle: NuMVC (82 vs 112), vizinhanca completa (83),
+    prioridade (78), tres camadas (236 cravado em 7094 iters).
+
+VEREDITO HONESTO: nao ha recorde, e a familia esta fechada por dois lados --
+por completude (L122) e por conservacao (L128), com unicidade do ingrediente
+(L126). Continuar dentro dessa familia e' trabalho garantido sem retorno.
+
+**Regra:** fechar uma linha com dois argumentos independentes (completude e
+conservacao) e resultado, nao fracasso. O ledger agora impede que a proxima
+sessao repita estes 6 turnos. Escolher a proxima linha com o mesmo criterio:
+verificacao barata, geracao dificil, e SEM teorema de unicidade conhecido.
