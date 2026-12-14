@@ -2715,3 +2715,169 @@ Corrigido tambem o que eu tinha errado no levantamento anterior: o lado
 INFERIOR nao esta' exposto. Gijswijt & Polak (2504.01932v2, revisado jun/2026)
 registram novos bounds inferiores em faixa ampla com Lasserre + simetria. O que
 ficou exposto e' o lado SUPERIOR (Marosi, ago/2026) -- e a interface.
+
+## L150. int64 estoura em silencio: np.correlate mentiu por 0.62
+
+`np.correlate(w, w, "full")` com w int64 e D=10^12: cada produto e' 10^24,
+soma de 51 -> 5e25 >> 9.2e18 (int64). O resultado nao levanta excecao: vira
+lixo. O bound saiu 1.000000340 em vez de 0.380926853 -- mentira de 0.62.
+
+Pego porque o verificador oficial (Fraction puro) e o fast (numpy) discordaram.
+Corrigido com dtype=object (inteiros Python arbitrarios).
+
+**Regra:** duas implementacoes independentes do mesmo numero, uma delas em
+aritmetica arbitraria. Se discordam, a rapida e' suspeita. E: qualquer coisa
+com D>=10^9 NAO pode passar por int64.
+
+## L151. Reparo de soma de 1 em 1 trava parecendo otimizacao
+
+A funcao `repara` (ajustar 2*sum(w) == N*D) somava/subtraia 1 por iteracao.
+Com D=10^6 e residuo ~10^6, viravam 10^6 voltas de O(N). O processo rodava
+minutos e eu li como "busca lenta"; era reparo quadratico.
+
+**Regra:** qualquer laco de ajuste tem de ter custo O(1) por passo com
+distribuicao em BLOCO do residuo, e a soma tem de ser VERIFICADA antes de
+retornar (retornar None, nao um vetor invalido). Verificador que recebe vetor
+invalido devolve bound=None e o erro aparece longe da causa (L152).
+
+## L152. O LIFT DOBRANTE E' PONTO FIXO EXATO -- e isso refuta "mais celulas = melhor"
+
+w' = (w1,w1,w2,w2,...,wN,wN) preserva o bound EXATAMENTE:
+  0.380927030014 em n = 51, 102, 204, 408, 816 -- cinco niveis, delta 0.00e+00.
+Verificado tambem com o ponto fixo do ponto fixo (4 dobras).
+
+Corolario direto da lei de conservacao: com 2N celulas e soma N*D, O_k(2N)
+depende so' da razao k/(N-1). Dobrar N nao cria informacao nova.
+
+CONSEQUENCIA CONTRA A INTUICAO CORRENTE DO CAMPO: o README do Together AI diz
+"the finer the step function (more steps), the tighter the bound can
+potentially be". Medido: FALSO como mecanismo. Haugland fez 0.3809 com 51
+celulas; os recordes usam 9,6 milhoes -- nao por resolucao, e sim porque a
+ESTRUTURA das alturas e' outra. O lift nao ganha nada.
+
+**Regra:** antes de "aumentar resolucao", teste o lift dobrando na construcao
+que ja' tem. Se for ponto fixo, resolucao nao e' a alavanca e o orcamento tem
+de ir para estrutura.
+
+## L153. Passo de gradiente com escala dupla vira ~1e9 e trava o reparo
+
+`eta = D*0.02`, depois `w -= eta*(D*0.05)*g/|g|` -> passo ~10^9 em D=10^6.
+w vira lixo em 1 passo, todos os componentes clipam em 0 ou D, e
+`repara_float` nao consegue projetar (nenhum indice livre) -> laco de 40
+iteracoes sem sair, por chamada.
+
+**Regra:** normalize o passo em unidades de D UMA vez; nunca multiplique duas
+escalas que ambas contenham D. E: se o reparo nao converge em poucas
+iteracoes, o problema esta' no passo, nao no reparo.
+
+## L154. Smooth-max LSE como "tecnica exotica": NAO MOVE. E e' prior art.
+
+Implementado LSE com gradiente exato (validado contra diferenca finita,
+erro 8e-7), sobre Haugland elevado a n=102. Resultado: 0.380927030014 ->
+0.380927030014 em 240s / 406.218 passos. Nao moveu NADA.
+
+E o levantamento denso revelou: LSE sobre incrementos EXATOS + L-BFGS-B e'
+o metodo do recorde publicado (BalAlperen, N=9.633.792, tau -> 1e-18), com a
+formulacao `min_tau tau log sum_k e^{(g_k + Delta_k(delta))/tau}`.
+
+**Regra (L117 aplicada a mim):** antes de chamar algo de "tecnica nova
+exotica", buscar. Eu tinha acabado de redescobrir o estado da arte e sem a
+parte que importa (exato/aproximado, D2 do compendio). Registro como
+rebaixado, nao como contribuicao.
+
+## L155. TEOREMA: sum_k O_k = N/2 exato -- e o maximo trivial de Erdos sai de graca
+
+  sum_{k=-(N-1)}^{N-1} O_k = N/2   (exato, qualquer h admissivel)
+
+Verificado: N=4, 8, 16, 51 e no certificado de Haugland -> 25.5 = N/2 EXATO.
+
+Prova em duas linhas: O_k = (2/(N D^2)) sum_i w_i (D - w_{i+k}) sobre pares
+validos. Somando em k e usando sum_k A_k = (sum w)^2 (tambem exato, verificado
+com 650.249.999.999.898.000.000.000.004 == esse numero nos dois lados), sobra
+sum_k O_k = N/2.
+
+CONSEQUENCIA 1: max_k O_k >= (media) = N/(2(2N-1)) -> 1/4. O limite trivial
+de Erdos (0.25), derivado numa linha. Nao e' novo, mas e' nosso caminho ate' ele.
+
+CONSEQUENCIA 2: a funcao objetivo e' WATER-FILLING. Reduzir um lag OBRIGA a
+aumentar outros; o total e' fixo. O otimo nao tem pico: achata.
+
+## L156. O OTIMO TEM PLATO DE ~1/3 DOS LAGS -- medido em dois certificados
+
+  Haugland n=51  : 38/101 lags (37.6%) dentro de 1e-4 do maximo
+  Lean n=9408    : 3448/9408 (36.7%) em 1e-4; 3102 (33.0%) em 1e-6;
+                   2970 (31.6%) em 1e-8; 1704 (18.1%) em 1e-10; 2 em 1e-12
+
+Conferi que NAO e' ruido de quantizacao: em Haugland a contagem em <1e-8 cresce
+com D (1 em D=1e4, 1 em 1e6, 38 em 1e9, 38 em 1e12, 38 em 1e15) e SATURA.
+Resolucao de 1e-4 a 1e-10 e' estrutura real.
+
+E em Haugland o plato cobre k=2..21 CONTINUOS (19 lags na mesma quinta casa).
+
+**Isto mata todo metodo que persegue argmax.** Perseguir O argmax de um objetivo
+onde 1/3 dos lags estao empatados nao fornece direcao. Foi por isso que meu
+overlap_dirigido.py mediu PIOR que recozimento aleatorio (L147).
+
+## L157. o "active-set escape" publicado diz: MUDE O CONJUNTO ATIVO, nao os valores
+
+Cumes 2026 (alphaXiv 2611, "A New Upper Bound for the First Autocorrelation
+Inequality and 306 Circle-Packing Records via Active-Set Escape"): na entrada
+de C1 dele, 24.397 de 262.144 breakpoints estavam dentro da margem do maximo.
+O metodo dele MUDA quais constraints estao tight e re-resolve. Resultado: 1
+breakpoint ativo. E o mesmo autor reporta 306 recordes de circle packing com a
+mesma ideia (mover o arranjo de contatos, re-resolver).
+
+RetroIndex (EinsteinArena, 2o lugar) diz o mesmo sobre C5: "both sit in tight
+local optima, so the next step is a new basin, not more polish" -- trust-region
+LP e Augmented Lagrangian ganharam 2e-9 contra os 2.4e-7 que um recorde exige.
+
+**Regra:** quando 1/3 das constraints estao ativas, o ganho nao esta' em
+otimizar dentro do conjunto ativo. Esta' em EXPULSAR um membro dele.
+
+## L158. Nossa transferencia escalonada + LSE: 49.664 tentativas, ZERO aceites
+
+P-STAG (plateau-aware staggered transfer, lacunas exatas em inteiros, LSE so'
+na avaliacao, confirmacao pelo verificador racional exato):
+  baseline 0.380927030014 (Haugland dobrado, n=102, ativo 72/203)
+  final    0.380927030014
+  tentativas 49.664, aceitos 0.
+
+Nao era bug (controle de delta_T incremental passou, L159). Medido o porque:
+  dLSE < 0 em 0.0% dos movimentos; min dLSE = +4.68e7
+  menor aumento de maximo: +46.844.899 (unidades de T)
+Ou seja: TODA transferencia escalonada piora. O Haugland dobrado e' otimo local
+ESTRITO daquela vizinhanca.
+
+**Regra:** "0 aceites" tem dois diagnosticos opostos -- codigo imovel (L146) ou
+otimo local real. Distinguir medindo o sinal da variacao: se TODAS as variacoes
+tem o mesmo sinal, e' estrutura; se ha variacoes negativas nao aceitas, e' bug.
+
+## L159. M emprestado na LSE estoura exp(); M tem de ser calculado DENTRO
+
+A funcao recebia M (o maximo) de fora. Quando o dict passado tinha maximo maior
+que M, z = (M-v)/tau ficava POSITIVO e exp estourava (OverflowError).
+Corrigido: M = max(T.values()) dentro da funcao, e clamp z<=0.
+
+**Regra:** funcoes de normalizacao numerica calculam a propria referencia.
+Nunca aceitar a referencia do chamador -- ela e' a parte que muda.
+
+## L160. PROVA: sum_k grad T_k = 0 -- a relaxacao linear NUNCA preve descida
+
+Medido no Haugland n=51: sum_k grad T_k = [0,0,...,0] EXATO (51 zeros).
+
+Prova: sum_k T_k e' constante (L155), logo sua derivada e' zero:
+  sum_k grad T_k = 0.
+Somando as restricoes do LP (grad T_k . d <= -theta para todo k):
+  (sum_k grad T_k) . d <= -theta*(2N-1)  =>  0 <= -theta*(2N-1)  =>  theta <= 0.
+Portanto theta = 0 e' o MAXIMO POSSIVEL de qualquer LP que peca descida
+simultanea. O LP so' pode REDISTRIBUIR, nunca baixar tudo.
+
+Confirmado numericamente: LP-ESCAPE devolveu theta = -0 em 17 iteracoes / 1s.
+
+CONSEQUENCIA: a relaxacao linear de primeira ordem e' ESTRUTURALMENTE incapaz de
+certificar melhoria. Quem melhora tem de mudar o CONJUNTO de alturas de forma
+nao-incremental (L157), porque qualquer direcao infinitesimal conserva a soma.
+
+**Regra:** antes de construir um solver para um problema, calcule o gradiente da
+INVARIANTE. Se sum das restricoes anula o gradiente, nenhum LP/SQP de primeira
+ordem pode provar descida -- e voce vai gastar dias descobrindo isso.
