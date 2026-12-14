@@ -2488,3 +2488,70 @@ seu, e' do arquivo.**
 
 **Custo:** ~15 min de correcao + 1 backup (`/tmp/LICOES.bak`). Nenhum numero foi
 alterado -- so' identificadores e referencias.
+
+---
+
+## L82. t=3: a estrutura SE REPETE (maxS(t=3) ~ 1.5-2x maxS(t=2)), mas o casamento exato e' mais raro -- e o teto aritmetico fecha 3 dos 6 alvos
+
+Teste da falsificacao da L79 em zarankiewicz com t=3 (proibido submatriz 3x3).
+Os 6 alvos do funil: n=25..30, lower 252..332, upper 265..356.
+
+### O teto aritmetico, ANTES de qualquer busca
+`circ = n * |S|`, e o upper bound limita `|S| <= floor(upper/n)`:
+```
+n    upper   teto |S|   circ max   lower   alcanca por circulante?
+25     265      10        250       252    NAO  (impossivel)
+26     282      10        260       268    NAO  (impossivel)
+27     300      11        297       287    SIM (possivel)
+28     318      11        308       308    SIM (possivel, alcancado)
+29     336      11        319       318    SIM (possivel)
+30     356      11        330       332    NAO  (impossivel)
+```
+**3 de 6 alvos estao fechados por aritmetica** sem rodar nada. Isto e' a L76
+aplicada de novo, e de novo ela economizou o ciclo inteiro.
+
+### O que foi medido, e a previsao que falhou
+Previsao registrada antes do teste: "se a estrutura e' a mesma de t=2, entao
+|S|=11 deve existir em n=27 e n=29".
+
+```
+n=27: melhor |S|=10 (busca local com trocas, 90 s) -> 270 < lower 287
+n=29: melhor |S|=10 (idem)                         -> 290 < lower 318
+n=28: |S|=11 encontrado                            -> 308 = lower EXATO
+```
+**A previsao falhou em n=27 e n=29.** Nao concluo "nao existe": concluo que
+**busca local nao acha**, que e' diferente. Sem prova de inexistencia, o teto
+desses dois permanece aberto.
+
+### A lei em t=3: mesma forma, casamento mais raro
+z(n;3) exato por DFS + maxS(t=3) por exaustao:
+```
+n    z(n;3) exato   maxS(t=3)   circ=|S|*n   veredito
+3          7            2            6        perde (z/circ 1.17)
+4         13            3           12        perde (1.08)
+5         20            4           20        IGUAL
+```
+E a razao entre as duas familias:
+```
+n     5   6   7   8   9  10  12  13
+t=3/t=2  2.00 2.00 1.33 1.67 1.67 1.67 2.00 1.50
+```
+`maxS(t=3)` e' consistentemente **1.5x a 2x** `maxS(t=2)`. A estrutura de fundo
+(circulante = condicao de soma em Z_n) **sobrevive a t=3**, mas o casamento com
+o otimo exato deixa de ser regra e vira excecao (1 caso em 3 testados, contra
+6 em 20 em t=2).
+
+### Custo medido, e dois timeouts que sao dado
+- `z_exato(n,t=3)` por DFS explode: n=3,4,5 em <0.01 s; **n>=6 estourou 300 s
+  duas vezes**, matando o kernel do sandbox e perdendo estado. Nao e' bug do
+  codigo -- e' o crescimento de `C(2^n, n)` com poda insuficiente.
+- `maxS(n,t=3)` por exaustao: instantaneo ate n=9.
+- `z(n;3)` NAO tem sequencia OEIS equivalente a A072567, entao o unico
+  calibrador disponivel e' o DFS -- que nao escala.
+
+### Regra (nova)
+**Uma lei que vale em t=2 nao se transporta automaticamente para t=3.** Testar
+em escala onde o EXATO e' computavel primeiro (n=3..5 aqui), porque a partir de
+n=6 o verificador-de-otimo ja' nao fecha no orcamento e qualquer "resultado"
+seria busca, nao prova. Quando o calibrador exato nao escala, o alvo nao esta'
+no nosso alcance -- nao importa quao barato seja verificar UMA solucao.
