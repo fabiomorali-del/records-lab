@@ -2602,3 +2602,56 @@ seu proprio ponto de partida.
 
 **Custo:** ~20 min (tres bugs de reparo de media antes de simplificar para D=2).
 Nenhum arquivo versionado foi alterado; registrei para que ninguem reabre.
+
+---
+
+## L83. A numeracao do LICOES.md esta' pior do que a L80 dizia: 3 series, 15 numeros reutilizados -- e a solucao e' indice, nao renumeracao
+
+Depois da L80 (que documentou 2 series) o arquivo continuou recebendo licoes de
+linhas paralelas. Estado medido agora:
+
+```
+linhas de cabecalho ..... 76
+numeros distintos ....... 61
+numeros REUTILIZADOS .... 15   (L116 3x; L117..L123 2x; L126,127,130..134 2x)
+faixa ................... L73 - L159
+```
+
+`L116` aparece **tres vezes**, em tres linhas diferentes e tres assuntos
+diferentes: recozimento com score continuo, extrair gabarito da maquina, e um
+"L116b" de custo. `L117` duas vezes: "o controle que reprova o metodo" e "duas
+intervencoes estruturais falharam".
+
+### Por que nao renumerei (de novo)
+Renumeração quebraria referencias em pelo menos quatro lugares:
+`docs/PRODUTO-ALGEBRICO.md`, `docs/CAMADA13-RESULTADO.md`, as notas do vault em
+`/home/fabio/QCC/memory/learnings/`, e mensagens ja' enviadas. O custo de
+consertar e' alto e o beneficio e' cosmetico.
+
+### O que fiz
+`gera_indice_licoes.py` -> `docs/INDICE.md`: indice por **numero de linha**,
+com (a) aviso explicito de que o numero nao identifica a licao, (b) lista dos 15
+numeros reutilizados, (c) tabela linha/id/titulo, (d) contagem por faixa.
+Gerado por script, nao a mao -- entao acompanha o crescimento do arquivo.
+
+Verificado: 76 licoes indexadas, 85 linhas de tabela (76 + 9 de contagem por
+faixa), `L116` listado com `*(duplicado)*` nas duas ocorrencias de mesmo numero.
+
+### Dois bugs no proprio gerador (registrados porque foram pegos, nao porque doeram)
+1. `re.match(r"^## (L\d+b?)\.")` capturava o prefixo e eu adicionava `"L"` de
+   novo -> `LL116`. Corrigido consumindo o `L` no padrao.
+2. O mesmo erro sobreviveu em `f"L{k}"` no rodape, porque o `print` foi corrigido
+   e o `saida.append` do markdown nao. **O mesmo defeito em dois lugares, um
+   consertado e o outro nao** -- e o segundo so' apareceu ao ler o arquivo
+   gerado, nao o stdout.
+
+### Regra (esta e' a que vale guardar)
+**Ao corrigir um defeito, procurar o mesmo padrao em TODOS os pontos que
+produzem aquela saida.** Corrigi o `print` e deixei o `append` do markdown; o
+stdout ficou certo e o arquivo ficou errado. Verificar sempre o ARTEFATO final
+(o .md gerado), nunca so' a mensagem de console.
+
+E: **numeracao sequencial e' identidade fragil.** Se o registro vai crescer por
+meses com sessoes paralelas, o identificador tem de ser derivado do conteudo
+(slug do titulo) ou o acesso tem de ser por indice gerado. Numero incremental
+em arquivo append-only so' funciona com um escritor unico.

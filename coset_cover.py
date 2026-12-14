@@ -1,48 +1,34 @@
-"""REDUCAO POR QUOCIENTE -- tecnica nova para K_q(n,R).
+"""REDUCAO POR QUOCIENTE -- K_q(n,R) semi-lineares.
 
-IDEA CENTRAL
-  Em vez de escolher M palavras soltas em q^n, escolha um subespaco linear
-  L <= Z_q^n de dimensao k, e force o codigo a ser uniao de cosets:
+TECNICA
+  Force o codigo a ser uniao de cosets de um subespaco linear L <= Z_q^n:
 
-      C = A + L,   A = conjunto de representantes escolhidos,  |C| = |A| * q^k
+      C = A + L,    |C| = |A| * q^k,   dim L = k
 
-  Como a distancia de Hamming e' invariante por translacao, uma palavra u e'
-  coberta (dist <= R) por algum a+l sse
+  Distancia de Hamming e' invariante por translacao, entao u e' coberta (<= R)
+  por algum a + l sse [u - a] esta' no conjunto S das classes mod L de peso
+  <= R. O problema colapsa para set cover no QUOCIENTE Z_q^n / L, com q^(n-k)
+  elementos:
 
-      [u - a]  pertence  S := { [w] : wt(w) <= R }     (classes mod L)
+      escolha A <= Q com A + S = Q, minimizando |A|
 
-  Logo o problema original colapsa para um problema de cobertura no QUOCIENTE
-  Q = Z_q^n / L, que tem q^(n-k) elementos:
+ESTRATEGIA EM DOIS NIVEIS (o que faltava na v1)
+  Nivel 1: guloso aleatorizado, ~5 ms por subespaco -> milhares de subespacos.
+  Nivel 2: SAT (CaDiCaL) so' nos melhores candidatos, para descer t.
+           UNSAT e' ordens de grandeza mais caro e nao serve: aqui se quer
+           CONSTRUCAO.
 
-      escolha A <= Q tal que  A + S = Q,   minimize |A|
+VERIFICADOR
+  `verify_pure` -- Python puro, itertools, sem numpy, enumera Z_q^n inteiro.
+  O codigo levantado C = A + L e' re-verificado do zero.
 
-  Isto e' um set cover EXATO em |Q| elementos, resolvido com SAT (CaDiCaL).
-  O codigo levantado C = A + L e' entao verificado por enumeracao completa
-  independente, em Python puro.
-
-POR QUE ISTO E' DIFERENTE DE BUSCA LOCAL
-  - a estrutura e' imposta, nao procurada: o espaco de busca vira o conjunto de
-    SUBESPACOS L (algebra) mais um set cover exato (combinatoria exata)
-  - o que se otimiza tem certificado: cada A e' uma solucao SAT re-verificavel
-  - custo por celula deixa de ser "horas de LNS" e vira "milissegundos por L"
-
-  O preco: a familia e' restrita a codigos semi-lineares. Ela NAO atinge o
-  otimo quando o otimo e' nao-linear (controle: K_2(4,1)=4 e' nao-linear, a
-  familia da' 8). Mas pode bater o RECORDE PUBLICADO em celulas cujo bound veio
-  de busca fraca -- que e' o caso das celulas com folga grande.
-
-CONTROLES OBRIGATORIOS (valores exatos conhecidos)
-  K_2(4,1)=4    a familia da' 8   -> ESPERADO FALHAR (limite da familia)
-  K_3(4,1)=9    a familia da' 9   -> deve PASSAR (Hamming ternario)
-  K_3(5,1)=27   a familia da' 27  -> deve PASSAR
-  Um controle que falha e' informacao sobre a familia, nao bug -- mas precisa
-  estar previsto, senao o pipeline nao tem licenca.
+CONTROLES
+  K_3(4,1)=9, K_3(5,1)=27, K_2(4,1)=4, K_2(7,1)=16
 """
 import argparse
 import itertools
-import signal
 import json
-import os
+import signal
 import sys
 import time
 
@@ -51,29 +37,28 @@ from pysat.card import CardEnc, EncType
 from pysat.formula import IDPool
 from pysat.solvers import Cadical195
 
-# limites de referencia (Keri, ultima revisao nov/2011) -> (lower, upper)
 KNOWN = {
     (2, 4, 1): (4, 4), (2, 5, 1): (7, 7), (2, 6, 1): (12, 12),
     (2, 7, 1): (16, 16), (2, 8, 1): (32, 32), (2, 9, 1): (62, 62),
-    (2, 10, 1): (107, 120), (2, 11, 1): (180, 192),
+    (2, 10, 1): (107, 120), (2, 11, 1): (180, 192), (2, 12, 1): (342, 380),
     (3, 4, 1): (9, 9), (3, 5, 1): (27, 27), (3, 6, 1): (71, 73),
     (3, 7, 1): (156, 186), (3, 8, 1): (402, 486), (3, 9, 1): (1060, 1269),
-    (3, 10, 1): (2854, 3645),
+    (3, 10, 1): (2854, 3645), (3, 11, 1): (7832, 9477),
+    (4, 4, 1): (24, 24), (4, 5, 1): (72, 96), (4, 6, 1): (240, 336),
 }
-
 
 
 class _Fuse(Exception):
     pass
 
 
-def _alarm(signum, frame):
+def _alarm(a, b):
     raise _Fuse()
 
 
-def solve_with_fuse(clauses, seconds):
-    """Cadical com corte duro. `solve_limited` do Cadical ignora conf_budget
-    (licao L108), entao o corte tem que ser por sinal, nao por orcamento."""
+def solve_fuse(clauses, seconds):
+    """Corte duro. `solve_limited(conf_budget=...)` do Cadical ignora o
+    orcamento (licao L108), entao o corte tem que ser por sinal."""
     old = signal.signal(signal.SIGALRM, _alarm)
     signal.setitimer(signal.ITIMER_REAL, max(0.05, seconds))
     s = Cadical195(bootstrap_with=clauses)
@@ -87,21 +72,17 @@ def solve_with_fuse(clauses, seconds):
         s.delete()
 
 
-# ---------------------------------------------------------------- algebra GF(q)
+# ------------------------------------------------------------------ GF(q)
 
 def inv(a, q):
     return pow(int(a), q - 2, q)
 
 
 def rref(rows, q, n):
-    m = [list(int(x) % q for x in r) for r in rows]
+    m = [[int(x) % q for x in r] for r in rows]
     piv, r = [], 0
     for c in range(n):
-        p = None
-        for i in range(r, len(m)):
-            if m[i][c] % q:
-                p = i
-                break
+        p = next((i for i in range(r, len(m)) if m[i][c] % q), None)
         if p is None:
             continue
         m[r], m[p] = m[p], m[r]
@@ -115,140 +96,111 @@ def rref(rows, q, n):
         r += 1
         if r == len(m):
             break
-    basis = [tuple(x) for x in m[:r]]
-    return basis, piv
+    return [tuple(x) for x in m[:r]], piv
 
 
 def projective_points(d, q):
-    """vetores nao nulos de GF(q)^d, um representante por classe escalar."""
-    pts = []
+    pts = set()
     for v in itertools.product(range(q), repeat=d):
         if not any(v):
             continue
         f = inv(next(x for x in v if x), q)
-        w = tuple((x * f) % q for x in v)
-        if w[0] == 1 if w[0] else True:
-            pass
-        pts.append(w)
-    return sorted(set(pts))
+        pts.add(tuple((x * f) % q for x in v))
+    return sorted(pts)
 
 
-def systematic_basis(k, n, q, tail_rows):
-    """G = [I_k | A] com linhas de A dadas; d >= 3 garante S maximo."""
-    basis = []
-    for i, a in enumerate(tail_rows):
+def build_basis(k, n, q, tails):
+    B = []
+    for i, a in enumerate(tails):
         row = [0] * n
         row[i] = 1
-        for j, val in enumerate(a):
-            row[k + j] = val
-        basis.append(tuple(row))
-    return basis
+        for j, v in enumerate(a):
+            row[k + j] = v
+        B.append(tuple(row))
+    return B
 
 
-# ---------------------------------------------------------------- quociente
+# ------------------------------------------------------------------ quociente
 
-def reduce_words(V, basis, piv, q):
-    """representante canonico de cada linha de V modulo L (numpy)."""
-    out = np.array(V, dtype=np.int16, copy=True)
-    for r, c in zip(basis, piv):
-        f = out[:, c].copy()
-        nz = f != 0
-        if nz.any():
-            out[nz] = (out[nz] - f[nz][:, None] * np.array(r, dtype=np.int16)) % q
-    return out
+class Quotient:
+    def __init__(self, q, n, R, k, tails):
+        self.q, self.n, self.R, self.k = q, n, R, k
+        basis, piv = rref(build_basis(k, n, q, tails), q, n)
+        self.ok = False
+        if len(basis) != k:
+            return
+        self.basis, self.piv = basis, piv
+        nonpiv = [c for c in range(n) if c not in set(piv)]
+        Qw = []
+        for vals in itertools.product(range(q), repeat=len(nonpiv)):
+            w = [0] * n
+            for c, v in zip(nonpiv, vals):
+                w[c] = v
+            Qw.append(w)
+        self.Qa = np.array(Qw, dtype=np.int16)
+        nQ = len(Qw)
+        idx = {tuple(r): i for i, r in enumerate(self.Qa.tolist())}
+        B = np.array([w for w in itertools.product(range(q), repeat=n)
+                      if sum(1 for x in w if x) <= R], dtype=np.int16)
+        self.masks = np.zeros((nQ, nQ), dtype=bool)
+        for i in range(nQ):
+            red = self.reduce((self.Qa[i][None, :] + B) % q)
+            for row in red.tolist():
+                self.masks[i, idx[tuple(row)]] = True
+        self.nQ = nQ
+        self.ok = bool(self.masks.any(axis=0).all())
 
+    def reduce(self, V):
+        out = np.array(V, dtype=np.int16, copy=True)
+        for r, c in zip(self.basis, self.piv):
+            f = out[:, c].copy()
+            nz = f != 0
+            if nz.any():
+                out[nz] = (out[nz] - f[nz][:, None] *
+                           np.array(r, dtype=np.int16)[None, :]) % self.q
+        return out
 
-def ball_words(n, R, q):
-    B = []
-    for w in itertools.product(range(q), repeat=n):
-        if sum(1 for x in w if x) <= R:
-            B.append(w)
-    return np.array(B, dtype=np.int16)
+    def greedy(self, rng, noise=0.0):
+        unc = np.ones(self.nQ, dtype=bool)
+        A = []
+        while unc.any():
+            gain = (self.masks & unc[None, :]).sum(axis=1).astype(np.float64)
+            if gain.max() <= 0:
+                return None
+            if noise:
+                gain *= 1.0 + noise * rng.random(self.nQ)
+            i = int(np.argmax(gain))
+            A.append(i)
+            unc &= ~self.masks[i]
+        return A
 
-
-def quotient_cover(q, n, R, k, tail_rows, tmax=40, verbose=False):
-    """menor A <= Q com A + S = Q, exato via SAT. Devolve (t, A_indices) ou None."""
-    basis, piv = rref(systematic_basis(k, n, q, tail_rows), q, n)
-    if len(basis) != k or len(set(piv)) != k:
-        return None
-    nonpiv = [c for c in range(n) if c not in set(piv)]
-    Qw = []
-    for vals in itertools.product(range(q), repeat=len(nonpiv)):
-        w = [0] * n
-        for c, v in zip(nonpiv, vals):
-            w[c] = v
-        Qw.append(w)
-    Qa = np.array(Qw, dtype=np.int16)
-    index = {tuple(r): i for i, r in enumerate(Qa.tolist())}
-    nQ = len(Qw)
-
-    B = ball_words(n, R, q)
-    # para cada a em Q, mascara booleana das classes cobertas
-    masks = np.zeros((nQ, nQ), dtype=bool)
-    for i in range(nQ):
-        W = (Qa[i][None, :] + B) % q
-        red = reduce_words(W, basis, piv, q)
-        for row in red.tolist():
-            masks[i, index[tuple(row)]] = True
-
-    # IMPORTANTE: so' precisamos de CONSTRUCAO (limite superior). Provar UNSAT e'
-    # ordens de grandeza mais caro e nao serve para nada aqui. Estrategia:
-    #   1. guloso -> t_ub viavel
-    #   2. descer t_ub-1, t_ub-2, ... com orcamento por tentativa, parando no
-    #      primeiro UNSAT ou quando o orcamento acabar.
-    def feasible(t, budget=8.0):
+    def sat(self, t, budget=10.0):
         pool = IDPool()
-        y = [pool.id() for _ in range(nQ)]
-        cl = []
-        for u in range(nQ):
-            cl.append([y[i] for i in range(nQ) if masks[i][u]])
+        y = [pool.id() for _ in range(self.nQ)]
+        cl = [[y[i] for i in range(self.nQ) if self.masks[i][u]]
+              for u in range(self.nQ)]
         cl += CardEnc.atmost(lits=y, bound=t, vpool=pool,
                              encoding=EncType.seqcounter).clauses
-        m = solve_with_fuse(cl, budget)
+        m = solve_fuse(cl, budget)
         if not m:
             return None
-        pos = set(l for l in m if l > 0)
-        A = [i for i in range(nQ) if y[i] in pos]
-        acc = np.zeros(nQ, dtype=bool)
+        pos = {l for l in m if l > 0}
+        A = [i for i in range(self.nQ) if y[i] in pos]
+        acc = np.zeros(self.nQ, dtype=bool)
         for i in A:
-            acc |= masks[i]
+            acc |= self.masks[i]
         return A if acc.all() else None
 
-    # guloso
-    unc = np.ones(nQ, dtype=bool)
-    A = []
-    while unc.any():
-        gain = (masks & unc[None, :]).sum(axis=1)
-        if gain.max() == 0:
-            return None
-        i = int(np.argmax(gain))
-        A.append(i)
-        unc &= ~masks[i]
-    t_best, A_best = len(A), A
 
-    t = t_best - 1
-    tmax = min(tmax, t_best - 1)
-    tries = 0
-    while t >= 1 and tries < tmax:
-        tries += 1
-        A = feasible(t)
-        if A is None:
-            break
-        t_best, A_best = len(A), A
-        t -= 1
-    return t_best, A_best, basis, piv, Qa
+# ------------------------------------------------------------------ verificador
 
-
-# ---------------------------------------------------------------- verificador
-
-def lift_and_verify(basis, k, q, n, Qa, A):
-    """C = A + L. Monta o codigo explicitamente e conta |L|."""
+def lift(q, n, k, basis, Qa, A):
     L = []
-    for coeffs in itertools.product(range(q), repeat=k):
+    for cf in itertools.product(range(q), repeat=k):
         w = [0] * n
-        for cf, row in zip(coeffs, basis):
-            if cf:
-                w = [(a + cf * b) % q for a, b in zip(w, row)]
+        for c, row in zip(cf, basis):
+            if c:
+                w = [(x + c * y) % q for x, y in zip(w, row)]
         L.append(tuple(w))
     Lset = set(L)
     C = set()
@@ -260,7 +212,6 @@ def lift_and_verify(basis, k, q, n, Qa, A):
 
 
 def verify_pure(codes, q, n, R):
-    """forca bruta, itertools, sem numpy."""
     total = q ** n
     covered = set()
     for c in codes:
@@ -273,71 +224,79 @@ def verify_pure(codes, q, n, R):
                         w[p] = v
                     covered.add(tuple(w))
         if len(covered) == total:
-            return True, f"{len(codes)} palavras cobrem {total}"
-    return len(covered) == total, f"{len(set(codes))} palavras, faltam {total-len(covered)} de {total}"
+            break
+    if len(covered) == total:
+        return True, f"{len(codes)} palavras cobrem {total} (R={R})"
+    return False, f"{len(codes)} palavras, faltam {total-len(covered)} de {total}"
 
 
-# ---------------------------------------------------------------- busca
+# ------------------------------------------------------------------ sweep
 
-def sweep(q, n, R, kmax=0, sample=4000, tmax=40, seed=0, quiet=False):
+def sweep(q, n, R, sample=3000, seed=0, top=3, drop=2, quiet=False):
     rng = np.random.default_rng(seed)
     best = None
-    stats = {}
-    for k in range(1, (kmax or n)):
+    stats = []
+    for k in range(1, n):
         d = n - k
         pts = projective_points(d, q)
-        need = k
-        if len(pts) < need:
+        if len(pts) < k:
             continue
-        total_comb = 1
-        for i in range(need):
-            total_comb = total_comb * (len(pts) - i) // (i + 1)
-        if total_comb <= sample:
-            combos = itertools.combinations(pts, need)
-            mode = f"exaustivo {total_comb}"
+        comb = 1
+        for i in range(k):
+            comb = comb * (len(pts) - i) // (i + 1)
+        mode = f"exaustivo {comb}"
+        if comb <= sample:
+            gen = lambda: itertools.combinations(pts, k)
         else:
-            combos = (tuple(pts[i] for i in rng.choice(len(pts), need, replace=False))
-                      for _ in range(sample))
-            mode = f"amostra {sample} de C({len(pts)},{need})"
-        nfound, ntry, t0 = 0, 0, time.time()
-        bestk = None
-        seen = set()
-        for rows_ in combos:
-            ntry += 1
-            basis, piv = rref(systematic_basis(k, n, q, rows_), q, n)
-            if len(basis) != k:
+            mode = f"amostra {sample}/{comb}"
+
+            def gen():
+                for _ in range(sample):
+                    yield tuple(pts[i] for i in rng.choice(len(pts), k,
+                                                           replace=False))
+        t0 = time.time()
+        cands, nt = [], 0
+        for tails in gen():
+            nt += 1
+            Q = Quotient(q, n, R, k, tails)
+            if not Q.ok:
                 continue
-            key = tuple(basis)
-            if key in seen:
+            A = Q.greedy(rng)
+            if A is None:
                 continue
-            seen.add(key)
-            res = quotient_cover(q, n, R, k, rows_, tmax)
-            if res is None:
-                continue
-            t, A, basis, piv, Qa = res
-            size = t * (q ** k)
-            nfound += 1
-            if bestk is None or size < bestk[0]:
-                bestk = (size, t, k, rows_, basis, A, Qa)
+            cands.append((len(A), tails, A, Q))
         el = time.time() - t0
-        stats[k] = {"k": k, "combos": mode, "tentativas": ntry,
-                    "subespacos_distintos": len(seen), "cobertos": nfound,
-                    "segundos": round(el, 1),
-                    "melhor": bestk[0] if bestk else None}
+        if not cands:
+            stats.append({"k": k, "mode": mode, "n": nt, "ok": 0,
+                          "seconds": round(el, 1)})
+            if not quiet:
+                print(f"  k={k:2d} {mode:26s} {nt:6d}sp {el:6.1f}s sem cobertura",
+                      flush=True)
+            continue
+        cands.sort(key=lambda x: x[0])
+        refined = []
+        for size, tails, A, Q in cands[:top]:
+            t = size - 1
+            for _ in range(drop):
+                if t < 1:
+                    break
+                A2 = Q.sat(t, budget=12.0)
+                if A2 is None:
+                    break
+                A, t = A2, t - 1
+            refined.append((len(A), size, tails, A, Q))
+        refined.sort(key=lambda x: x[0])
+        b = refined[0]
+        stats.append({"k": k, "mode": mode, "n": nt, "ok": len(cands),
+                      "seconds": round(el, 1), "greedy": b[1], "best_t": b[0],
+                      "size": b[0] * (q ** k)})
         if not quiet:
-            print(f"  k={k:2d} {mode:28s} distintos={len(seen):6d} "
-                  f"ok={nfound:6d} {el:6.1f}s  melhor={bestk[0] if bestk else '-'}",
-                  flush=True)
-        if bestk and (best is None or bestk[0] < best[0]):
-            best = bestk
+            print(f"  k={k:2d} {mode:26s} {nt:6d}sp {el:6.1f}s "
+                  f"|t|={b[0]} (guloso {b[1]}) |C|={b[0]*(q**k)}", flush=True)
+        size = b[0] * (q ** k)
+        if best is None or size < best[0]:
+            best = (size, k, b[2], b[3], b[4])
     return best, stats
-
-
-def write_certificate(codes, q, n, R, path):
-    with open(path, "w") as f:
-        f.write(f"q: {q}\nn: {n}\nr: {R}\n")
-        for c in codes:
-            f.write(" ".join(str(x) for x in c) + "\n")
 
 
 def main():
@@ -345,35 +304,36 @@ def main():
     ap.add_argument("--q", type=int, required=True)
     ap.add_argument("--n", type=int, required=True)
     ap.add_argument("--R", type=int, default=1)
-    ap.add_argument("--kmax", type=int, default=0)
-    ap.add_argument("--sample", type=int, default=4000)
-    ap.add_argument("--tmax", type=int, default=40)
+    ap.add_argument("--sample", type=int, default=3000)
+    ap.add_argument("--top", type=int, default=3)
+    ap.add_argument("--drop", type=int, default=2)
     ap.add_argument("--out", default=None)
-    args = ap.parse_args()
-
-    key = (args.q, args.n, args.R)
-    lo, hi = KNOWN.get(key, (None, None))
-    print(f"K_{args.q}({args.n},{args.R})  tabela: {lo}..{hi}", flush=True)
-    best, stats = sweep(args.q, args.n, args.R, args.kmax, args.sample,
-                        args.tmax)
+    a = ap.parse_args()
+    lo, hi = KNOWN.get((a.q, a.n, a.R), (None, None))
+    print(f"K_{a.q}({a.n},{a.R})  tabela: {lo}..{hi}", flush=True)
+    t0 = time.time()
+    best, stats = sweep(a.q, a.n, a.R, a.sample, top=a.top, drop=a.drop)
+    print(f"tempo total {time.time()-t0:.1f}s", flush=True)
     if best is None:
-        print("NENHUM codigo semi-linear encontrado")
+        print("NENHUM codigo semi-linear")
         return 1
-    size, t, k, rows_, basis, A, Qa = best
-    codes, Lsize = lift_and_verify(basis, k, args.q, args.n, Qa, A)
-    ok, det = verify_pure(codes, args.q, args.n, args.R)
-    print(f"\nMELHOR: |C|={len(codes)}  (k={k}, t={t}, |L|={Lsize})")
+    size, k, tails, A, Q = best
+    codes, Lsize = lift(a.q, a.n, k, Q.basis, Q.Qa, A)
+    ok, det = verify_pure(codes, a.q, a.n, a.R)
+    print(f"\nMELHOR: |C|={len(codes)} (k={k}, |A|={len(A)}, |L|={Lsize})")
     print(f"VERIFICADOR INDEPENDENTE: {ok} -- {det}")
     if hi is not None:
-        verdict = "BATE/SUPERA O RECORDE" if len(codes) < hi else "nao supera"
-        print(f"contra tabela ({hi}): {verdict}")
-    if ok and args.out:
-        write_certificate(codes, args.q, args.n, args.R, args.out)
-        json.dump({"q": args.q, "n": args.n, "R": args.R, "size": len(codes),
-                   "k": k, "t": t, "verified": ok, "detail": det,
-                   "stats": stats},
-                  open(args.out.replace(".txt", ".json"), "w"), indent=1)
-        print(f"salvo {args.out}")
+        print(f"tabela {lo}..{hi}: gap {len(codes)-hi:+d}")
+    if ok and a.out:
+        with open(a.out, "w") as f:
+            f.write(f"q: {a.q}\nn: {a.n}\nr: {a.R}\n")
+            for c in codes:
+                f.write(" ".join(map(str, c)) + "\n")
+        json.dump({"q": a.q, "n": a.n, "R": a.R, "size": len(codes), "k": k,
+                   "tails": [list(t) for t in tails], "verified": ok,
+                   "detail": det, "stats": stats},
+                  open(a.out.replace(".txt", ".json"), "w"), indent=1)
+        print(f"salvo {a.out}")
     return 0 if ok else 1
 
 
