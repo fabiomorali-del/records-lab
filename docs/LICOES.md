@@ -193,3 +193,36 @@ FORMAS novas) nao ha' busca local que chegue la'.
 **Regra:** quando 3 metodos locais diferentes saturam no mesmo valor, o teto e'
 estrutural, nao do metodo. Pare de calibrar hiperparametros e mude o espaco de
 busca (no caso: buscar a construcao, nao o conjunto).
+
+## L119. A formula certa no comentario nao protege a implementacao errada
+
+Escrevi uma demo para explicar `A+B+C=0` em F_3^n. O comentario dizia a
+definicao correta; o codigo fazia outra coisa:
+
+    C = a + b            # ERRADO -- o terceiro ponto e' -(a+b)
+    (0,0,0)+(1,0,0) -> imprimiu C=(1,0,0), degenerado
+
+Com isso, mais dois erros em cascata: contei "325 retas" em F_3^3 (o certo e'
+117) e acusei violacao num conjunto S que o verificador APROVA.
+
+**Regra:** toda afirmacao numerica em material EXPOSITIVO passa pelo mesmo
+verificador do codigo de pesquisa. Explicacao nao e' territorio livre. Se a
+demo diz "13 retas por ponto", o programa imprime 13 e confere com
+3^(n-1)(3^n-1)/2 -- ou nao entra no texto.
+
+## L120. Trocar de espaco de busca e' diferente de buscar mais forte
+
+Medido no MESMO controle (n=6, otimo provado 112):
+    NuMVC existente                  : 82   (73%)
+    vizinhanca completa + produto    : 83   (74%)   +3 em 200s = ruido
+    funcoes de prioridade (lin+quad) : 78   (70%)
+
+Buscar mais forte em conjuntos nao move a agulha. O FunSearch tambem NAO bateu
+n=7 (tabela dele: 236, igual a 1994) -- bateu so' n=8 (496->512). Ou seja: nao
+bater 236 com busca local e' o resultado ESPERADO, nao uma falha nossa.
+
+**Regra:** antes de aumentar orcamento, verifique se o espaco de busca admite a
+solucao. Se toda vizinha de um cap de 100 e' outro cap de ~100, hill-climbing
+esta' no espaco errado -- e nenhuma hora extra conserta isso. Mude de espaco
+(conjuntos -> programas) ou de semente (vazio -> estrutural), e MEÇA no
+controle qual dos dois moveu.
