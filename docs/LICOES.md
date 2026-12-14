@@ -263,3 +263,60 @@ Tempo de parede gasto em cap sets nesta sessao: ~2h30 de CPU em 8 nucleos,
 para sair de 39 (greedy puro) a 84 (recozimento) contra otimo 112. Nenhum
 recorde. O ganho real foi conhecimento negativo: 4 mecanismos medidos e
 descartados, com numeros.
+
+## L121. O 236 e' recursivo: H + Hbar, nunca H + H -- e o verificador pegou
+
+O Calderbank-Fishburn 236 nao e' aleatorio: e' TRES CAMADAS em F_3^7 pela
+primeira coordenada,
+    {(0,x) : x in H} U {(1,x) : x in Hbar} U {(2,e) : e de peso 1}
+onde H e Hbar sao o HILL CAP de F_3^6 (tipo R + tipo D, e tipo R + tipo Dbar).
+D e Dbar sao os dois designs 2-(6,3,2) complementares -- 10 blocos cada, 20
+triplas ao todo, e cada par de coordenadas em exatamente 2 blocos de cada.
+
+Meu primeiro codigo empilhou H + H (mesmo D nas duas camadas). NAO e' cap:
+    (0,1,1,1,0,0,0) + (1,1,2,2,0,0,0) + (2,1,0,0,0,0,0) = (3,3,3,3,0,0,0) = 0
+Duas camadas com o MESMO design se cancelam; com D e Dbar, nao.
+
+**Regra:** quando um artigo descreve "tipo D" e "tipo Dbar" e a extracao de texto
+perde a barra, o erro nao aparece na leitura -- aparece na construcao. Nao leia a
+estrutura como prosa: construa e deixe o verificador arbitrar. Foi o que separou
+112+112+12 (falha) de H+Hbar (236 verificado).
+
+## L122. O recorde esta' parado porque o cap conhecido e' COMPLETO
+
+Medido, nao suposto: os 1951 pontos de F_3^7 fora do 236 sao TODOS proibidos por
+alguma tripla com dois pontos do cap. Adicionaveis: 0.
+
+Consequencia dura, e e' a resposta para "por que ninguem bate 236 desde 1994":
+    NENHUMA busca local que parta do cap de 236 pode chegar a 237.
+Nao e' falta de computador nem de tempo. E' o objeto.
+
+E o mesmo motivo pelo qual o FunSearch (Nature 2023) nao bateu n=7 e bateu n=8:
+em n=8 o cap deles nao estava completo; em n=7 todos os caps conhecidos estao.
+
+**Regra:** antes de culpar o orcamento, teste se o otimo conhecido e' maximal.
+Se for completo, busca local esta' estruturalmente bloqueada, e mais tempo nao
+muda nada. Isso reclassifica o limite de "empirico fraco" para "empirico duro"
+dentro daquela familia -- sem virar impossibilidade, porque 237 pode existir num
+cap globalmente diferente.
+
+## L123. Cortar por coordenada troca o espaco de busca de 10^658 para 10^134
+
+Toda tripla colinear em F_3^7 soma 0 nas SETE coordenadas, logo tambem na
+primeira. Entao cortando por x1 = 0,1,2 todo cap C vira tres camadas A,B,C0 de
+F_3^6, cada uma cap, cada uma de tamanho <= r_3(6) = 112, com a condicao
+cruzada: nao existem a in A, b in B, c in C0 com a+b+c=0.
+
+    teto teorico   : 3 * 112 = 336
+    recorde        : 112 + 112 + 12 = 236
+    lacuna         : 100 pontos
+
+O espaco de busca cai de 2^2187 (~10^658) para ~(C(729,112))^3 ~ 10^134. Ainda
+impossivel por forca bruta, mas e' um espaco com ESTRUTURA: cada camada e' um
+cap proximo do otimo de dimensao menor, e a condicao cruzada e' verificavel em
+O(|A||B|).
+
+**Regra:** antes de inventar heuristica, procure uma FATIA que preserve a
+condicao. Cortar por coordenada transforma um problema de 7 dimensoes sem
+estrutura em tres de 6 dimensoes com acoplamento explicito. O ganho nao e' de
+constante -- e' de mudanca de espaco, e e' onde o proximo passo deve ir.
