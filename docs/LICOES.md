@@ -2387,3 +2387,66 @@ discreto: sequencias binarias com espectro concentrado em frequencias pares
 nao-multiplas-de-4. Custo estimado: 20 min de CPU.
 
 **Custo deste turno:** ~25 min CPU (0,4 core-h).
+
+## L142. PRIOR ART: meu "metodo exotico" Fourier e' White 2023; a paridade e' teorema
+## publicado; e o recorde de 2026 e' 0.3808549, nao 0.380927
+
+Regra 8 da skill: "recuperacao de literatura nao e' descoberta". Busquei antes de
+me animar. Tres achados que rebaixam a L141.
+
+**1. O metodo Fourier->programa convexo JA' EXISTE (White 2023, arXiv:2201.05704).**
+Abstract verbatim: "We obtain a substantially improved lower bound for the
+minimum overlap problem asked by Erdos. Our approach uses elementary Fourier
+analysis to translate the problem to a convex optimization program."
+E a propriedade estrutural que ele usa: "all even cosine Fourier coefficients of
+M(x) are nonpositive". **Meu achado da L141 ("so' harmonicos pares") e' vizinho
+disso** -- eu o obtive por varredura; ele o tem como teorema.
+
+**2. O ALVO DA L136-L141 ESTAVA OBSOLETO.** O bracket atual (leapsinbounds /
+MathWorld, atualizado 2026-12-03):
+
+    0.38063623  <  mu  <  0.3808549   (Corollary Labs, 2026-12-03)
+    lower 0.380580 por N (Umaru 2026, certificado exato de cross-correlacao)
+
+Eu vinha comparando com 0.380927 (Haugland 2016). O brackete e' **36x mais
+estreito** que a distancia do meu resultado ao alvo: intervalo 0.000219 contra
+meu gap 0.0034. Ou seja: **a questao do C5 esta' quase fechada por certificados,
+nao aberta a construcao.** O sweet spot que eu escolhi nao e' o que eu pensei.
+
+**3. O CONTROLE ERA PARAMETRIZADO ERRADO -- e a L139 estava certa em substancia.**
+Haugland NAO usa 51 bins uniformes. Usa 51 passos de largura VARIAVEL, com valores
+como `f(x)=0.0002938681556273 em [10/51, 12/51]`, `f(x)=f(2-x)` para `1<x<=2`,
+e `f=0 em [0, 2/15)`. O progresso dele e' explicitamente por numero de passos:
+15 passos -> 0.38153155, 19 -> 0.381112263316104816, 21 -> 0.382002, 51 ->
+0.3809268534.
+Portanto: meu "n=51" testava o objeto errado (L139 H2 confirmada em substancia;
+o controle nunca poderia passar com bins uniformes).
+
+**O QUE SOBRA DE POSITIVO, e e' legitimo:**
+- Meu certificado `max_tau O >= 1/4` (L141 parte A) e' CORRETO e independente de
+  orcamento. Nao e' novidade (e' o argumento classico de media), mas e' verificacao
+  minha e nao contradiz nada.
+- Meu numero 0.384310 com 12 parametros band-limited e' um bound VALIDO e
+  verificado em D=256/2048/16384 (variacao 5e-6). Esta' a +0.003456 do recorde
+  0.3808549.
+- A ablatacao da paridade FALHOU em 2 de 8 predicoes (`+um mult4` deu 0.38455 e
+  `+um impar` deu 0.38553, ambos "bons" onde previ ruim). Registro a falha.
+
+**VEREDITO HONESTO DO EIXO C5:**
+    verificador    correto, auditado (L136)
+    gerador        insuficiente: 0.384310 vs 0.3808549 (+0.003456)
+    metodo         Fourier->SDP: prior art (White 2023)
+    paridade       prior art (White 2023, teorema)
+    alvo           obsoleto por 1 rodada (0.380927 vs 0.3808549)
+    espaco         quase fechado (bracket 0.000219)
+**Nao ha' descoberta neste eixo.** O valor produzido e' o ledger com os numeros
+negativos e a auditoria do verificador.
+
+**Custo acumulado:** ~2,6 core-hora.
+
+**A LICAO QUE VALE PARA O PROXIMO ALVO (e e' a regra 11a da skill, que eu pulei):**
+antes de escolher alvo, varrer a tabela de referencia e CONTAR OS BURACOS. Eu vi
+"0.380927 publicado" e assumi espaco aberto. Um bracket de 0.000219 significa que
+os dois lados estao travados por certificados -- nao ha' recorde incremental
+disponivel para busca. **A proxima escolha de alvo tem de comecar pela largura do
+bracket atual, nao pela existencia de um numero publicado.**
