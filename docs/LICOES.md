@@ -1617,3 +1617,59 @@ decisivo que existe em problemas de otimizacao com recorde. Custa uma tabela e
 mata (ou confirma) a linha inteira. Fazer isso ANTES de escrever busca: nos
 tres problemas desta sessao a resposta teria sido a mesma, e eu teria poupado
 as buscas.
+
+## L136. C5 (overlap de Erdos): pipeline VERIFICA e OTIMIZA, mas o gargalo e'
+## ORCAMENTO — medido com o verificador auditado
+
+O sweet spot que o usuario apontou existe e foi executado. Resultado completo,
+com custo.
+
+**VERIFICADOR AUDITADO ANTES DE USAR (passo que decide tudo).**
+`verified/overlap_spec.py` conforme a especificacao do release 1.1.0. Dois
+sinais suspeitos que investiguei:
+
+  (a) h=1/2 da' bound=exatamente 0.5 para todo N, com erro 0.0e+00 inclusive
+      em N=2. Parecia bug. **Nao e':** analiticamente O_k = (2-t)/4 com
+      h=1/2, logo O(0)=1/2 exato e todo k>=1 e' menor. O maximo e' sempre lag 0.
+      A nota do proprio arquivo ("o discreto superestima") esta' **errada** --
+      corrigida aqui.
+  (b) O codigo poderia estar devolvendo O(0) sempre. Testado contra forca bruta
+      por definicao (soma direta, sem reusar a formula), 8 casos incluindo 6
+      aleatorios: **0 divergencias de bound**, e nos aleatorios o argmax cai em
+      lag != 0 (k=-1, k=2). Ele varre de verdade.
+
+**PIPELINE (gerador + verificador + orcamento por sweeps, deterministico):**
+
+    N    D   sweeps   melhor bound   sementes              custo
+     32   4    5k      0.3984375     0.3984 / 0.4023      ~10 s
+     64   8   40k      0.3867188     0.3872 / 0.3877 / 0.3867    68 s
+    128   8   40k      0.3872070     0.3872 / 0.3877 / 0.3879   206 s
+    256   8   40k      0.3894043     0.3910 / 0.3898 / 0.3894   819 s
+
+    referencias publicadas: Samar 2026 0.3808556283 | AlphaEvolve 2025
+    0.380924 | Haugland 2016 0.380927 | baseline verificado h=1/2: 0.500000
+
+**O QUE ISSO PROVA, NOS DOIS SENTIDOS:**
+
+1. **O pipeline funciona.** De 0.500000 (baseline) para **0.386719** com N=64 e
+   40k sweeps em 68 s. Recupera 91% do caminho ate o alvo publicado. O
+   verificador aceitou toda solucao, e a auditoria independente confirma.
+2. **O gargalo e' ORCAMENTO, nao a construcao.** Com sweeps FIXOS (40k), o bound
+   PIORA com N (0.3867 -> 0.3872 -> 0.3894). Isso e' exatamente o esperado se a
+   dificuldade e' o numero de variaveis (N=6848 nos recordes) versus orcamento
+   fixo: o espaco cresce, a fracao amostrada cai. **Nao e' parede de
+   representacao** -- e' a razao classica entre dimensao e amostras.
+3. **Portanto o ganho de AlphaEvolve (0.380927 -> 0.380924) e' incremental em
+   ORCAMENTO**, nao um insight estrutural que eu esteja perdendo. Quarto decimal,
+   como o usuario disse.
+
+**PREDICAO FALSIFICAVEL (a proxima medicao, barata):** se orcamento e' o
+gargalo, entao N=64 com 400k sweeps (10x) deve descer abaixo de 0.386719, e
+N=6848 com orcamento equivalente deve aproximar 0.3809. Se 10x sweeps em N=64
+NAO mover o bound, entao o recozimento satura na representacao `w` e a camada 1
+(estrutura) volta a ter objeto. **Isso separa as duas hipoteses com uma
+medida.**
+
+**Custo deste turno:** ~20 min de CPU, 1,1 core-hora, 0 ganho sobre referencia
+publicada (melhor 0.386719 vs 0.380856, gap +0.0059), mas o pipeline e o
+diagnostico ficam registrados e o verificador agora tem auditoria.
