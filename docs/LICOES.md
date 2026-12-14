@@ -1769,3 +1769,35 @@ ganho-vs-sweeps e' logaritmica e ja' visivelmente saturada entre 40k e 400k
 recozimento em `w` esta' no seu teto e a proxima alavanca e' a REPRESENTACAO
 da construcao (ex.: inicializar de uma familia conhecida em vez de h=1/2, ou
 parametrizar por degraus), nao mais tempo.
+
+## L138. Candidato C5 materializado e reconferido a partir do JSON sozinho
+
+Artefato: `results/c5_best.json` (1,4 KB). Contem o vetor `w` inteiro, D, N,
+lag ativo e o bound exato em Fraction. Reconferido SEM rodar a busca:
+
+    N=64 D=8  len(w)=64  2*sum(w)=512  N*D=512
+    reconferido: bound=0.384277343750  lag=-20  ok=True
+    declarado no json: 787/2048  lag=-20
+    CONSISTENTE -- o JSON sozinho reconstroi o resultado
+
+    gap ao melhor publicado (Samar 2026, 0.3808556283): +0.003421715
+
+Reproducao das 3 sementes nesta execucao (deterministico, L132):
+
+    seed=0  0.386718750000  lag=-9   217 s
+    seed=1  0.385253906250  lag=-20  220 s
+    seed=2  0.384277343750  lag=-20  219 s   <- melhor
+
+**VALORES IDENTICOS aos da L137** (0.386718750 / 0.385253906 / 0.384277344).
+O instrumento e' reprodutivel ao bit — confirmacao independente da correcao da
+L132. Uma execucao de 11 minutos reproduz o numero exatamente.
+
+**Nao e' recorde, e o JSON diz isso explicitamente** (campo `nao_e_recorde`).
+Isso e' deliberado: um artefato que pode ser lido como recorde sem ser e' pior
+que nenhum artefato. Todo numero carrega o gap assinado.
+
+**Nota sobre o lag:** o argmax cai em lag NEGATIVO (-20), nao em zero nem
+positivo. O verificador testa 2N-1 lags COM SINAL (documentado), e a
+assimetria e' real: O(t) != O(-t) porque O(t) = int h(x)(1-h(x+t)) nao e'
+simetrico em h. Foi exatamente este ponto que a auditoria da L136 validou
+(argmax em lag != 0 nos casos aleatorios).
