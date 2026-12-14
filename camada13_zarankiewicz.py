@@ -153,27 +153,75 @@ def tarefa(arg):
 
 
 # ------------------------------------------------------------- calibracao ----
-def calibracao():
-    """Forca bruta em matrizes pequenas: o verificador concorda com a definicao?"""
-    print("CALIBRACAO: verificador vs forca bruta (n<=5, t=2)")
-    for n in range(2, 6):
-        # forca bruta sobre TODAS as matrizes n x n (2^(n^2))
-        best = 0
-        total = 1 << (n * n)
-        passo = 1 if total <= 1 << 20 else max(1, total // (1 << 18))
-        for bits in range(0, total, passo):
-            masks = []
-            for i in range(n):
-                m = 0
-                for j in range(n):
-                    if (bits >> (i * n + j)) & 1:
-                        m |= (1 << j)
-                masks.append(m)
-            if not tem_txt(masks, n, 2):
-                c = conta_uns(masks)
-                if c > best:
-                    best = c
-        print(f"  n={n}: max sem 2x2 de 1s (forca bruta) = {best}")
+def z2_exato(n):
+    """z(n;2) EXATO por DFS com poda. Sem amostragem.
+
+    A versao anterior desta calibracao varria bits a cada `passo` e por isso
+    PULAVA as solucoes boas: deu 10 em n=5 quando o valor exato e' 12
+    (A072567, e L78 no docs/LICOES.md). O erro era do teste, nao do
+    verificador -- mas um teste que subestima o otimo silenciosamente
+    "prova" tetos falsos, entao ele nao pode existir no repositorio.
+
+    Aqui as linhas sao bitmasks (1..2^n); escolhemos n delas em ordem
+    crescente, podando quando nem com n-len escolhidas restantes se
+    alcanca o melhor conhecido.
+    """
+    best = 0
+    bestm = None
+    linhas = list(range(1 << n))
+
+    def ok_novo(sel, m):
+        for s in sel:
+            if (s & m).bit_count() >= 2:
+                return False
+        return True
+
+    def dfs(sel, inicio, total):
+        nonlocal best, bestm
+        restam = n - len(sel)
+        if total + restam * n <= best:
+            return
+        if restam == 0:
+            if total > best:
+                best, bestm = total, list(sel)
+            return
+        for idx in range(inicio, len(linhas)):
+            m = linhas[idx]
+            if ok_novo(sel, m):
+                dfs(sel + [m], idx + 1, total + m.bit_count())
+
+    dfs([], 0, 0)
+    return best, bestm
+
+
+def calibracao(n_max=6):
+    """Exato, nao amostrado: compara o otimo com A072567 e valida o verificador.
+
+    n_max=6 e' deliberado: o DFS exato explode (n=7 leva ~111 s, n=8 inviavel),
+    e um teste de calibracao que estoura timeout nao calibra nada. n=1..6 ja'
+    exercita o verificador em 6 escalas e em todos os casos pequenos de A072567.
+    """
+    A072567 = [1, 3, 6, 9, 12, 16, 21, 24]     # z(1..8;2)
+    print(f"CALIBRACAO EXATA (DFS com poda) vs A072567, n=1..{n_max}")
+    print(f"{'n':>3} {'DFS exato':>10} {'A072567':>8} {'bate':>5}  verificador")
+    print("-" * 52)
+    falhas = 0
+    for n in range(1, n_max + 1):
+        best, masks = z2_exato(n)
+        esperado = A072567[n - 1]
+        if masks is None:
+            ok, det = True, "n=1 trivial"
+        else:
+            ok, det = verifica(masks, n, 2, best)
+        marca = "SIM" if best == esperado else "NAO"
+        if best != esperado or not ok:
+            falhas += 1
+        print(f"{n:>3} {best:>10} {esperado:>8} {marca:>5}  {'PASS' if ok else 'FAIL'} {det[:16]}")
+    print()
+    if falhas:
+        print(f"*** {falhas} DIVERGENCIAS -- nao usar este instrumento ***")
+    else:
+        print(f"OK: otimo exato e verificador concordam com A072567 em n=1..{n_max}")
     print()
 
 
