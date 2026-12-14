@@ -996,3 +996,57 @@ exato e o custo.
     - SAT/DRAT em k=6 para Schur: foi assim que S(5)=160 caiu.
     - Instancias onde o certificado e' um ponto dual (dual-feasible), checado
       em aritmetica intervalar -- as citadas como origem dos ganhos de 2026.
+
+## L132. RETRATACAO PARCIAL DA L131: a "curva de escala" nao replicou — e o
+## proprio instrumento nao e' reprodutivel
+
+A L131 afirmou 84 -> 89 -> 92 e chamou de "parede de escala". **Errado em dois
+niveis. Corrigido com medicao.**
+
+**(a) Nao replica.** Medicao controlada, 36 reinicios em cada celula, mesma
+maquina:
+
+    tempo por reinicio    max    top5                  media   cauda(>88)
+          15 s            86     [86,84,84,83,83]       82.2      0/36
+          60 s            84     [84,84,84,84,84]       82.6      0/36
+         240 s            85     [85,84,84,84,84]       83.2      0/36
+
+Sem tendencia monotona. 15s ja' da' 86, mais tempo da' menos. O 84/89/92 da
+L131 era ruido entre corridas, nao efeito de recurso.
+
+**(b) O instrumento nao e' reprodutivel — este e' o achado maior.**
+`anneal` tem o laco `while time.time() - t0 < secs`. Orcamento por RELOGIO,
+nao por iteracao. Consequencia medida:
+
+    anneal(n=6, secs=15, seed=7)  rodada 1: best=83  sweeps=833104
+    anneal(n=6, secs=15, seed=7)  rodada 2: best=84  sweeps=830298
+                                  identico? False
+
+**Mesmo seed, resultado diferente.** Portanto qualquer comparacao no nivel de
+semente (inclusive a distribuicao de 36 reinicios da L131) compara *corridas*,
+nao *algoritmos*. Nao ha' como atribuir uma diferenca de +1 ponto a` mudanca de
+parametro quando o mesmo parametro varia +1 ponto sozinho.
+
+**REGRA DURA (aplicavel a todo este laboratorio):** um anealer com orcamento
+por tempo nao pode ser usado como instrumento de comparacao. Use orcamento por
+ITERACOES ou por SWEEPS fixos, com seed fixa, e so' entao compare. Se a
+variancia de mesma-semente nao for zero, nenhuma conclusao de parametro e'
+valida. Isto deveria ter sido o primeirissimo teste antes da L114 (calibracao
+de T0/T1/p_add por grade) — aquela grade, se medida por tempo, pode ter
+escolhido ruido.
+
+**(c) O que permanece de pe:**
+  - n=5 -> 45 reproduzido, verificado (controle do pipeline BATE).
+  - n=6 -> ~84 (mediana 82-83 em 108 reinicios totais). Nao e' 112.
+  - n=7 -> nao tocado.
+  - O espaco de prioridades/arvores NAO contem 45 (L130): max 39 em ~5000
+    amostras. Isso e' distribucional, nao depende de tempo, e sustenta.
+  - A conclusao de que greedy por prioridade e' mipoe e' estrutural, nao
+    estatistica — sustenta.
+
+**Veredito do experimento falsificavel, versao honesta:**
+"o pipeline bate o estado da arte local em N horas?" -> em n=5 SIM (bate o
+otimo provado); em n=6 NAO (84 vs 112), e o custo para tentar foi ~3,2
+core-hora sem ganho atribuivel a recurso. O negativo fica registrado com o
+custo, como pedido — mas o motivo do negativo e' parede de REPRESENTACAO
+(o score nao tem gradiente suficiente em n=6), nao falta de tempo.
