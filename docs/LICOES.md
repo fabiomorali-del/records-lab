@@ -675,3 +675,61 @@ INCORRETO para busca com simetria: ele para em N=8 e nunca ve' N=13.
 SEM restricao (se vale para N+1, vale para N restringindo). Com simetria
 adicional ela QUEBRA, e busca incremental por N e' invalida. Teste pontos
 especificos, nunca "o maior que passou".
+
+## L130. O gerador estava condenado, nao o loop — e o objetivo da camada 3 estava errado
+
+Aplicando o criterio do usuario ("verificacao barata, deterministica, completa,
+espaco de construcao grande") aos cap sets, medi onde a camada 3 realmente
+falha. A resposta nao era onde eu procurava.
+
+**MEDIDO (novo):**
+
+    /tmp/cap_teto.py      -- 3000 prioridades LINEARES aleatorias em n=5:
+                             media 34.19, max 39, otimo 45. 0/3000 atingem.
+                             1500 em n=6: max 78, otimo 112, 0/1500.
+    /tmp/cap_teto_tree.py -- 3000 arvores aleatorias (depth 3) n=5:
+                             max 38. 2000 (depth 4): max 38. 0 atingem.
+                             800 em n=6: max 77.
+    /tmp/cap_order.py     -- hill-climbing na PERMUTACAO de insercao,
+                             132 mil iters em n=5: max 39. Em n=6: max 80.
+
+**Cadeia causal:** o genoma `F @ w` do `capset_evol.py` NAO CONTEM uma ordem
+que produza 45. Nem contem 43. O maximo sobre milhares de pesos aleatorios e'
+39, e busca direta no espaco de permutacoes tambem para em 39. Portanto:
+
+- o loop evolutivo nunca poderia achar 45 dentro daquele espaco, porque a
+  solucao nao esta' la' — `capset_evol.py` deu 40 e nao 45 por isso;
+- **o bug nao era o loop (sub-exploracao), era o ESPACO DE BUSCA.**
+
+**Onde o 45 realmente veio:** `capset_anneal.py`, que NAO usa prioridade. Usa
+`score(S) = |S| - lambda*conflitos(S)` — recozimento sobre CONJUNTOS, com
+gradiente em todo ponto do espaco, inclusive nos invalidos. Reproduzido hoje:
+
+    n=5, 30 s, 8 reinicios: MELHOR 45 | [45,41,40,40,40,40,40,40]
+                            VERIFICADOR: PASS       -> controle BATE
+    n=6, 120 s, 8 reinicios: MELHOR 84 | [84,84,84,83,83,83,83,82]
+                            VERIFICADOR: PASS       -> -28 do otimo 112
+
+Note: em n=5 apenas **1 dos 8 reinicios** acha 45. Sucesso 12,5%, nao 100%.
+
+**CONSEQUENCIA METODOLOGICA (o achado deste turno).**
+A camada 3 estava otimizando a coisa errada. Uma "prioridade" decide a ORDEM
+do greedy; mas o greedy guloso de cap sets e' **estruturalmente míope** — ele
+nunca desfaz uma escolha, e a construcao otima exige recuo. Nenhuma ordem de
+insercao, por melhor que seja, compensa um passo que precisa ser desfeito.
+Ja' o recozimento sobre conjuntos tem gradiente continuo na regiao invalida, e
+e' por isso que atravessa a barreira.
+
+**Regra (reutilizavel, vale para qualquer problema deste laboratorio):**
+antes de evoluir um gerador, medir a distribuicao do objetivo sobre o espaco
+de genomas AMOSTRADOS AO ACASO. Se a fracao que atinge o alvo e' 0/3000 e o
+maximo esta' a 6 unidades do otimo, o espaco nao contem a solucao e nenhum
+loop, por mais longo, a encontrara. Isso custou ~3 s de CPU e evitou horas de
+evolucao. Foi a licao "procure o teto do espaco antes do metodo" (L119) de
+novo — desta vez aplicada antes, e nao depois de 6 turnos.
+
+**Onde a parede esta', agora com numero:** n=6-7 nao e' parede de metodo, e'
+parede de **escala do recozimento**. 84 contra 112 com 8 reinicios de 15 s
+sugere que o problema e' o numero de reinicios e o tempo por reinicio, nao a
+representacao. Isso e' falsificavel e barato: dobrar reinicios e tempo deve
+mover 84 para cima se a hipotese for verdadeira.
