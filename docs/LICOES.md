@@ -2555,3 +2555,50 @@ em escala onde o EXATO e' computavel primeiro (n=3..5 aqui), porque a partir de
 n=6 o verificador-de-otimo ja' nao fecha no orcamento e qualquer "resultado"
 seria busca, nao prova. Quando o calibrador exato nao escala, o alvo nao esta'
 no nosso alcance -- nao importa quao barato seja verificar UMA solucao.
+
+## L159. O "LIFT MULTIESCALA" (arquivos nao versionados do repo) e' TAUTOLOGIA --
+## provado: f' == f como funcao, e o "ajuste" nao mudou nada em 5 de 5 N
+
+Encontrei `verified/overlap_lift.py` + `results/overlap_lift.json` NAO versionados,
+com uma alegacao forte: elevar N -> 2N duplicando celulas PRESERVA o bound
+(0.3809270300138039 identico em N=102,204,408,816,1632). Como achado, seria
+ótimo: custo LINEAR em vez de quadratico para chegar a N=6848.
+
+**E' VAZIO POR CONSTRUCAO. Prova elementar:**
+    f(x) = w_i/D no bin i, bins de largura 2/N.
+    Elevacao: w'[2i] = w'[2i+1] = w[i], N' = 2N (bins de largura 2/N' = 1/N).
+    O bin 2i de f' cobre (2i/N, (2i+1)/N); o bin 2i+1 cobre ((2i+1)/N, 2(i+1)/N).
+    Juntos = (2i/N, 2(i+1)/N) = o bin i de f, com o MESMO valor w[i]/D.
+    >>> f' identicamente igual a f  =>  O'(tau) == O(tau)  =>  bound identico. <<<
+
+**Medido (D=2, w binario aleatorio, 4 tamanhos):**
+    N= 16  max|f-f'|=0.00e+00   bound 0.750000 -> 0.750000  igual=True
+    N= 50  max|f-f'|=0.00e+00   bound 0.640000 -> 0.640000  igual=True
+    N= 64  max|f-f'|=0.00e+00   bound 0.593750 -> 0.593750  igual=True
+    N=128  max|f-f'|=0.00e+00   bound 0.546875 -> 0.546875  igual=True
+
+**E o proprio registro se auto-refuta:** `apos_ajuste == apos_elevacao`
+BIT-A-BIT em N=102,204,408,816,1632 -- 5 de 5. Ou seja, a etapa de "otimizar as
+N diferencas" (a parte que testaria multiescala) **nao alterou um unico digito**.
+O experimento nao testou a hipotese: ele mediu a mesma funcao cinco vezes.
+
+**POR QUE ISSO E' PERIGOSO:** o padrao -- mesmo valor em 5 escalas diferentes --
+PARECE confirmacao de estrutura multiescala (robustez a escala!). E' o tipo de
+resultado que vira slide. A assinatura que denuncia: as 5 escalas sao o MESMO
+objeto reparametrizado. **Se um "invariante de escala" nao custa nada para
+obter, ele provavelmente e' uma reparametrizacao, nao uma lei.**
+
+**O TESTE QUE A HIPOTESE PEDIA (e que nao foi feito):** elevar Haugland e
+entao BUSCAR de verdade dentro de N=2N -- em particular permitir que o par
+(w'[2i], w'[2i+1]) tenha media DIFERENTE de w[i], que e' o que muda a funcao.
+Enquanto o movimento preserva a soma de cada par, f nao muda e nada acontece.
+O codigo `ajusta()` de overlap_lift.py faz exatamente isso: preserva a soma de
+cada par. **O movimento esta' no espaco nulo da funcao-objetivo.**
+
+**Regra:** antes de chamar de tecnica um movimento no espaco de parametros,
+verifique se ele move a FUNCAO, nao so o vetor. Teste: max|f(x)-f'(x)| > 0.
+Se for identicamente zero, a "busca" esta' no espaco nulo e todo resultado sera'
+seu proprio ponto de partida.
+
+**Custo:** ~20 min (tres bugs de reparo de media antes de simplificar para D=2).
+Nenhum arquivo versionado foi alterado; registrei para que ninguem reabre.
