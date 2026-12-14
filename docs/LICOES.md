@@ -320,3 +320,41 @@ O(|A||B|).
 condicao. Cortar por coordenada transforma um problema de 7 dimensoes sem
 estrutura em tres de 6 dimensoes com acoplamento explicito. O ganho nao e' de
 constante -- e' de mudanca de espaco, e e' onde o proximo passo deve ir.
+
+## L124. O 236 e' saturado POR CONTA, nao por azar: 717 de 729 pontos sao bloqueados
+
+Medido, variando as camadas e recomputando:
+    A=H , B=H     -> |-(A+B)| = 729/729 -> disponiveis 0 -> total 224
+    A=H , B=Hbar  -> |-(A+B)| = 717/729 -> disponiveis 12 -> total 236  <-- recorde
+    A=Hbar,B=H    -> 717/729            -> disponiveis 12 -> total 236
+    A=Hbar,B=Hbar -> 729/729            -> disponiveis 0 -> total 224
+
+Tres fatos que isso prova:
+1. H+H e' PESSIMO: -(H+H) cobre TODOS os 729 pontos de F_3^6 e a terceira
+   camada e' obrigatoriamente VAZIA. Total 224, pior que 236. (Explica tambem
+   por que o primeiro codigo, que usava H+H, falhava por outro motivo ainda.)
+2. O par (H,Hbar) e' o que MAXIMIZA o espaco restante: sobram exatamente 12
+   pontos, e o cap maximo neles e' 12. O 236 esta' justo.
+3. As duas escolhas viaveis sao (H,Hbar) e (Hbar,H) -- ambas 236. Nao ha
+   terceira combinacao com Hill cap que chegue a 236.
+
+**Regra:** quando um recorde parece "quase trivialmente 1 a mais", conte o que
+ele BLOQUEIA. Aqui 3*112 = 336 era o teto ingenuo; o acoplamento cruzado corta
+100 pontos. Recorde saturado por estrutura nao se bate aumentando esforco; so'
+trocando o ingrediente.
+
+## L125. Toda melhoria de 236 exige um cap de F_3^6 DIFERENTE do Hill cap
+
+A fatia reduz o problema a: escolher A,B,C caps de F_3^6 com |A|,|B|,|C| <= 112
+e sem a+b+c=0 entre camadas. Com A=B=H ou A=B=Hbar, C e' forcado a 0.
+Com A=H, B=Hbar, C e' forcado a caber nos 12 livres -> 236 exatos.
+
+Logo para passar de 236 e' OBRIGATORIO que alguma camada seja um cap de F_3^6
+que NAO seja o Hill cap nem seu complementar. E ha' uma barreira medida:
+o Hill cap e' COMPLETO em F_3^6 (617 pontos fora, 0 adicionaveis), entao ele
+e' maximo -- qualquer alternativa precisa ser uma familia diferente de 112-caps.
+
+**Regra:** nao rode busca em recombinacao de Hill caps. O espaco viavel de
+melhoria nao esta' ali, e 300s de ruina-e-reconstrucao (7094 iters) devolveram
+236 cravado, como previsto. O proximo passo tem que ser GERAR caps de F_3^6
+distintos do Hill cap -- e isso e' um problema de construcao, nao de busca.
