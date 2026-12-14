@@ -2236,3 +2236,56 @@ e Schur (62.5%), onde mais tempo nao compra nada.
 **Regra:** um prompt de pesquisa sem passo de CALIBRACAO contra referencia
 externa e' um gerador de confianca injustificada. Calibrar custa pouco (um
 resultado publicado, mesma escala, mesmo orcamento) e decide investimento.
+
+## L140. Familia inicial NAO salva o gerador: todas as 8 convergem para ~0.391
+
+O teste declarado na L139. Mesmo orcamento (100k sweeps, determinístico), n=51,
+D=64, 8 pontos de partida estruturalmente diferentes:
+
+    familia       inicial      pos-anneal    gap_ref
+    A_const       0.500000000  0.393037684   +0.012111
+    B_sq_p4       0.961397059  0.395546109   +0.014619
+    B_sq_p6       0.890931373  0.391371783   +0.010445
+    B_sq_p12      0.887254902  0.391371783   +0.010445
+    C_amp_a16     0.580020680  0.391534544   +0.010608
+    C_amp_a28     0.827943091  0.392271752   +0.011345
+    D_serra       0.560470282  0.395862056   +0.014935
+    E_bloco       0.963196998  0.393573836   +0.012647
+
+    melhor B_sq_p6 0.391371783 (gap +0.010445) | abaixo de 0.385: 0 de 8
+
+**O diagnostico.** Partidas que comecam em 0.50, 0.56, 0.58, 0.83, 0.89 e 0.96
+terminam TODAS em 0.391-0.396. A convergencia para o mesmo intervalo a partir de
+seis pontos de partida distintos e' assinatura de **atrator da dinamica de busca**,
+nao de inicializacao ruim. O recozimento de par tem um teto proprio em ~0.391,
+independente de por onde comeca.
+
+**Dois fatos colaterais que valem registro:**
+1. **Toda familia estruturada comeca PIOR que o trivial.** Onda quadrada 0.96,
+   degrau 0.96, serra 0.56. A h otima de C5 e' quase-plana -- a estrutura
+   "concentrada" que eu supus e' o oposto do otimo. O baseline h=1/2 nao era
+   ingenuo: era o melhor ponto de partida disponivel entre os testados.
+2. A dispersao pos-anneal (0.3914..0.3959) e' maior que o ganho de qualquer
+   familia. Nenhuma escolha de partida sobrevive ao atrator.
+
+**Portanto, tres hipoteses testadas e mortas para o mesmo numero:**
+    D (resolucao)        L139: D=8..256, aumentar piora
+    N (numero de bins)   L139: N=16..128, curva plana
+    familia inicial      L140: 8 familias, 0 de 8 abaixo de 0.385
+
+**O que sobra, e e' o que a skill manda fazer:** mudar o ESPACO de busca, nao o
+orcamento nem o ponto de partida. O objeto "w inteiro com swap de par" e' mutacao
+cega do objeto cru -- exatamente o que a regra 2 da skill diz perder por ordem de
+grandeza. A proxima tentativa tem de ser uma **parametrizacao estrutural da
+funcao** (ex.: h constante por partes com poucos degraus livres, ou h na forma
+de combinacao de indicadores de intervalo), cujo espaco seja ordens de grandeza
+menor e cujos graus de liberdade carreguem a condicao do problema.
+
+**Estado honesto do pipeline C5:** verificador correto e auditado; espaco adequado;
+**gerador insuficiente, teto proprio ~0.391**. Nao reproduz o controle conhecido
+(0.380927) e portanto **nenhum numero deste pipeline e' evidencia de descoberta**.
+O 0.384277 da L137/L138 permanece rebaixado pela L139.
+
+**Custo acumulado do eixo C5:** ~1,9 core-hora. Ganho sobre referencia
+publicada: **zero**. Valor produzido: verificador auditado, instrumento
+deterministico, e tres familias de hipoteses eliminadas com numero.
