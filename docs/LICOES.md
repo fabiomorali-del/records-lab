@@ -765,3 +765,83 @@ tamanho da parede -- exatamente o que o experimento deveria medir.
 util, nao o maximo. 34 de 36 reinicios em 82-85 com 1 em 89 diz que o
 recozimento satura rapido e a variancia entre sementes e' o sinal. Proxima vez:
 medir a CAUDA (quantos reinicios excedem X) em vez de so' o melhor.
+
+## L134. O experimento falsificavel da Camada 3: NEGATIVO, com custo medido
+
+Diretiva recebida: montar gerador+verificador+loop evolutivo e medir UMA coisa --
+"o pipeline bate o estado da arte local em N horas? Se nao, registre como negativo
+com o custo computacional, que e' informacao real sobre o tamanho da parede."
+
+RESULTADO: NEGATIVO. E o custo esta' medido.
+
+  METODO              k=6                       k=4 (controle, S(4)=44)
+  DFS + reflexao      8e6 nos / 65s: N=200 nao   -- 
+  DFS puro            --                         6.316.667 nos / 19.8s: 44 OK
+  loop evolutivo      5905 ger / 60s: k=3 -> 12   2937 ger / 100s: k=4 -> 21
+  busca livre k=5     --                         85M nos / 420s: N=60 falhou
+
+Tres paredes distintas, todas medidas:
+  1. DFS cru: escala ate' k=4 (20s) e morre em k=5 (>85M nos sem solucao a
+     N=60). Explica por que Heule precisou de SAT massivo + prova DRAT de 2 PB.
+  2. Loop evolutivo sobre programas "c(i)=argmax w[cor][i%P]": 21/44 em k=4
+     (47.7%) contra 44/44 do DFS. O ESPACO DE PROGRAMAS E' POBRE DEMAIS -- nao
+     que o loop seja ruim, mas a classe de programas nao expressa Schur. Este e'
+     o diagnostico mais util da rodada.
+  3. k=6 com reflexao: nao atinge nem N=200 (recorde 545) com 8e6 nos. O custo
+     por no CRESCE com N (65s a N=200, 236s a N=320), entao mais orcamento
+     compra muito pouco.
+
+FRASE HONESTA PARA O LEDGER: o pipeline nao bate o estado da arte local. Nao e'
+questao de horas -- o gerador (DFS e evolutivo) nao alcanca nem o CONTROLE em
+k=6, e em k=5 o evolutivo fica em 47.7% do DFS. A parede esta' no GERADOR, e o
+verificador (schur.py) e' o unico componente que funciona perfeitamente.
+
+**Regra:** o resultado negativo tem valor porque separa os componentes. "Nao
+achei" sem saber QUAL componente falhou e' inutil. Aqui: verificador 100%,
+gerador DFS 100% ate' k=4 e 0% em k=6, gerador evolutivo 47.7% em k=4.
+
+## L135. Loop evolutivo sobre programas so' vale se a classe de programas EXPRESSA o problema
+
+O loop com ilhas (verified/schur_evo.py) foi implementado exatamente como
+pedido -- populacao de programas, fitness verificado pelo arbitro, migracao,
+pressao seletiva por ilha. Funcionou mecanicamente: 5905 geracoes em 60s,
+melhoria monotonica registrada, nenhum resultado nao-verificado aceito.
+
+E mesmo assim ficou em 21/44 (47.7%) no controle k=4, contra 44/44 do DFS.
+
+Diagnostico: a classe de programas era
+    c(i) = argmax_cor w[cor][i mod P],   P=12
+Isso e' uma coloracao PERIODICA com periodo 12. Schur precisa de estrutura
+recursiva/reflexiva, nao periodica. O espaco de busca estava certo em forma
+(populacao de programas) e errado em EXPRESSIVIDADE.
+
+**Regra:** antes de culpar o loop evolutivo, verifique se a classe de programas
+contem uma solucao boa. Teste barato: a classe expressa a construcao conhecida
+otima do problema? Se nao, o loop nao tem o que descobrir. "Programa" nao e'
+automaticamente melhor que "resposta" -- a vantagem vem de o programa COMPOR a
+estrutura certa (produto, recursao, simetria), nao de ser um programa.
+
+## L136. Onde a arquitetura de tres camadas REALMENTE ajuda (e onde nao)
+
+Registro honesto depois de aplicar a arquitetura a cap sets e a Schur:
+
+  Camada 2 (verificador deterministico): funcionou 100% nas duas linhas.
+    Cap sets: verifiers.verify_cap aceitou 112 e 236, rejeitou H+H com a tripla
+    exata. Schur: schur.verifica aceitou S(3)=13/S(4)=44, rejeitou 1+1=2.
+    Nunca precisou de ajuste. E' a parte facil, como a propria diretiva diz.
+
+  Camada 1 (gerador): e' onde TUDO falhou, nas duas linhas.
+    Cap sets: 4 buscas reprovadas no controle (82, 83, 78, 236-cravado).
+    Schur: DFS morre em k=5, evolutivo fica em 47.7%.
+
+  Camada 3 (loop com ilhas): mecanicamente correto, sem ganho, por L135.
+
+CONCLUSAO MEDIDA: a arquitetura nao produz descoberta sozinha. Ela produz
+REJEICAO CONFI­AVEL -- e isso tem valor real (pegou 3 erros meus em cap sets e 3
+em Schur), mas nao substitui o ingrediente que falta: uma classe de construcoes
+que expresse a estrutura do problema.
+
+**Regra:** ao reportar resultado desta arquitetura, reporte a razao
+(alcancado/otimo conhecido) do GERADOR, nao o "verificou": o verificador sempre
+verifica. Um pipeline que devolve 47.7% do baseline com 100% de verificacao
+esta' medindo a forca do gerador, e e' essa que precisa subir.

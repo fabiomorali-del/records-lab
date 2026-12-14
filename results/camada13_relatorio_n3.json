@@ -1,0 +1,470 @@
+{
+  "n": 3,
+  "otimo": 9,
+  "resumo": {
+    "decresce": {
+      "tamanhos": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "melhor": 8,
+      "pct": 88.9,
+      "verificado": true,
+      "tentativas": 8011,
+      "segundos_total": 120.02000000000001
+    },
+    "hibrido": {
+      "tamanhos": [
+        9,
+        9,
+        9,
+        9
+      ],
+      "melhor": 9,
+      "pct": 100.0,
+      "verificado": true,
+      "tentativas": 5780,
+      "segundos_total": 120.08
+    }
+  },
+  "runs": [
+    {
+      "n": 3,
+      "metodo": "decresce",
+      "seed": 300,
+      "tamanho": 8,
+      "verificado": true,
+      "detalhe": "valid cap set in F_3^3 with 8 points",
+      "tentativas": 2363,
+      "seconds": 30.0,
+      "pontos": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          2
+        ],
+        [
+          2,
+          2,
+          0
+        ],
+        [
+          2,
+          1,
+          1
+        ],
+        [
+          0,
+          2,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "n": 3,
+      "metodo": "decresce",
+      "seed": 301,
+      "tamanho": 8,
+      "verificado": true,
+      "detalhe": "valid cap set in F_3^3 with 8 points",
+      "tentativas": 2028,
+      "seconds": 30.0,
+      "pontos": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          2
+        ],
+        [
+          2,
+          2,
+          0
+        ],
+        [
+          2,
+          1,
+          1
+        ],
+        [
+          0,
+          2,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "n": 3,
+      "metodo": "decresce",
+      "seed": 302,
+      "tamanho": 8,
+      "verificado": true,
+      "detalhe": "valid cap set in F_3^3 with 8 points",
+      "tentativas": 1669,
+      "seconds": 30.01,
+      "pontos": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          2
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          0
+        ],
+        [
+          0,
+          2,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "n": 3,
+      "metodo": "decresce",
+      "seed": 303,
+      "tamanho": 8,
+      "verificado": true,
+      "detalhe": "valid cap set in F_3^3 with 8 points",
+      "tentativas": 1951,
+      "seconds": 30.01,
+      "pontos": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          2
+        ],
+        [
+          2,
+          2,
+          0
+        ],
+        [
+          2,
+          1,
+          1
+        ],
+        [
+          0,
+          2,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "n": 3,
+      "metodo": "hibrido",
+      "seed": 300,
+      "tamanho": 9,
+      "verificado": true,
+      "detalhe": "valid cap set in F_3^3 with 9 points",
+      "tentativas": 1745,
+      "seconds": 30.02,
+      "pontos": [
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          1,
+          1,
+          2
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2
+        ],
+        [
+          2,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "n": 3,
+      "metodo": "hibrido",
+      "seed": 301,
+      "tamanho": 9,
+      "verificado": true,
+      "detalhe": "valid cap set in F_3^3 with 9 points",
+      "tentativas": 1177,
+      "seconds": 30.03,
+      "pontos": [
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          1,
+          1,
+          2
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2
+        ],
+        [
+          2,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "n": 3,
+      "metodo": "hibrido",
+      "seed": 302,
+      "tamanho": 9,
+      "verificado": true,
+      "detalhe": "valid cap set in F_3^3 with 9 points",
+      "tentativas": 1224,
+      "seconds": 30.0,
+      "pontos": [
+        [
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          2
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          2,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          2,
+          2,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "n": 3,
+      "metodo": "hibrido",
+      "seed": 303,
+      "tamanho": 9,
+      "verificado": true,
+      "detalhe": "valid cap set in F_3^3 with 9 points",
+      "tentativas": 1634,
+      "seconds": 30.03,
+      "pontos": [
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          1,
+          1,
+          2
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2
+        ],
+        [
+          2,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ]
+    }
+  ]
+}

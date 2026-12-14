@@ -1,0 +1,60 @@
+{
+  "n": 3,
+  "known": 9,
+  "runs": [
+    {
+      "familia": "produto",
+      "n": 3,
+      "tamanho": 0,
+      "verificado": false,
+      "detalhe": "nenhum cap produzido",
+      "seconds": 0.01,
+      "seed": 200
+    },
+    {
+      "familia": "produto",
+      "n": 3,
+      "tamanho": 0,
+      "verificado": false,
+      "detalhe": "nenhum cap produzido",
+      "seconds": 0.01,
+      "seed": 201
+    },
+    {
+      "familia": "grafo",
+      "n": 3,
+      "tamanho": 0,
+      "verificado": false,
+      "detalhe": "nenhum cap produzido",
+      "seconds": 0.22,
+      "seed": 200
+    },
+    {
+      "familia": "grafo",
+      "n": 3,
+      "tamanho": 0,
+      "verificado": false,
+      "detalhe": "nenhum cap produzido",
+      "seconds": 0.26,
+      "seed": 201
+    },
+    {
+      "familia": "decresce",
+      "n": 3,
+      "tamanho": 9,
+      "verificado": true,
+      "detalhe": "valid cap set in F_3^3 with 9 points",
+      "seconds": 0.09,
+      "seed": 200
+    },
+    {
+      "familia": "decresce",
+      "n": 3,
+      "tamanho": 9,
+      "verificado": true,
+      "detalhe": "valid cap set in F_3^3 with 9 points",
+      "seconds": 0.07,
+      "seed": 201
+    }
+  ]
+}

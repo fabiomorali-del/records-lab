@@ -1,0 +1,24 @@
+{
+  "n": 5,
+  "known": 45,
+  "runs": [
+    {
+      "familia": "decresce",
+      "n": 5,
+      "tamanho": 32,
+      "verificado": true,
+      "detalhe": "valid cap set in F_3^5 with 32 points",
+      "seconds": 20.12,
+      "seed": 200
+    },
+    {
+      "familia": "decresce",
+      "n": 5,
+      "tamanho": 31,
+      "verificado": true,
+      "detalhe": "valid cap set in F_3^5 with 31 points",
+      "seconds": 20.36,
+      "seed": 201
+    }
+  ]
+}
