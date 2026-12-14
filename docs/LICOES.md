@@ -1146,3 +1146,60 @@ conflito e' contado linearmente, entao um estado com 200 conflitos e outro com
 2 recebem o mesmo tratamento marginal. E' exatamente onde uma camada 1 (gerador
 que propoe ESTRUTURA de score) tem algo a oferecer que a busca nao tem: nao
 mais tempo, um objetivo melhor.
+
+## L74. Maximal != maximo, medido: A x A e' maximal com 16 e o otimo e' 20
+
+`A = {(0,0),(0,1),(1,0),(1,1)}` e' cap otimo de F_3^2 (4 pontos).
+`A x A` em F_3^4 tem 16 pontos, e' cap, e -- medido -- e' **MAXIMAL**:
+greedy sobre todos os 65 pontos fora adiciona **+0**.
+
+O otimo de F_3^4 e' **20**. Existe. E nao pode conter `A x A`, porque nenhum
+ponto pode ser adicionado a `A x A`.
+
+Logo: **existe cap maximal de tamanho 16 num espaco cujo maximo e' 20.** Um
+conjunto localmente fechado que esta' 20% abaixo do global. Medido, nao
+argumentado.
+
+### A estrutura do otimo, decifrada
+
+Backtracking enumerou 20 caps de tamanho 20. Assinatura de fibras sobre as duas
+primeiras coordenadas:
+
+```
+(1,1,1,1,4,4,4,4)   em 20 de 20 caps   <- UNIVERSAL
+```
+
+Quatro fibras cheias de 4, quatro fibras de 1. Total 16 + 4 = 20.
+
+Mas as fibras cheias do otimo estao em `{(0,0),(0,1),(1,0),(2,1)}`, enquanto as
+de `A x A` estao em `{(0,0),(0,1),(1,0),(1,1)}`. **Diferem.** O otimo nao
+contem `A x A`; ele e' uma **perturbacao** dela -- troca uma fibra cheia por
+uma fibra unitaria e realoca os 4 pontos ganhos.
+
+Os 20 caps sao distintos por translacao (20 classes de 20), entao a estrutura
+e' flexivel dentro da assinatura, nao rigida.
+
+### O que isto muda na estrategia
+
+Para n=6 (produto B x B = 81, maximal, otimo 112): pelo mesmo mecanismo, o
+otimo de 112 **nao contem** o produto de 81. Ele perturba. Entao:
+
+- Buscar **extensao** do produto: zero por construcao (medido: +0).
+- Buscar **perturbacao** do produto: e' o unico caminho com espaco.
+
+E a perturbacao tem forma concreta: **trocar fibras cheias por fibras
+esparsas**, realocando os pontos. E' o que o otimo de n=4 faz.
+
+### Regra (terceira vez que aparece nesta sessao)
+`maximal` e' um teste, `maximo` e' um alvo. Confundir os dois custa o
+experimento inteiro. Teste de maximalidade: O(|fora| * |S|), segundos.
+Fazer ANTES de qualquer busca de extensao.
+
+Corolario mais duro: **se uma construcao e' maximal e voce sabe que o maximo e'
+maior, entao o maximo nao a contem.** Isso e' aritmetica, nao heuristica -- e
+elimina toda a familia "melhorar adicionando".
+
+### Custo desta analise
+Backtracking n=4: 2,7 s (primeiro cap), 146 s (20 caps). Greedy de maximalidade:
+0,1 s. Total abaixo de 3 min de CPU -- contra os 960 s da busca local que
+chegou a 66 em n=6.
