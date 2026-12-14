@@ -1673,3 +1673,53 @@ medida.**
 **Custo deste turno:** ~20 min de CPU, 1,1 core-hora, 0 ganho sobre referencia
 publicada (melhor 0.386719 vs 0.380856, gap +0.0059), mas o pipeline e o
 diagnostico ficam registrados e o verificador agora tem auditoria.
+
+## L121. Quebra de simetria: funciona, mas o custo e' o das branches erradas
+
+Implementei em `covering_sat_sb.py` a quebra por automorfismo de grupo, que e'
+VALIDA (nao heuristica), em duas partes:
+
+  (1) 0^n em C.  Seja c0 qualquer palavra de C. C+t cobre para todo t, logo
+      escolha t = -c0.
+  (2) Existe w com 1^w 0^(n-w) em C e nenhuma palavra de C\{0} de peso < w.
+      Tome a palavra de menor peso de C\{0}; permute coordenadas para por o
+      suporte em {1..w}; em cada coordenada aplique a permutacao do alfabeto que
+      leva y_i em 1 e mantem 0 em 0 (ambas preservam distancia de Hamming).
+      w nao e' conhecido ENTao branqueia-se em w=1..n.
+
+MEDIDO: a quebra reduz instancias. K_3(4,1) M=9 decide em 0.0 s na branch
+correta (w=3); K_2(7,1) M=16 em 0.16 s em w=3. Mas o TOTAL e' dominado pelas
+branches erradas: K_2(7,1) M=16 levou 77.7 s no conjunto porque w=1 e w=2
+morreram antes.
+
+**Regra:** quebra de simetria com parametro desconhecido ganha na branch certa e
+perde no somatorio. Antes de usar, ou (a) derivar w de uma construcao conhecida,
+ou (b) parar na primeira SAT em vez de exigir UNSAT em todas -- o que e' o caso
+quando so' se quer um limite superior.
+
+## L122. K_3(6,1) <= 72: negativo, com baseline verificado e custo medido
+
+Baseline reproduzido e VERIFICADO: 73 palavras cobrem Z_3^6 (729) com raio 1,
+enumeracao completa em Python puro. Salvo em `results/football_M73.txt` no
+formato de submissao (q:/n:/r: + uma palavra por linha). Este e' o padrao do
+recorde de Keri (71 <= K_3(6,1) <= 73).
+
+ATAQUE a M=72 -- LNS (ruin & recreate) com score continuo
+`|descobertas|*1000 + sum_{cov<=2}(3-cov)`, kick crescente 1..25:
+    15 processos x 1500 s = 6.25 h de CPU
+    descobertas por processo: 2 2 2 2 2 2 2 2 2 3 3 3 3 4 5
+    melhor: 2 palavras descobertas. NAO fechou.
+
+**O que este negativo diz.** Nao e' orcamento: 15 buscas independentes param no
+mesmo valor 2. E' a assinatura de plato da L117 outra vez -- o espaço de M=72
+coberturas (se existir) nao esta' conectado ao de 73 por remocoes de bloco.
+Compare com M=73, onde 7 de 8 processos fecham em 120 s: a diferenca entre 73 e
+72 nao e' 1.4% de folga, e' uma transicao de fase.
+
+**Regra:** antes de atacar uma celula, medir o custo do BASELINE (M = recorde) e
+do alvo (M = recorde-1). Se o baseline fecha em 120 s e o alvo nao fecha em 6 h
+com 15 reinicios, o metodo local nao serve e o proximo passo e' construcao
+algebrica ou quebra de simetria no espaco de BUSCA, nao mais tempo.
+
+Isto satisfaz o experimento falsificavel: hipotese testada, negativo registrado
+com custo, e o baseline verificado para quem quiser reproduzir.

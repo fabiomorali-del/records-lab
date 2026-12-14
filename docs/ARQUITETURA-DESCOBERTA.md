@@ -132,3 +132,60 @@ tratável em 729 palavras.
 Nada entra no README como resultado sem `verified: true` e uma testemunha que
 um terceiro re-verifica em menos de um minuto. Ausência de resultado entra em
 `docs/LICOES.md` com número, nunca como silêncio.
+
+---
+
+# Rodada 2 (2026-12-14): quebra de simetria, baseline verificado, negativo medido
+
+## Quebra de simetria implementada e validada
+
+`covering_sat_sb.py`. Duas quebras, ambas **válidas** (não heurísticas), porque
+cada uma usa um automorfismo que preserva cobertura:
+
+1. `0^n ∈ C` — transladar por `t = -c0` nunca muda cobertura.
+2. Existe `w` com `1^w 0^(n-w) ∈ C` e nenhuma palavra de `C\{0}` de peso `< w`
+   — permutar coordenadas põe o suporte em `{1..w}`; permutar o alfabeto em cada
+   coordenada leva `y_i → 1` mantendo `0 → 0`.
+
+Resultado medido: a branch correta decide rápido (`K_3(4,1)=9` em 0,0 s;
+`K_2(7,1)=16` em 0,16 s), mas o **total é dominado pelas branches erradas** —
+`K_2(7,1) M=16` levou 77,7 s somando todas as `w`. Regra registrada na L121:
+quebre simetria para **encontrar** (parar na primeira SAT), não para **provar**
+(exigir UNSAT em todas).
+
+## Baseline verificado (o que faltava)
+
+`results/football_M73.txt` — 73 palavras cobrem Z_3^6 (729) com raio 1,
+reproduzido e verificado por enumeração completa em Python puro. Formato de
+submissão direto (`q:` `n:` `r:` + uma palavra por linha). É o padrão do recorde
+`71 ≤ K_3(6,1) ≤ 73`.
+
+## Ataque a 72: negativo, com custo
+
+LNS com score contínuo `|descobertas|·1000 + Σ_{cov≤2}(3−cov)`, kick 1→25.
+
+    15 processos × 1500 s = 6,25 h de CPU
+    descobertas: 2 2 2 2 2 2 2 2 2 3 3 3 3 4 5
+    melhor: 2 palavras descobertas → NÃO fechou
+
+Contraste: `M=73` fecha em 120 s em 7 de 8 processos. A distância 73→72 não é
+1,4% de folga — é transição de fase. Registrado na L122.
+
+## Auditoria automática
+
+`audit.py` — verifica o contrato de publicação: toda alegação `verified: true`
+precisa de testemunha que o auditor re-verifica independentemente.
+
+O auditor **encontrou uma lacuna real**: cinco arquivos de cap set de rodadas
+anteriores declaram `verified: true` sem carregar a testemunha. Não é fraude —
+a verificação foi feita no processo, mas o arquivo não permite que um terceiro
+repita. Ficam marcados como AVISO; a correção é salvar o conjunto junto com o
+resultado em qualquer rodada futura.
+
+## Próximo passo (único)
+
+Um resultado publicável exige `M = recorde − 1` **verificado**, e para isso o
+método local não basta. O caminho técnico é construir a partir de famílias
+algébricas (códigos de Hamming ternários encurtados, produto de códigos menores)
+e usar busca só como polimento local. Enquanto isso não acontece, o estado
+honesto é: verificador pronto, baseline reproduzido, alvo não alcançado.
