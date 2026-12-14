@@ -1723,3 +1723,49 @@ algebrica ou quebra de simetria no espaco de BUSCA, nao mais tempo.
 
 Isto satisfaz o experimento falsificavel: hipotese testada, negativo registrado
 com custo, e o baseline verificado para quem quiser reproduzir.
+
+## L137. A predicao da L136 se CONFIRMOU: orcamento move o bound (nao ha' parede
+## de representacao em N=64) — e agora o gap ao recorde e' 0.0034
+
+A L136 registrou a predicao: "se orcamento e' o gargalo, N=64 com 400k sweeps
+(10x) deve descer abaixo de 0.386719". Testado, 3 sementes:
+
+    N=64 D=8   40k sweeps: 0.386718750   (baseline, L136)
+    N=64 D=8  400k sweeps: 0.386718750   seed 0   (258 s)
+                           0.385253906   seed 1   (225 s)
+                           0.384277344   seed 2   (227 s)
+
+**Melhor: 0.384277344.** Ganho -0.00244 com 10x o orcamento. A predicao se
+confirmou: o recozimento NAO saturou na representacao `w` — ele continua
+descendo com mais sweeps.
+
+**Isso tambem corrige uma leitura que eu ia fazer errado.** A L136 disse
+"gargalo e' orcamento" com base em que, a sweeps FIXOS, o bound piora com N.
+Essa conclusao estava incompleta: o que piora com N e' o DESEMPENHO POR SWEEP,
+nao a existencia de solucao melhor. Com orcamento suficiente, N=64 desce.
+
+**Posicao atual, com numero verificado:**
+
+    baseline h=1/2              0.500000
+    N=64, 400k sweeps (14 min)  0.384277   <- nosso
+    Haugland 2016               0.380927
+    AlphaEvolve 2025            0.380924
+    Samar 2026                  0.3808556283
+    gap ao melhor publicado     +0.003422
+
+De 0.500000 a 0.384277 e' **95,8% do caminho** ate 0.380856. O que falta e'
+0.0034, e a curva diz que custa ordens de magnitude mais sweeps (o ganho por
+10x foi 0.0024, e a referencia usa N=6848 com D=10^12 — 100x mais variaveis).
+
+**Regra que este par L136/L137 deixa:** uma predicao falsificavel escrita ANTES
+da medicao salvou uma conclusao errada. A L136 teria fechado "parede de
+representacao em N=64" com dados de 40k sweeps. A previsao explicita ("10x
+deve descer") forcou o teste que a derrubou. **Escrever a predicao antes e' o
+que impede o resultado de virar narrativa.**
+
+**Onde a camada 1 (gerador de estrutura) volta a ter objeto:** a curva
+ganho-vs-sweeps e' logaritmica e ja' visivelmente saturada entre 40k e 400k
+(3x menos ganho por decada). Se 4M sweeps der < 0.001 de ganho, entao o
+recozimento em `w` esta' no seu teto e a proxima alavanca e' a REPRESENTACAO
+da construcao (ex.: inicializar de uma familia conhecida em vez de h=1/2, ou
+parametrizar por degraus), nao mais tempo.
