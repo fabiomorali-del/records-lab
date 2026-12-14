@@ -2655,3 +2655,31 @@ E: **numeracao sequencial e' identidade fragil.** Se o registro vai crescer por
 meses com sessoes paralelas, o identificador tem de ser derivado do conteudo
 (slug do titulo) ou o acesso tem de ser por indice gerado. Numero incremental
 em arquivo append-only so' funciona com um escritor unico.
+
+### CORRECAO DA L83 (no mesmo dia, mesmo minuto): 15 reutilizados era o estado PRE-correcao da sessao paralela
+
+A L83 acima mediu 15 numeros reutilizados e escreveu "a solucao e' indice, nao
+renumeracao". **Os dois pontos estavam errados como conclusao**, mesmo com os
+numeros certos no instante da medicao:
+
+1. A sessao paralela **estava renumerando naquele momento** (`7c1a717`, 13:35)
+   as 8 licoes dela por titulo unico. Quando eu medi (13:48) eu vi o estado
+   ja' corrigido do lado dela, mas descrevi "3 series, 15 reutilizados" como se
+   fosse o regime permanente.
+2. Consequencia: "indice em vez de renumeracao" nao e' a solucao. A outra sessao
+   mostrou a solucao certa -- **renumerar por titulo unico, so' as proprias** --
+   e o indice e' complemento, nao substituto.
+
+Estado medido agora (pos-correcao dela): 77 licoes, 62 numeros distintos, 15
+numeros reutilizados **exatamente os mesmos da L80** (L116..L134, herdados de
+linhas antigas), nao mais.
+
+### O que isto ensina, e e' a licao de verdade
+**Medir um arquivo compartilhado enquanto outra sessao escreve nele produz um
+retrato que ja' nasce falso.** Nao e' erro de leitura: e' erro de assumir que
+o estado observado e' estavel. O numero estava certo; a conclusao sobre o
+regime estava errada.
+
+Regra: **antes de concluir "o problema e' estrutural" a partir de uma medicao,
+verificar `git log` do intervalo recente.** Se houve commits nos ultimos
+minutos, o que eu medi pode ser um transiente, nao um estado.

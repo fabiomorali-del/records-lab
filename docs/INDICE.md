@@ -1,7 +1,7 @@
 # Indice de docs/LICOES.md
 Gerado por `gera_indice_licoes.py`. **Nao editar a mao.**
 
-76 licoes, 61 numeros distintos, 15 numeros reutilizados.
+77 licoes, 62 numeros distintos, 15 numeros reutilizados.
 
 ## Aviso de numeracao
 O arquivo acumulou mais de uma serie de numeracao ao longo de sessoes
@@ -89,12 +89,13 @@ Numeros reutilizados: L116(x2), L117(x2), L118(x2), L119(x2), L120(x2), L121(x2)
 | 2454 | L158 | INCIDENTE: 8 licoes que escrevi hoje colidiram com numeros ja usados -- |
 | 2494 | L82 | t=3: a estrutura SE REPETE (maxS(t=3) ~ 1.5-2x maxS(t=2)), mas o casamento exato e' mais raro -- e o teto aritmetico fecha 3 dos 6 alvos |
 | 2559 | L159 | O "LIFT MULTIESCALA" (arquivos nao versionados do repo) e' TAUTOLOGIA -- |
+| 2608 | L83 | A numeracao do LICOES.md esta' pior do que a L80 dizia: 3 series, 15 numeros reutilizados -- e a solucao e' indice, nao renumeracao |
 
 ## Contagem por faixa
 | faixa | licoes |
 |---|---|
 | L70-L79 | 7 |
-| L80-L89 | 3 |
+| L80-L89 | 4 |
 | L110-L119 | 15 |
 | L120-L129 | 16 |
 | L130-L139 | 15 |
