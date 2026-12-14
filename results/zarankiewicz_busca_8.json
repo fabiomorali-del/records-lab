@@ -1,0 +1,77 @@
+{
+  "n": 8,
+  "runs": [
+    {
+      "n": 8,
+      "seed": 900,
+      "valor": 15,
+      "ok": true,
+      "detalhe": "z(8;2) >= 15 VERIFICADO",
+      "reinicios": 17715,
+      "masks": [
+        1,
+        8,
+        1,
+        4,
+        255,
+        8,
+        8,
+        4
+      ]
+    },
+    {
+      "n": 8,
+      "seed": 901,
+      "valor": 15,
+      "ok": true,
+      "detalhe": "z(8;2) >= 15 VERIFICADO",
+      "reinicios": 17917,
+      "masks": [
+        32,
+        64,
+        32,
+        1,
+        255,
+        64,
+        4,
+        64
+      ]
+    },
+    {
+      "n": 8,
+      "seed": 902,
+      "valor": 15,
+      "ok": true,
+      "detalhe": "z(8;2) >= 15 VERIFICADO",
+      "reinicios": 17385,
+      "masks": [
+        1,
+        255,
+        2,
+        32,
+        64,
+        8,
+        128,
+        16
+      ]
+    },
+    {
+      "n": 8,
+      "seed": 903,
+      "valor": 15,
+      "ok": true,
+      "detalhe": "z(8;2) >= 15 VERIFICADO",
+      "reinicios": 17942,
+      "masks": [
+        32,
+        2,
+        32,
+        255,
+        16,
+        64,
+        16,
+        8
+      ]
+    }
+  ]
+}

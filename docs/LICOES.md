@@ -1801,3 +1801,118 @@ positivo. O verificador testa 2N-1 lags COM SINAL (documentado), e a
 assimetria e' real: O(t) != O(-t) porque O(t) = int h(x)(1-h(x+t)) nao e'
 simetrico em h. Foi exatamente este ponto que a auditoria da L136 validou
 (argmax em lag != 0 nos casos aleatorios).
+
+## L143. C5 e' o PRIMEIRO gerador da sessao que chega perto do estado da arte
+
+Controle decisivo (reproduzir publicado em n=51), medido e verificado pelo
+arbitro exato:
+
+  Haugland 2016 (n=51)   : 0.380926853433
+  nossa busca (n=51, 240s): 0.386187252157   -> gap +5.26e-3 (+1.38% relativo)
+  inicio (h=1/2)         : 0.500000000000
+
+COMPARACAO COM OS OUTROS TRES PROBLEMAS (gap relativo ao estado da arte):
+  cap sets  n=6 : 83/112       = 26% abaixo
+  Schur k=5     : 60/160       = 62.5% abaixo
+  C5 periodicas : 0.59 vs 0.381 = 55% acima
+  C5 recozimento: 0.3862 vs 0.3809 = 1.4% ACIMA  <<< o melhor de todos
+
+E a trajetoria mostra descida CONTINUA ate' o ultimo segundo (0.386194 ->
+0.386187), sem platô. Isso nao e' limite de classe: e' CONVERGENCIA.
+
+DIAGNOSTICO DIFERENTE DOS OUTROS TRES: em cap sets e Schur o gerador estava
+qualitativamente fora da regiao (L135). Aqui a classe de funcoes (degrau com
+muitos niveis, nao-periodico) e' a certa -- e' a mesma dos recordes -- e o que
+falta e' orcamento/ajuste do otimizador.
+
+**Regra:** "controle falhou" nao e' veredito unico. Distinga:
+  - falha de CLASSE    : o metodo nao pode chegar (periodicas -> 0.59 fixo)
+  - falha de CONVERGENCIA: chega perto e continua descendo (aqui)
+A assinatura e': gap pequeno + descida monotona sem platô + poucos segundos no
+melhor ponto. A segunda se conserta com orcamento; a primeira nao.
+
+## L144. O otimizador precisa saber QUAL lag domina, nao so' o maximo
+
+Medido: o lag dominante mudou durante a busca (final: k=-13). max_k O_k e' um
+MINIMAX -- so' um lag governa, e os outros 100 sao irrelevantes ate' empatarem.
+
+Meu recozimento escolhia pares (i,j) ALEATORIOS, aceitando se max_k O_k caiu.
+Isso e' gradiente livre de direcao: quase toda proposta nao toca no lag que
+governa, entao a taxa de aceitacao efetiva no objetivo e' baixissima (788.458
+aceitos de 1.403.429 = 56%, mas a maioria sao movimentos neutros).
+
+**Regra:** em objetivo minimax, derive a proposta do lag ATIVO: identifique
+k* = argmax O_k e mova w para reduzir O_{k*} especificamente, checando depois
+que nenhum outro lag virou o novo maximo. Proposta aleatoria em minimax e'
+quase sempre desperdicio -- e explica por que 1,4 milhao de tentativas deu
+apenas 1,4% de ganho relativo.
+
+## L145. O que torna C5 uma linha REALMENTE viavel para nos (e os outros nao)
+
+  verificacao : O(N^2) inteiros exatos, sem float. Nunca falhou.
+  certificado : a propria funcao degrau escalada (w_i/D) -- construida.
+  unicidade   : inexistente. O valor e' desconhecido num intervalo.
+  recorde     : MOVE-SE. 5 mudancas em 2026 (0.380924, 0.380876, 0.380871,
+                0.380868, 0.3808556285). Contraste com 236 parado em 1994.
+  barreira    : N. Os recordes usam 6848 a 9,6 milhoes de celulas. MAS o
+                proprio Haugland fez 0.3809 com n=51 -- 134x menos bins.
+                Ou seja: estrutura importa mais que N, e n=51 e' suficiente
+                para o estado da arte de 2016.
+
+E' a unica das quatro linhas onde "mais orcamento" tem chance de mover algo,
+porque o otimizador esta' a 1.4% do alvo em 240s, nao a 26% ou 62%.
+
+## L146. Bug de indice degenerado: k=0 faz o candidato ser (i,i) -- no-op silencioso
+
+No otimizador minimax dirigido, para kstar>=0 eu gerava candidatos (i, i+kstar).
+Com kstar = 0 isso da' (i, i): mover d de w_i para w_i -- NADA. O codigo
+"aceitava" o movimento (o delta calculado era negativo e real) mas o vetor w
+ficava intocado. Resultado: 24.366 rondas, 180s, bound CRAVADO em 0.500000.
+
+Diagnostico que funcionou: imprimir o movimento aceito. `mov=(2500000000, 27,
+27, 25000)` -- i=j=27. Uma linha de print resolveu o que 24 mil rondas nao
+resolveram.
+
+k=0 e' degenerado por natureza: O_0 = int h(x)(1-h(x)) independe do arranjo,
+entao nao fornece direcao de melhoria. Corrigido: se o lag ativo for 0, ataca o
+segundo maior.
+
+**Regra:** em busca com movimento (i,j,delta), SEMPRE registre e inspecione o
+primeiro movimento aceito. Se i==j, todo o resto e' no-op e o resultado e'
+identico ao inicial -- e ele PARECE convergido (platô) quando na verdade nunca
+saiu do lugar. Assinatura: bound nunca sai do valor inicial + milhares de
+"aceites".
+
+## L147. Meu otimizador "dirigido" e' PIOR que recozimento aleatorio -- medido
+
+  recozimento aleatorio (overlap_haugland.py) : 0.386187 (n=51, 240s)  gap 1.4%
+  minimax dirigido       (overlap_dirigido.py): 0.449005 (n=51, 180s)  gap 17.9%
+  (o bug do L146 dava 0.500000 -- imovel)
+
+Eu esperava o contrario e escrevi L144 dizendo que proposta aleatoria em minimax
+"e' quase sempre desperdicio". MEDIDO: falso neste problema. O dirigido travou
+em 0.449 em t+52s e ficou 130s ocioso -- ele so' desce enquanto o lag ativo e'
+o mesmo; quando a paisagem muda de lag dominante, o passo dirigido nao enxerga
+mais longe e para.
+
+**Regra:** minimax NAO implica "otimizar o lag ativo e' melhor". O dirigido tem
+otimo local em cada troca de lag ativo; o aleatorio atravessa trocas porque
+explora sem compromisso. Antes de substituir um metodo por outro "mais
+inteligente", MEÇA os dois no mesmo controle. Nesta sessao a intuicao errou
+duas vezes (L120: espaco novo != melhor; L147: dirigido != melhor).
+
+## L148. Ranked da sessao: o que cada linha entregou, em gap do estado da arte
+
+  linha        verificador   melhor resultado nosso    gap do estado da arte
+  cap sets     100%          83 (n=6, otimo 112)       26%
+  Schur        100%          60 (k=5, provado 160)     62.5%
+  C5           100%          0.386187 (n=51)           1.4% ACIMA do alvo
+  (C5 2026 record 0.3808548994; Haugland 0.380927; nosso 0.3862)
+
+C5 e' a UNICA linha onde o gap e' pequeno o bastante para orcamento importar.
+E a unica onde o estado da arte se moveu 5 vezes em 2026, e onde o certificado
+e' inteiro exato sem float.
+
+**Regra:** quando comparar linhas, ranqueie por GAP RELATIVO do gerador, nao por
+"interessante" ou "quase la". 1.4% e' uma linha viva; 26% e 62.5% sao linhas
+onde mais tempo nao compra nada (medido em L120 e L142).
