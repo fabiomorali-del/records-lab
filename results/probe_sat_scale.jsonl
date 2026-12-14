@@ -1,1 +1,6 @@
 {"n": 20, "r": 4, "b": 5, "vars": 190, "clauses": 20349, "encode_seconds": 0.1, "solve_seconds": 0.0, "status": "SAT", "total_seconds": 0.1, "tag": "CONTROLE SAT esperado (facil)"}
+{"n": 24, "r": 4, "b": 5, "status": "LIMITE", "solve_seconds": 40, "note": "nao decidido em 40s", "tag": "CONTROLE SAT esperado (250 s medidos antes)"}
+{"n": 25, "r": 4, "b": 5, "status": "LIMITE", "solve_seconds": 40, "note": "nao decidido em 40s", "tag": "CONTROLE UNSAT esperado -> R(4,5) <= 25"}
+{"n": 33, "r": 4, "b": 6, "status": "LIMITE", "solve_seconds": 40, "note": "nao decidido em 40s", "tag": "SAT conhecido: R(4,6) > 33"}
+{"n": 35, "r": 4, "b": 6, "status": "LIMITE", "solve_seconds": 40, "note": "nao decidido em 40s", "tag": "SAT conhecido: R(4,6) > 35"}
+{"n": 36, "r": 4, "b": 6, "status": "LIMITE", "solve_seconds": 40, "note": "nao decidido em 40s", "tag": "ALVO ABERTO: SAT daria R(4,6) >= 37"}

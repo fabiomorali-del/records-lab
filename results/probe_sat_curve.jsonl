@@ -1,0 +1,11 @@
+{"n": 20, "r": 4, "b": 5, "d": null, "vars": 190, "clauses": 20349, "encode_seconds": 0.1, "solve_seconds": 0.0, "status": "SAT", "total_seconds": 0.1, "tag": "curva_4_5_sem_sym"}
+{"n": 21, "r": 4, "b": 5, "d": null, "vars": 210, "clauses": 26334, "encode_seconds": 0.1, "solve_seconds": 0.0, "status": "SAT", "total_seconds": 0.1, "tag": "curva_4_5_sem_sym"}
+{"n": 22, "r": 4, "b": 5, "d": null, "vars": 231, "clauses": 33649, "encode_seconds": 0.1, "solve_seconds": 0.0, "status": "SAT", "total_seconds": 0.2, "tag": "curva_4_5_sem_sym"}
+{"n": 23, "r": 4, "b": 5, "d": null, "vars": 253, "clauses": 42504, "encode_seconds": 0.1, "solve_seconds": 0.7, "status": "SAT", "total_seconds": 0.8, "tag": "curva_4_5_sem_sym"}
+{"n": 24, "r": 4, "b": 5, "d": null, "vars": 276, "clauses": 53130, "encode_seconds": 0.2, "solve_seconds": 9.9, "status": "SAT", "total_seconds": 10.1, "tag": "curva_4_5_sem_sym"}
+{"n": 25, "r": 4, "b": 5, "d": null, "status": "LIMITE", "solve_seconds": 60, "note": "cortado em 60s", "tag": "curva_4_5_sem_sym"}
+{"n": 25, "r": 4, "b": 5, "d": 8, "status": "LIMITE", "solve_seconds": 60, "note": "cortado em 60s", "tag": "n25_symbreak"}
+{"n": 25, "r": 4, "b": 5, "d": 10, "status": "LIMITE", "solve_seconds": 60, "note": "cortado em 60s", "tag": "n25_symbreak"}
+{"n": 25, "r": 4, "b": 5, "d": 12, "status": "LIMITE", "solve_seconds": 60, "note": "cortado em 60s", "tag": "n25_symbreak"}
+{"n": 25, "r": 4, "b": 5, "d": 14, "status": "LIMITE", "solve_seconds": 60, "note": "cortado em 60s", "tag": "n25_symbreak"}
+{"n": 25, "r": 4, "b": 5, "d": 16, "status": "LIMITE", "solve_seconds": 60, "note": "cortado em 60s", "tag": "n25_symbreak"}

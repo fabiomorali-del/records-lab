@@ -358,3 +358,42 @@ e' maximo -- qualquer alternativa precisa ser uma familia diferente de 112-caps.
 melhoria nao esta' ali, e 300s de ruina-e-reconstrucao (7094 iters) devolveram
 236 cravado, como previsto. O proximo passo tem que ser GERAR caps de F_3^6
 distintos do Hill cap -- e isso e' um problema de construcao, nao de busca.
+
+## L118. SAT exato de Ramsey: o penhasco medido, e B esta' morto neste hardware
+
+Testei a opcao B (decisao exata). Resultado negativo com numero, que e' o que
+importa.
+
+Encoding ingenuo de coloracao de K_n (sem K4 vermelho, sem K6 azul): 630
+variaveis e 2.006.697 clausulas para n=36 -- pequeno em bytes, impensavel em
+dificuldade.
+
+CURVA MEDIDA, (4,5), CaDiCaL, sem quebra de simetria:
+
+    n=20  0.0 s   SAT
+    n=21  0.0 s   SAT
+    n=22  0.0 s   SAT
+    n=23  0.7 s   SAT
+    n=24  9.9 s   SAT
+    n=25  >60 s   NAO DECIDE (resposta conhecida: UNSAT, e' teorema)
+
+Fator medido 23->24: 14.1x por vertice. Extrapolacao (ordem de grandeza):
+n=25 ~1 h, n=27 ~8 h, n=28 ~5 dias, n=30 ~2.5 anos, n=36 ~2e7 anos.
+
+Quebra de simetria (fixar o grau vermelho do vertice 0 em d) NAO ajudou: d=8,
+10, 12, 14, 16 todos cortados em 60 s no n=25.
+
+**Regra:** o controle n=25 (UNSAT conhecido) NAO fecha em 60 s. Sem controle
+fechando, nenhum numero em n=36 tem significado -- e por isso nao rodei n=36.
+Registrar "inviavel por fator ~1e6" e' resultado; publicar "tentamos ate' 60 s"
+e' ruido.
+
+**Consequencia para a escolha de alvo:** SAT exato ingenuo morre em n>=25 nesta
+maquina. Para Ramsey exato so' com encoding com simetria estrutural (circulante,
+Cayley, Singer) -- e o proprio repo ja' mediu que a classe circulante nao da'
+coloracao em n=34..37, entao isso tambem e' proximo do fim.
+
+A saida para "resultado verificado em semanas" nao e' destes dois. E' um alvo
+onde o certificado e' um OBJETO verificavel de construcao barata -- ponto dual
+viavel, empacotamento explicito, bound inferior com testemunha -- e nao uma
+decisao de existencia sobre espaco gigante.
