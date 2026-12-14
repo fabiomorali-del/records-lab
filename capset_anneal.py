@@ -82,15 +82,15 @@ class State:
         return -1 + (self.blk[p] / 2.0)
 
 
-def anneal(n, secs, seed=0, lam=1.0):
+def anneal(n, secs, seed=0, lam=1.0, T0=0.3, T1=0.01, p_add=0.5, target=None):
+    """Recozimento com score continuo. T0/T1/p_add calibrados em n=5 por busca
+    de grade (docs/LICOES.md L114). target interrompe ao atingir."""
     rng = np.random.default_rng(seed)
     st = State(n)
     best = np.zeros(st.P, dtype=bool)
-    best_c = np.inf
     best_size = 0
 
     t0 = time.time()
-    T0, T1 = 1.2, 0.02
     sweeps = 0
     since_best = 0
     while time.time() - t0 < secs:
@@ -98,37 +98,29 @@ def anneal(n, secs, seed=0, lam=1.0):
         T = T0 * (T1 / T0) ** frac
         sweeps += 1
 
-        # proposta: adicionar ponto (preferindo os que fecham poucas retas),
-        # ou remover um ponto (preferindo os que fecham muitas)
-        if rng.random() < 0.55 or st.size == 0:
-            cand = rng.integers(0, st.P)
-            if st.inside[cand]:
-                continue
-            d = st.delta_add(cand) * lam
-            if d >= 0 or rng.random() < np.exp(d / T):
-                st.add(cand)
+        if rng.random() < p_add or st.size == 0:
+            cand = int(rng.integers(0, st.P))
+            if not st.inside[cand]:
+                d = st.delta_add(cand) * lam
+                if d >= 0 or rng.random() < np.exp(d / T):
+                    st.add(cand)
         else:
             m = st.members()
-            if m.size == 0:
-                continue
-            cand = m[rng.integers(0, m.size)]
-            d = st.delta_remove(cand) * lam
-            if d >= 0 or rng.random() < np.exp(d / T):
-                st.remove(cand)
+            if m.size:
+                cand = int(m[rng.integers(0, m.size)])
+                d = st.delta_remove(cand) * lam
+                if d >= 0 or rng.random() < np.exp(d / T):
+                    st.remove(cand)
 
-        c = st.conflicts()
-        if c < best_c - 1e-12 or (c == best_c and st.size > best_size):
-            if c == 0.0:
-                best_c, best_size, best = 0.0, st.size, st.inside.copy()
-                since_best = 0
-            elif c < best_c:
-                best_c = c
-            else:
-                pass
+        if st.conflicts() == 0.0 and st.size > best_size:
+            best_size, best = st.size, st.inside.copy()
+            since_best = 0
+            if target is not None and best_size >= target:
+                break
         since_best += 1
 
         # reinicio quando o passeio se afasta: volta ao melhor valido
-        if since_best > 40000:
+        if since_best > 60000:
             st = State(n)
             if best_size:
                 for p in np.flatnonzero(best):
@@ -138,10 +130,24 @@ def anneal(n, secs, seed=0, lam=1.0):
     ok, detail = V.verify_cap(n, [tuple(int(x) for x in st.coords[p])
                                   for p in np.flatnonzero(best)])
     return {"n": n, "best": int(best_size), "known": KNOWN.get(n),
-            "conflicts_at_best": best_c, "sweeps": sweeps,
-            "seconds": round(time.time() - t0, 2),
-            "verified": bool(ok), "detail": detail,
+            "sweeps": sweeps, "seconds": round(time.time() - t0, 2),
+            "verified": bool(ok), "detail": detail, "seed": seed,
             "points": [[int(x) for x in st.coords[p]] for p in np.flatnonzero(best)]}
+
+
+def _worker(args):
+    return anneal(*args)
+
+
+def best_of_restarts(n, secs, restarts, seed0=0, procs=None, target=None):
+    """Melhor de K reinicios independentes, em paralelo. Sempre verificado."""
+    import multiprocessing as mp
+    procs = procs or min(restarts, os.cpu_count() or 1)
+    jobs = [(n, secs, seed0 + i, 1.0, 0.3, 0.01, 0.5, target) for i in range(restarts)]
+    with mp.Pool(procs) as pool:
+        out = pool.map(_worker, jobs)
+    out.sort(key=lambda r: (-r["best"], r["seed"]))
+    return out
 
 
 def main():
@@ -152,18 +158,27 @@ def main():
     ap.add_argument("--lam", type=float, default=1.0)
     ap.add_argument("--out", default=None)
     ap.add_argument("--ledger", action="store_true")
+    ap.add_argument("--restarts", type=int, default=8)
+    ap.add_argument("--procs", type=int, default=None)
     args = ap.parse_args()
 
     known = KNOWN.get(args.n)
-    print(f"n={args.n}  |F_3^n|={3**args.n}  conhecido={known}  {args.secs}s  seed={args.seed}")
-    res = anneal(args.n, args.secs, seed=args.seed, lam=args.lam)
-    print(f"\nRESULTADO n={args.n}: {res['best']} pontos | conhecido {known} | "
-          f"{res['sweeps']} passes | {res['seconds']}s")
+    print(f"n={args.n}  |F_3^n|={3**args.n}  conhecido={known}  "
+          f"{args.secs}s x {args.restarts} reinicios  seed0={args.seed}")
+    runs = best_of_restarts(args.n, args.secs, args.restarts,
+                           seed0=args.seed, procs=args.procs, target=known)
+    res = runs[0]
+    sizes = [r["best"] for r in runs]
+    print(f"\nRESULTADO n={args.n}: MELHOR {res['best']} | conhecido {known} | "
+          f"{res['seconds']}s")
+    print(f"todos os reinicios: {sorted(sizes, reverse=True)}")
     print(f"VERIFICADOR: {'PASS' if res['verified'] else 'FAIL'} -- {res['detail']}")
     if known is not None:
         d = res["best"] - known
-        print(f"diferenca vs conhecido: {d:+d}"
-              + ("  <= BATEU" if d >= 0 else ""))
+        print(f"diferenca vs conhecido: {d:+d}" + ("  <= BATEU" if d >= 0 else ""))
+    res["all_sizes"] = sizes
+    res["restarts"] = args.restarts
+    good = sum(1 for r in runs if r["verified"])
 
     out = args.out or f"results/capset_anneal_n{args.n}.json"
     os.makedirs("results", exist_ok=True)
@@ -176,9 +191,12 @@ def main():
             "known": f"known best {known}; >{known} would be a record",
             "verified": res["verified"],
             "detail": res["detail"],
-            "measured": {"size": res["best"], "sweeps": res["sweeps"]},
-            "seconds": res["seconds"],
-            "method": "recozimento com score continuo |S| - conflitos",
+            "measured": {"size": res["best"], "sizes": sizes,
+                         "restarts": args.restarts,
+                         "verified_restarts": good,
+                         "seconds_per_run": args.secs},
+            "method": "recozimento com score continuo |S| - conflitos, "
+                      "melhor de K reinicios paralelos",
             "seed": args.seed,
             "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         })

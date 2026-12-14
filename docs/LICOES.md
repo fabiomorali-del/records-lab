@@ -53,6 +53,7 @@ perturbacoes de uma) e' a parte que nao se pode pular.
 
 ## L113. Rejeitar e' a funcao do verificador; arredondar e' a falha
 
+
 O verificador do certificado dual, ao receber `1/maxgrau * U[0.8,1.2]`,
 devolveu: REFUTADO, "vertice 2 carregado 53/50 > 1". Poderia ter arredondado
 53/50 para 1 (float: 1.06 -> 1.0 com tolerancia 0.1) e aprovado um certificado
@@ -96,3 +97,75 @@ REFUTADO. Controle passou a 4/4.
 dominio do metodo. Fora do dominio o veredito correto e' INCONCLUSIVO, nao
 REFUTADO. Confundir os dois faz o pesquisador jogar fora metodo bom -- ou, pior,
 consertar um metodo bom ate' ele passar num teste que nao valia.
+
+## L116. Recozimento com score continuo passa nos controles faceis e QUEBRA em n=6
+
+Implementei `capset_anneal.py`: score `|S| - conflitos(S)`, onde conflitos e' o
+numero de triplas colineares (mantido incremental, O(|S|) por movimento). Dois
+bugs meus achados por medicao, nao por leitura:
+
+  1. `blk[p]` conta cada tripla que contem p DUAS vezes (pares (x,y) e (y,x)),
+     logo a penalidade e' `blk/2`, nao `blk/6`. Com /6 o passeio nao tinha
+     direcao: 33 pontos em 60 s.
+  2. Temperaturas iniciais altas (T0=1.2, 2.0) e p_add=0.55 deram media 41-43
+     em n=5. Busca de grade: T0=0.3, T1=0.01, p_add=0.5 => 44/45, e com 8
+     reinicios paralelos o melhor de 8 bate 45 (n=5, otimo provado).
+
+MEDIDO:
+  n=5  8 reinicios x 60 s -> 45, 45, 45, 42, 41, 40, 40, 40   PASSA (otimo 45)
+  n=6  8 reinicios x 150 s -> 84, 84, 84, 84, 84, 83, 83, 83  FALHA (otimo 112)
+
+**Regra:** passe no controle de n=5 NAO autoriza nada. n=6 e' o segundo controle
+e e' onde o metodo cai: -28 pontos (-25%). Aumentar tempo/reinicios nao deve ser
+a primeira resposta -- o que falta e' o movimento que muda a ESTRUTURA do
+conjunto (troca coordenada grande, kick de bloco), nao mais sorteio.
+
+Um otimo provado em n=5 e' um teste de brinquedo (243 pontos). Escalar o
+tamanho do problema, nao o tempo, e' o que revela se o metodo tem algo.
+
+## L116. Gabarito se EXTRAI da maquina, nao se lembra
+
+Escrevi de memoria um "cap set de 9 pontos em F_3^3" para servir de controle.
+O verificador rejeitou, com a tripla exata:
+    (0,0,1) + (1,1,1) + (2,2,1) = (3,3,3) = 0 mod 3   <- colineares
+Tentei de novo, de memoria, e errei de novo. So' parou quando extrai o cap
+real de uma DFS com poda (r3(3)=9) e colei a saida.
+
+**Regra:** valor de gabarito (otimo conhecido, constante de literatura, lista de
+exemplo) entra no codigo por EXTRACAO -- saida de programa ou citacao verbatim --
+nunca por lembranca. Se a lembranca for usada, ela precisa ser conferida pelo
+proprio verificador ANTES de servir de controle. Um controle com gabarito errado
+calibra o projeto inteiro para o lugar errado, e o pior: passa a parecer rigor.
+
+## L117. O controle que reprova o METODO (e nao o alvo) e' o mais valioso
+
+Rodei a busca existente em n=6, onde o otimo PROVADO e' 112 (Potechin 2008).
+Ela achou 80-82 em 240s: 27-29% abaixo.
+
+Separar quem falhou foi o que deu valor ao teste:
+  verificador -> aceita os otimos n<=3 (inclusive o extraido da DFS)
+  BUSCA       -> nao reproduz 112 em n=6
+
+Sem essa separacao eu nao saberia o que consertar, e rodar n=7 teria produzido
+um numero sem significado (valido, porem irrelevante). Custo do controle: 4min.
+Custo de pular: horas + risco de publicar vazio.
+
+**Regra:** todo alvo novo exige, antes, um caso com resposta conhecida E MAIOR
+que o trivial. Se o metodo nao o reproduz, o alvo esta' bloqueado -- nao por
+azar, por insuficiencia medida. Registre qual componente falhou (gerador,
+busca, verificador) separadamente.
+
+## L118. Quatro "descobertas" no mesmo dia, quatro classicos: o sinal e' o VOLUME
+
+No mesmo dia foram tentadas e rebaixadas: lei de ruido multiplicativo (Harvey
+1976), bound de cap sets (Tao/EG 2016), certificado dual para vertex cover
+(Farkas 1895 / Kelly 1981), loop com ilhas (FunSearch 2023), limite de deteccao
+N^(1/4) (composicao de classicos).
+
+O sinal nao e' "eu errei": e' que TAXA de rebaixamento ~100% significa que o
+GERADOR de hipoteses esta' apontando para territorio cultivado. Hipotese boa e'
+a que sobrevive a busca de prior art ANTES de virar experimento.
+
+**Regra:** meca essa taxa. Se mais de metade das hipoteses de uma linha morre
+no prior art, mude de linha -- nao de tecnica. E o sinal mais barato de que o
+alvo esta' errado, e mais confiavel que qualquer resultado preliminar.

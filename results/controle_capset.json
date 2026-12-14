@@ -1,0 +1,14 @@
+{
+  "experimento": "controle_capset",
+  "otimos_provados": {
+    "1": 2,
+    "2": 4,
+    "3": 9,
+    "4": 20,
+    "5": 45,
+    "6": 112
+  },
+  "verificador_correto": true,
+  "busca_atinge_otimo_n6": false,
+  "leitura": "verificador aceita o otimo; busca cega fica 27% abaixo em n=6 -> numero em n=7 sem valor ate' a busca mudar"
+}
