@@ -2147,3 +2147,68 @@ zarankiewicz n=31 186  = Reiman exato                                  (L79)
 zarankiewicz n=33 165  TETO da familia (Sidon exaustivo); lower 195    (L78)
 zarankiewicz n=33 15/24 busca local, 20 s -> ABANDONADA com rotulo     (L81)
 ```
+
+## L139. CONTROLE REPROVADO (regra 4): meu recozimento NAO reproduz Haugland
+## 0.380927 em n=51 — e o diagnostico e' o GERADOR, nao o alvo
+
+A L136/L137/L138 reportaram 0.384277 como progresso. **A skill `pesquisa-
+principios` (regra 4: "controle antes de ambicao") obriga a perguntar: o mesmo
+metodo reproduz um caso de resposta conhecida?** Testado agora.
+
+**CONTROLE 1 — n=51, orcamento fixo (sweeps, nao relogio):**
+
+    n=51 D= 64  100k sweeps  melhor 0.391888787   (3 seeds)
+    n=51 D=256  100k sweeps  melhor 0.392862956
+    referencia Haugland 2016            0.3809268534
+    gap                                +0.010962
+
+**CONTROLE 2 — o teto do certificado e' D? (regra 11b). NAO E':**
+
+    N=64, 100k sweeps, 2 seeds:
+      D= 8  quantum 4.88e-04  melhor 0.384765625
+      D=16  quantum 1.22e-04  melhor 0.386474609   <- 4x mais resolucao, PIOR
+      D=32  quantum 3.05e-05  melhor 0.410766602   <- 25x mais resolucao, muito pior
+      D=64  quantum 7.63e-06  melhor 0.393051147
+
+Aumentar D **piora**. O quantum de D=8 (0.000488) nao estava limitando: o gap
+0.003422 era 7 quanta, mas refinar o quantum nao ajuda porque o ESPACO cresce
+mais rapido que a resolucao. Isto refuta a hipotese "piso de discretizacao" que
+a aritmetica do quantum sugeria -- e' a razao pela qual deducao nao substitui
+medicao (regra 14).
+
+**CONTROLE 3 — ha' N especial? (varredura 16..128, D=64, 60k sweeps, 2 seeds):**
+
+    N=16 0.393829 | 24 0.394084 | 32 0.393646 | 40 0.395020 | 48 0.392080
+    N=51 0.393612 | 56 0.390608 | 64 0.391014 | 80 0.391284 | 96 0.394501
+    N=128 0.391701        minimo em N=56, 0.390607561, gap +0.009681
+
+Curva **plana**, sem minimo pronunciado. `monotono=False` mas a variacao
+(0.3906..0.3950) e' ruido de busca, nao estrutura. **Nenhum N chega perto.**
+Portanto "n=51" de Haugland nao e' o parametro que meu gerador precisa acertar
+para passar -- e nenhum outro N tambem serve. O gerador satura em ~0.39.
+
+**DIAGNOSTICO, por componente (antipadrao da skill: nao confundir "metodo fraco"
+com "alvo impossivel"):**
+
+    verificador   CORRETO   auditado contra forca bruta, 8 casos, 0 divergencias (L136)
+    espaco        ADEQUADO  contem a solucao (0.38 e' atingivel por alguma h)
+    gerador       **INSUFICIENTE**  satura em ~0.39, 6 ordens de grandeza pior que o
+                           recorde em precisao, e NAO reproduz o controle conhecido
+
+**CONSEQUENCIA DIRETA E HONESTA:** o 0.384277 da L137/L138 **nao e' progresso
+confiavel**. Um metodo que nao reproduz 0.380927 em n=51 nao pode reivindicar
+0.384277 em N=64 como descoberta -- e' o mesmo gerador fraco, avaliado num ponto
+onde nao ha' referencia. O numero continua sendo um bound VALIDO (verificado),
+mas nao e' evidencia de pipeline util. **Rebaixo o status de L137.**
+
+**O que isto custou:** ~50 min de CPU (1,1 core-h), e salvou uma afirmacao falsa
+de "95,8% do caminho ate o recorde". O caminho real: o gerador precisa de
+estrutura (operadores algebricos fechados, inicializacao por familia conhecida),
+nao de mais sweeps nem de mais D -- exatamente o que a skill chama de "gerador
+sensivel a estrutura vence mutacao cega por ordem de grandeza".
+
+**PROXIMO TESTE (declarado antes):** inicializar de uma familia estruturada
+(ex.: h = degrau + perturbacao, ou h da forma indicadora de intervalo) em vez de
+h=1/2 constante, com o MESMO orcamento. Se o controle n=51 nao melhorar de
+0.3919 para < 0.385, a familia inicial tambem e' fraca e o problema e' maior que
+o modelo de busca.
