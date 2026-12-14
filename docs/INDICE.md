@@ -1,14 +1,14 @@
 # Indice de docs/LICOES.md
 Gerado por `gera_indice_licoes.py`. **Nao editar a mao.**
 
-77 licoes, 62 numeros distintos, 15 numeros reutilizados.
+78 licoes, 62 numeros distintos, 16 numeros reutilizados.
 
 ## Aviso de numeracao
 O arquivo acumulou mais de uma serie de numeracao ao longo de sessoes
 paralelas. Isso significa que **o numero nao identifica a licao**:
 cite por numero **e** titulo, ou pela linha. Ver L80 e L83.
 
-Numeros reutilizados: L116(x2), L117(x2), L118(x2), L119(x2), L120(x2), L121(x2), L122(x2), L123(x2), L126(x2), L127(x2), L130(x2), L131(x2), L132(x2), L133(x2), L134(x2)
+Numeros reutilizados: L116(x2), L117(x2), L118(x2), L119(x2), L120(x2), L121(x2), L122(x2), L123(x2), L124(x2), L126(x2), L127(x2), L130(x2), L131(x2), L132(x2), L133(x2), L134(x2)
 
 ## Indice por linha
 | linha | id | titulo |
@@ -30,7 +30,7 @@ Numeros reutilizados: L116(x2), L117(x2), L118(x2), L119(x2), L120(x2), L121(x2)
 | 267 | L121 *(duplicado)* | O 236 e' recursivo: H + Hbar, nunca H + H -- e o verificador pegou |
 | 285 | L122 *(duplicado)* | O recorde esta' parado porque o cap conhecido e' COMPLETO |
 | 303 | L123 *(duplicado)* | Cortar por coordenada troca o espaco de busca de 10^658 para 10^134 |
-| 324 | L124 | O 236 e' saturado POR CONTA, nao por azar: 717 de 729 pontos sao bloqueados |
+| 324 | L124 *(duplicado)* | O 236 e' saturado POR CONTA, nao por azar: 717 de 729 pontos sao bloqueados |
 | 346 | L125 | Toda melhoria de 236 exige um cap de F_3^6 DIFERENTE do Hill cap |
 | 362 | L118 *(duplicado)* | SAT exato de Ramsey: o penhasco medido, e B esta' morto neste hardware |
 | 401 | L126 *(duplicado)* | A avenida que eu propus foi FECHADA pela literatura: o Hill cap e' UNICO |
@@ -90,6 +90,7 @@ Numeros reutilizados: L116(x2), L117(x2), L118(x2), L119(x2), L120(x2), L121(x2)
 | 2494 | L82 | t=3: a estrutura SE REPETE (maxS(t=3) ~ 1.5-2x maxS(t=2)), mas o casamento exato e' mais raro -- e o teto aritmetico fecha 3 dos 6 alvos |
 | 2559 | L159 | O "LIFT MULTIESCALA" (arquivos nao versionados do repo) e' TAUTOLOGIA -- |
 | 2608 | L83 | A numeracao do LICOES.md esta' pior do que a L80 dizia: 3 series, 15 numeros reutilizados -- e a solucao e' indice, nao renumeracao |
+| 2687 | L124 *(duplicado)* | Levantamento denso: 3 denominadores que reorganizam o problema |
 
 ## Contagem por faixa
 | faixa | licoes |
@@ -97,7 +98,7 @@ Numeros reutilizados: L116(x2), L117(x2), L118(x2), L119(x2), L120(x2), L121(x2)
 | L70-L79 | 7 |
 | L80-L89 | 4 |
 | L110-L119 | 15 |
-| L120-L129 | 16 |
+| L120-L129 | 17 |
 | L130-L139 | 15 |
 | L140-L149 | 10 |
 | L150-L159 | 10 |
