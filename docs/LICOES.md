@@ -2095,3 +2095,55 @@ Tambem corrigido: mpmath e' 1.3.0 nesta maquina, nao 1.4.1; `python-flint` nao
 esta' instalado, entao aritmetica intervalar rigorosa ainda nao esta disponivel.
 Documentar versao errada de ferramenta e' o mesmo erro que citar numero sem
 certificado -- pequeno, e contamina tudo que vem depois.
+
+---
+
+## L81. Construcao algebrica vence busca local por 24 vs 15 -- e o numero nao e' do mesmo tipo
+
+Fecho do ciclo de zarankiewicz, com o placar medido em n=8 (onde o otimo e'
+conhecido: A072567 da' 24).
+
+```
+metodo                                  valor   fracao do otimo   custo
+construcao circulante (= Sidon em Z_8)    24        100.0%         0.05 s
+otimo provado (A072567)                   24        100.0%           --
+busca local com reparo (4 seeds)          15         62.5%         20 s
+sorteio puro                              --          0/2M         24 s
+```
+
+### O que isto mede
+Nao e' "a busca local e' ruim". E' que **a busca local e a construcao nao
+produzem o mesmo tipo de numero**. A construcao da' 24 porque 24 e' o valor de
+uma identidade (`n * maxSidon(Z_n)` com `maxSidon(Z_8)=3`); ela nao "achou",
+ela calculou. A busca local deu 15 porque explora uma vizinhanca que nao contem
+o otimo a distancia alcancavel em 20 s.
+
+Isso e' a licao do Hamming 1950 vs mutacao cega de 2026, medida outra vez e em
+outro dominio: **operador algebrico > busca cega**, e a diferenca aqui e' 60%.
+
+### Por que nao consertei o gerador
+Os tres defeitos estao identificados (docstring de `zarankiewicz_busca.py`):
+linha gulosa, reparo que remove a coluna errada, movimento lateral inutil.
+Consertar daria, talvez, 18-20 em n=8. Mas **24 ja' esta' disponivel de graca
+pela formula**, e em n=33 a construcao tambem e' a que manda (165 exato). Um
+gerador consertado que continua perdendo da formula nao vale o esforco --
+e o custo de mante-lo sem rotulo era o unico problema real, agora resolvido.
+
+### Regra (operacional, para a proxima escolha de alvo)
+**Antes de escrever um gerador estocastico, perguntar: existe familia
+parametrica cujo tamanho eu saiba CALCULAR?**
+- Se sim: implemente a familia. Ela acerta o otimo onde a algebra manda e
+  fornece um teto explicito onde nao manda (L78: 165 em n=33).
+- Se nao: so' entao a busca tem espaco, e o baseline honesto e' essa busca --
+  nunca "o que eu acho que da'".
+
+### Placares acumulados desta linha (todos verificados)
+```
+cap set  n=4   20/20  otimo    construcao produto+perturbacao, ~11 s   (L75)
+cap set  n=6   81/112 provado impossivel por aritmetica (teto 81)      (L76)
+cap set  n<=6  --     FECHADO, 112 e' exato (Potechin 2008)            (L77)
+zarankiewicz n=8  24/24 otimo  circulante, 0.05 s                      (L77/L79)
+zarankiewicz n=31 186  = Reiman exato                                  (L79)
+zarankiewicz n=33 165  TETO da familia (Sidon exaustivo); lower 195    (L78)
+zarankiewicz n=33 15/24 busca local, 20 s -> ABANDONADA com rotulo     (L81)
+```

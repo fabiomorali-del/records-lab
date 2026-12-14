@@ -7,7 +7,7 @@
       "valor": 15,
       "ok": true,
       "detalhe": "z(8;2) >= 15 VERIFICADO",
-      "reinicios": 17715,
+      "reinicios": 10246,
       "masks": [
         1,
         8,
@@ -25,7 +25,7 @@
       "valor": 15,
       "ok": true,
       "detalhe": "z(8;2) >= 15 VERIFICADO",
-      "reinicios": 17917,
+      "reinicios": 10341,
       "masks": [
         32,
         64,
@@ -35,42 +35,6 @@
         64,
         4,
         64
-      ]
-    },
-    {
-      "n": 8,
-      "seed": 902,
-      "valor": 15,
-      "ok": true,
-      "detalhe": "z(8;2) >= 15 VERIFICADO",
-      "reinicios": 17385,
-      "masks": [
-        1,
-        255,
-        2,
-        32,
-        64,
-        8,
-        128,
-        16
-      ]
-    },
-    {
-      "n": 8,
-      "seed": 903,
-      "valor": 15,
-      "ok": true,
-      "detalhe": "z(8;2) >= 15 VERIFICADO",
-      "reinicios": 17942,
-      "masks": [
-        32,
-        2,
-        32,
-        255,
-        16,
-        64,
-        16,
-        8
       ]
     }
   ]

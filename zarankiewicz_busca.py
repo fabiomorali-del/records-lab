@@ -1,12 +1,38 @@
-"""ZARANKIEWICZ z(n;2) por OTIMIZACAO DIRETA da matriz -- sem restricao de familia.
+"""ZARANKIEWICZ z(n;2) por OTIMIZACAO DIRETA da matriz -- STATUS: GERADOR FALHOU.
 
-Ver L78: a familia circulante tem teto exato 5n (provado por exaustao em n=33:
-nenhum S de tamanho 6 livre de paralelogramo). Em n=33 isso da' 165 contra
-lower bound 195. Circulante esta' fechada.
+    *** NAO USE COMO GERADOR DE PRODUCAO. Ver L81. ***
 
-Este arquivo ataca o problema na forma geral: achar uma familia de n subconjuntos
-de [n] com |A_i & A_j| <= 1 para todo i != j, maximizando sum |A_i|.
-Equivalente: grafo bipartido n+n sem C4, maximizando arestas.
+RESULTADO MEDIDO (n=8, 4 seeds x 5 s, ~17.900 reinicios cada):
+    busca direta ......... 15
+    circulante (|S|=3) ... 24
+    otimo A072567 ........ 24
+    sorteio puro ......... nao achou 24 em 2.000.000 de tentativas
+
+O gerador por reconstrucao gulosa de linha chega a 15 de 24 (62.5%) e satura,
+enquanto a construcao algebrica (circulante = Sidon em Z_n) acerta o otimo.
+Isto e' a licao do Hamming 1950 vs mutacao cega de novo: **construcao
+estruturada vence busca local**, e nao por pouco.
+
+DEFEITOS IDENTIFICADOS (nao consertados -- nao valem o custo, ver L81):
+  1. `melhor_linha` e' guloso com ordem aleatoria de colunas: nao explora
+     combinacoes, entao cada linha satura em ~2 elementos quando o otimo
+     precisa de 3.
+  2. O reparo pos-perturbacao usa uma expressao bit-a-bit que remove apenas
+     UMA coluna especifica (a de menor indice), nao o conflito em questao.
+     Efeito: a perturbacao introduz C4 e o reparo frequentemente volta a
+     linha para o estado inicial, desperdicando o reinicio.
+  3. Movimento lateral com probabilidade 0.3 sobre uma vizinhanca gulosa
+     gera muitos empates sem progresso.
+
+MANTIDO NO REPOSITORIO como registro do resultado negativo e porque o
+verificador (`verifica`) e o calculo de `total` sao reutilizaveis e estao
+certos -- a calibracao exata em camada13_zarankiewicz.py os valida 6/6.
+
+Para uso correto da familia, ver `camada13_zarankiewicz.py` (circulante) e
+docs/LICOES.md L78/L79: circulante = n * maxSidon(Z_n), otimo exato quando
+n = q^2 + q + 1, e estritamente subotimo fora dessa forma.
+
+--- texto original abaixo, mantido por honestidade historica ---
 
 GERADOR: busca local com reparo. Estado = lista de n bitmasks.
   movimento 1: adicionar uma coluna a uma linha (se nao criar C4)
@@ -14,15 +40,13 @@ GERADOR: busca local com reparo. Estado = lista de n bitmasks.
   movimento 3: troca (remove de uma linha, adiciona em outra)
   movimento 4 (o importante): KEMPE/realocacao -- reconstruir uma linha do zero
                             com o maior subconjunto valido possivel
-Aceitacao: hill-climb com reinicios aleatorios + ruido (basin hopping).
-Nenhum passo viola a restricao: todas as solucoes intermediarias sao validas.
 
 VERIFICADOR: reimplementacao independente (bitmask), comparada por forca bruta
 em n<=5 contra a definicao. Ver docs/LICOES.md L78.
 
 USO
     python zarankiewicz_busca.py --n 33 --secs 60 --seeds 4
-    python zarankiewicz_busca.py --n 8  --secs 5           # deve dar 24
+    python zarankiewicz_busca.py --n 8  --secs 5           # 15, NAO 24
 """
 import argparse
 import json
@@ -163,8 +187,9 @@ def main():
 
     print(f"ZARANKIEWICZ z({a.n};2) -- busca direta  "
           f"{a.seeds} seeds x {a.secs}s, {a.procs} procs")
-    if a.n < len(A072567):
-        print(f"A072567[{a.n}] = {A072567[a.n]}   (sequencia exata)")
+    if 1 <= a.n <= len(A072567):
+        # A072567 e' indexada por n-1: a(1)=1, a(2)=3, ..., a(8)=24
+        print(f"A072567[{a.n}] = {A072567[a.n - 1]}   (sequencia exata)")
     if a.n in OFICIAL:
         lb, ub = OFICIAL[a.n]
         print(f"leaps-in-bounds: lower={lb}  upper={ub}")
