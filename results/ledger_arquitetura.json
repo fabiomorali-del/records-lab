@@ -1,0 +1,132 @@
+{
+  "quando": "2026-12-14T00:07:57",
+  "duracao_s": 2.33,
+  "ledger": [
+    {
+      "passo": "selftest_exato",
+      "ok": true
+    },
+    {
+      "passo": "certificado_dual",
+      "bounds": {
+        "C5": {
+          "bound": 2.5,
+          "vc": 3,
+          "exato": false
+        },
+        "C7": {
+          "bound": 3.5,
+          "vc": 4,
+          "exato": false
+        },
+        "C9": {
+          "bound": 4.5,
+          "vc": 5,
+          "exato": false
+        },
+        "K5": {
+          "bound": 2.5,
+          "vc": 4,
+          "exato": false
+        },
+        "K7": {
+          "bound": 3.5,
+          "vc": 6,
+          "exato": false
+        },
+        "K3,3": {
+          "bound": 3.0,
+          "vc": 3,
+          "exato": true
+        },
+        "K4,4": {
+          "bound": 4.0,
+          "vc": 4,
+          "exato": true
+        },
+        "Petersen": {
+          "bound": 5.0,
+          "vc": 6,
+          "exato": false
+        }
+      }
+    },
+    {
+      "passo": "loop_ilhas",
+      "resultados": [
+        {
+          "grafo": "C5",
+          "vc_real": 3,
+          "bound": 2.5,
+          "status": "CERTIFICADO",
+          "exato": false,
+          "gap": 0.5,
+          "detalhe": "viavel, bound = 5/2 = 2.500000"
+        },
+        {
+          "grafo": "C7",
+          "vc_real": 4,
+          "bound": 3.5,
+          "status": "CERTIFICADO",
+          "exato": false,
+          "gap": 0.5,
+          "detalhe": "viavel, bound = 7/2 = 3.500000"
+        },
+        {
+          "grafo": "C9",
+          "vc_real": 5,
+          "bound": 4.5,
+          "status": "CERTIFICADO",
+          "exato": false,
+          "gap": 0.5,
+          "detalhe": "viavel, bound = 9/2 = 4.500000"
+        },
+        {
+          "grafo": "K5",
+          "vc_real": 4,
+          "bound": 2.5,
+          "status": "CERTIFICADO",
+          "exato": false,
+          "gap": 1.5,
+          "detalhe": "viavel, bound = 5/2 = 2.500000"
+        },
+        {
+          "grafo": "K7",
+          "vc_real": 6,
+          "bound": 3.5,
+          "status": "CERTIFICADO",
+          "exato": false,
+          "gap": 2.5,
+          "detalhe": "viavel, bound = 7/2 = 3.500000"
+        },
+        {
+          "grafo": "K3,3",
+          "vc_real": 3,
+          "bound": 3.0,
+          "status": "CERTIFICADO",
+          "exato": true,
+          "gap": 0.0,
+          "detalhe": "viavel, bound = 3 = 3.000000"
+        },
+        {
+          "grafo": "K4,4",
+          "vc_real": 4,
+          "bound": 4.0,
+          "status": "CERTIFICADO",
+          "exato": true,
+          "gap": 0.0,
+          "detalhe": "viavel, bound = 4 = 4.000000"
+        },
+        {
+          "grafo": "Petersen",
+          "vc_real": 6,
+          "bound": 5.0,
+          "status": "CERTIFICADO",
+          "exato": false,
+          "gap": 1.0,
+          "detalhe": "viavel, bound = 5 = 5.000000"
+        }
+      ]
+    }
+  ]
+}

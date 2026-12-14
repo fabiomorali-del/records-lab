@@ -1,0 +1,79 @@
+{
+  "experimento": "loop_dual",
+  "resultados": [
+    {
+      "grafo": "C5",
+      "vc_real": 3,
+      "bound": 2.5,
+      "status": "CERTIFICADO",
+      "exato": false,
+      "gap": 0.5,
+      "detalhe": "viavel, bound = 5/2 = 2.500000"
+    },
+    {
+      "grafo": "C7",
+      "vc_real": 4,
+      "bound": 3.5,
+      "status": "CERTIFICADO",
+      "exato": false,
+      "gap": 0.5,
+      "detalhe": "viavel, bound = 7/2 = 3.500000"
+    },
+    {
+      "grafo": "C9",
+      "vc_real": 5,
+      "bound": 4.5,
+      "status": "CERTIFICADO",
+      "exato": false,
+      "gap": 0.5,
+      "detalhe": "viavel, bound = 9/2 = 4.500000"
+    },
+    {
+      "grafo": "K5",
+      "vc_real": 4,
+      "bound": 2.5,
+      "status": "CERTIFICADO",
+      "exato": false,
+      "gap": 1.5,
+      "detalhe": "viavel, bound = 5/2 = 2.500000"
+    },
+    {
+      "grafo": "K7",
+      "vc_real": 6,
+      "bound": 3.5,
+      "status": "CERTIFICADO",
+      "exato": false,
+      "gap": 2.5,
+      "detalhe": "viavel, bound = 7/2 = 3.500000"
+    },
+    {
+      "grafo": "K3,3",
+      "vc_real": 3,
+      "bound": 3.0,
+      "status": "CERTIFICADO",
+      "exato": true,
+      "gap": 0.0,
+      "detalhe": "viavel, bound = 3 = 3.000000"
+    },
+    {
+      "grafo": "K4,4",
+      "vc_real": 4,
+      "bound": 4.0,
+      "status": "CERTIFICADO",
+      "exato": true,
+      "gap": 0.0,
+      "detalhe": "viavel, bound = 4 = 4.000000"
+    },
+    {
+      "grafo": "Petersen",
+      "vc_real": 6,
+      "bound": 5.0,
+      "status": "CERTIFICADO",
+      "exato": false,
+      "gap": 1.0,
+      "detalhe": "viavel, bound = 5 = 5.000000"
+    }
+  ],
+  "exatos": 2,
+  "leitura": "o loop atinge o otimo do LP dual; o gap restante e' gap de integralidade, nao falha de busca"
+}

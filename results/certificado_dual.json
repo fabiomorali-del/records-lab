@@ -1,0 +1,88 @@
+{
+  "experimento": "certificado_dual",
+  "verificacao": "racional exato: y>=0 e carga por vertice <=1; bound = sum y",
+  "resultados": [
+    {
+      "grafo": "C5",
+      "n": 5,
+      "arestas": 5,
+      "vc_real": 3,
+      "melhor_bound": 2.5,
+      "construcao": "uniforme_1/dmax",
+      "certificado": true,
+      "gap": 0.5
+    },
+    {
+      "grafo": "C7",
+      "n": 7,
+      "arestas": 7,
+      "vc_real": 4,
+      "melhor_bound": 3.5,
+      "construcao": "uniforme_1/dmax",
+      "certificado": true,
+      "gap": 0.5
+    },
+    {
+      "grafo": "C9",
+      "n": 9,
+      "arestas": 9,
+      "vc_real": 5,
+      "melhor_bound": 4.5,
+      "construcao": "uniforme_1/dmax",
+      "certificado": true,
+      "gap": 0.5
+    },
+    {
+      "grafo": "K5",
+      "n": 5,
+      "arestas": 10,
+      "vc_real": 4,
+      "melhor_bound": 2.5,
+      "construcao": "uniforme_1/dmax",
+      "certificado": true,
+      "gap": 1.5
+    },
+    {
+      "grafo": "K7",
+      "n": 7,
+      "arestas": 21,
+      "vc_real": 6,
+      "melhor_bound": 3.5,
+      "construcao": "uniforme_1/dmax",
+      "certificado": true,
+      "gap": 2.5
+    },
+    {
+      "grafo": "K3,3",
+      "n": 6,
+      "arestas": 9,
+      "vc_real": 3,
+      "melhor_bound": 3.0,
+      "construcao": "uniforme_1/dmax",
+      "certificado": true,
+      "gap": 0.0
+    },
+    {
+      "grafo": "K4,4",
+      "n": 8,
+      "arestas": 16,
+      "vc_real": 4,
+      "melhor_bound": 4.0,
+      "construcao": "uniforme_1/dmax",
+      "certificado": true,
+      "gap": 0.0
+    },
+    {
+      "grafo": "Petersen",
+      "n": 10,
+      "arestas": 15,
+      "vc_real": 6,
+      "melhor_bound": 5.0,
+      "construcao": "uniforme_1/dmax",
+      "certificado": true,
+      "gap": 1.0
+    }
+  ],
+  "n_exatos": 2,
+  "leitura": "para grafos com gap integral zero, o certificado dual atinge o VC exato -- prova construtiva, nao estimativa"
+}
