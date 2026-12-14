@@ -63,3 +63,36 @@ um gerador de falsos positivos com carimbo. Tolerancia zero em certificacao;
 tolerancia e' para exploracao (o score pode ser continuo), nunca para a
 decisao final. E quando nao consegue decidir, o status e' INCONCLUSIVO -- que
 nao e' resultado e nao entra no ledger.
+
+## L114. "nao entendo o que estou criando" e' o risco central, nao um detalhe
+
+Registrado a pedido do proprio autor do projeto, que disse: "nao entendo
+praticamente quase nada de tudo que estou criando aqui". Isso nao e' modestia:
+e' o modo de falha dominante de projeto assistido por IA. A maquina produz
+candidato plausivel em volume; quem nao entende o dominio nao consegue separar
+plausivel de correto, e a arquitetura falha pelo lado do humano, nao do codigo.
+
+Evidencia acumulada: 4 linhas tentadas como descoberta, 4 rebaixadas a classico
+(Harvey 1976; Tao/EG 2016; Farkas 1895; FunSearch 2023), mais erros tecnicos que
+SO' foram pegos por verificacao (mpmath.iv degenerado, Lean compilando sorry com
+exit 0, contagem de mono'mios errada duas vezes).
+
+**Regra:** o verificador protege contra erro de CALCULO. Nao protege contra
+pergunta sem valor. Antes de cada rodada, exija uma frase respondivel: "o que
+mudaria no mundo se isto fosse verdade, e quem ja' mediu isto?". Se a resposta
+for vaga, o alvo esta' errado -- nao o metodo.
+
+## L115. ERRADO -> INCONCLUSIVO: nao exija do metodo o que ele nao promete
+
+No bound de cap sets, n=3 da' bound 30 > 27 = 3^3. Classifiquei como REFUTADO
+e o controle "falhou" 6/7. Mas o metodo polinomial e' ASSINTOTICO: abaixo de
+n=4 ele nao promete bound nao-trivial. Exigir bound util em n=3 e' exigir do
+metodo o que ele nao promete -- o erro era meu, nao do bound.
+
+Corrigido com N_MIN_VALIDO = 4 e status INCONCLUSIVO (por dominio) em vez de
+REFUTADO. Controle passou a 4/4.
+
+**Regra:** quando um teste "falha", a primeira pergunta e' se o teste estava no
+dominio do metodo. Fora do dominio o veredito correto e' INCONCLUSIVO, nao
+REFUTADO. Confundir os dois faz o pesquisador jogar fora metodo bom -- ou, pior,
+consertar um metodo bom ate' ele passar num teste que nao valia.
