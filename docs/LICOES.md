@@ -1110,3 +1110,39 @@ otimo conhecido             112
 
 Tres metodos independentes convergem em 81. Nenhum passa. O teto da familia
 produto esta' medido, e nao e' o teto do problema.
+
+## L133. Parede medida com instrumento reprodutivel: n=5 satura em ~40, nao 45
+
+Instrumento corrigido (`/tmp/det_anneal.py`): mesmos parametros, orcamento por
+**SWEEPS**, seed fixa. Verificado reprodutivel ao bit:
+
+    n=6 200k sweeps seed=7: rodada1=81 rodada2=81 identico=True
+
+Medicao limpa (nenhuma depende de relogio):
+
+    n=5, otimo 45:
+      100k sweeps: [40, 40, 41, 40]
+      500k sweeps: [40, 40, 40, 40]
+        2M sweeps: [40, 42, 40, 40]
+
+    n=6, otimo 112 (8 sementes):
+      200k sweeps: max=83  mediana=81  min=81
+        1M sweeps: max=83  mediana=82  min=81
+
+**Leitura (e o que isso desfaz):**
+- O 45 em n=5 NAO e' propriedade do recozimento. E' um evento raro que depende
+  de quantos sweeps couberam no relogio. Com orcamento fixo e justo, o metodo
+  satura em **40-42**. A L131 chamou isso de "escala"; nao era.
+- Em n=6 a saturacao e' ainda mais clara: 83 max com 200k e 1M sweeps
+  identicos. **5x mais sweeps nao move o maximo em 1 ponto.** Parede de
+  representacao, definitivamente.
+- **O controle do pipeline (n=5 -> 45) so' passa por sorte de relogio.** Isso
+  invalida a L114 (grade de T0/T1/p_add medida por tempo) e qualquer numero
+  anterior que dependa de `--secs`.
+
+**Consequencia para a arquitetura de descoberta:** este score
+`|S| - lambda*conflitos` com lambda FIXO nao tem gradiente suficiente. O
+conflito e' contado linearmente, entao um estado com 200 conflitos e outro com
+2 recebem o mesmo tratamento marginal. E' exatamente onde uma camada 1 (gerador
+que propoe ESTRUTURA de score) tem algo a oferecer que a busca nao tem: nao
+mais tempo, um objetivo melhor.
