@@ -169,3 +169,27 @@ a que sobrevive a busca de prior art ANTES de virar experimento.
 **Regra:** meca essa taxa. Se mais de metade das hipoteses de uma linha morre
 no prior art, mude de linha -- nao de tecnica. E o sinal mais barato de que o
 alvo esta' errado, e mais confiavel que qualquer resultado preliminar.
+
+E testei a hipotese acima (LNS: ruin & recreate, remover bloco e reconstruir
+guloso -- movimento que muda estrutura). MEDIDO, n=6, 100 s x 3 seeds:
+
+  recozimento (movimento ponto-a-ponto):  84, 84, 84, 84, 84, 83, 83, 83
+  LNS kickfrac=0.15:                      80, 81, 80
+  LNS kickfrac=0.25:                      79, 79, 79
+  LNS kickfrac=0.40:                      78, 78, 78
+  (controle n=5 recozimento: 45 45 45 ... ; LNS n=5: 40, 45, 40)
+
+LNS e' PIOR que recozimento, e piora quanto maior o bloco removido. A hipotese
+"falta movimento estrutural" estava ERRADA como explicacao do platô: adicionar
+um movimento estrutural nao destravou nada.
+
+**Diagnostico correto:** o platô em ~84 nao e' falha de movimento nem de
+temperatura. Todas as abordagens locais (greedy aleatorio 39, recozimento 84,
+LNS 78-81) ficam num mesmo patamar MUITO abaixo do otimo 112, e o otimo exige
+uma CONSTRUCAO algebrica (produto de conjuntos pequenos), nao busca no espaco
+de pontos. E' exatamente a assimetria que a L112 descreve: sem Camada 1 (gerar
+FORMAS novas) nao ha' busca local que chegue la'.
+
+**Regra:** quando 3 metodos locais diferentes saturam no mesmo valor, o teto e'
+estrutural, nao do metodo. Pare de calibrar hiperparametros e mude o espaco de
+busca (no caso: buscar a construcao, nao o conjunto).

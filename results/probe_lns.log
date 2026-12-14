@@ -1,0 +1,5 @@
+n=6 kickfrac=0.15: [80, 81, 80]  (otimo 112)
+n=6 kickfrac=0.25: [79, 79, 79]  (otimo 112)
+n=6 kickfrac=0.4: [78, 78, 78]  (otimo 112)
+n=5 kickfrac=0.25: [40, 45, 40]  (otimo 45)
+EXIT=0
