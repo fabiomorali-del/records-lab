@@ -2881,3 +2881,42 @@ nao-incremental (L157), porque qualquer direcao infinitesimal conserva a soma.
 **Regra:** antes de construir um solver para um problema, calcule o gradiente da
 INVARIANTE. Se sum das restricoes anula o gradiente, nenhum LP/SQP de primeira
 ordem pode provar descida -- e voce vai gastar dias descobrindo isso.
+
+## L162. A hipotese do "bulk" (campo iid com 2o momento fixo) esta' FALSIFICADA -- e o porque e' estrutural
+
+HIPOTESE que eu levantei: como O_0 = 1 - 2E[h^2], e o alvo 0.3808549 exige
+E[h^2] = 0.3095725503, talvez o recorde fosse o "valor de bulk" de um campo
+iid com esse segundo momento, e max_k O_k = bulk + c*sqrt(log N/N) -> 0.
+
+TESTE (D=1000, Beta(1.5,1.5), N = 51..3201, verificado pelo arbitro exato):
+
+    N      E[h^2]     O_0      max_k O
+     51    0.30906   0.381885   0.5105
+    101    0.30842   0.383161   0.5242
+    201    0.31024   0.379510   0.5122
+    401    0.31011   0.379785   0.5080
+    801    0.31092   0.378155   0.5041
+   1601    0.31256   0.374886   0.5041
+   3201    0.31217   0.375661   0.5041
+
+O_0 ACERTOU a previsao (0.375-0.382, como calculado de E[h^2]). Mas max_k O
+ficou em ~0.50 e NAO desceu. (b-0.375)*sqrt(N) CRESCE linearmente (0.94, 1.37,
+1.88, 2.64, 3.67, 5.14, 7.27), ou seja b -> 0.5, nao 0.375.
+
+MECANISMO (derivado e medido): O_k = (2/N)M_k - 2(1-k/N)C_k.
+  - k=0 : C_0 = E[h^2] -> O_0 ajustavel pela DISTRIBUICAO. Por isso O_0 acertou.
+  - k!=0: para iid, C_k = E[h_i h_{i+k}] = E[h]^2 = 1/4 EXATO (medido: 0.2450,
+          0.2499, 0.2506, 0.3134 so' em k=0). Logo
+              O_k -> (1 - k/N)(1 - 2*(1/4)) = (1 - k/N)/2 -> 0.5
+          e isso independe de qualquer ajuste da distribuicao.
+
+**Regra:** uma so' constraint (k=0) depende do segundo momento; todas as outras
+dependem da AUTOCORRELACAO entre celulas distintas, que iid fixa em 1/4. Nenhuma
+escolha de distribuicao move os k!=0. Por isso amostragem iid tem PISO ~0.5 e
+o recorde (0.3809) tem de vir de CORRELACAO NEGATIVA entre celulas vizinhas --
+exatamente o que a transferencia escalonada cria, e exatamente o que a lei de
+conservacao (L155) obriga a pagar em outro lag.
+
+CONSEQUENCIA PARA A ARQUITETURA: o gerador nao deve amostrar DISTRIBUICOES.
+Deve amostrar FUNCOES DE AUTOCORRELACAO. E o espaco de busca e' de arranjo
+(L158: mesma multiset de Haugland permutada deu 0.48 a 0.62), nao de valores.
