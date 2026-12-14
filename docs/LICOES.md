@@ -921,3 +921,78 @@ O que NAO foi tentado (registrado para a proxima sessao, sem prometer):
 "nao deu tempo". 37.5% e <18% sao numeros que dizem ONDE a parede esta' e
 quanto falta -- e impedem que a proxima sessao repita o mesmo orcamento
 esperando outro resultado.
+
+---
+
+# NOTA DE FECHAMENTO PARA O FABIO (2026-12-14)
+
+Escrita para ser lida por voce, nao por mim. Sem jargao onde der.
+
+## O que a sessao entregou, em uma frase
+
+Duas linhas de pesquisa atacadas ate' o fim, ambas FECHADAS com medicao, nenhum
+recorde, e 37 licoes no ledger -- das quais 8 sao erros meus, com o mecanismo
+exato e o custo.
+
+## Cap sets (r_3(7) > 236) -- fechada por 3 argumentos independentes
+
+  1. COMPLETUDE: o cap de 236 e' completo. 1951 pontos fora, 1951 proibidos,
+     0 adicionaveis (medido). Nenhuma busca local que parta dele chega a 237.
+  2. CONSERVACAO: |A| + |C| = 224 e' invariante. Remover um ponto de uma
+     camada nao libera nada na outra -- cada unidade e' paga com uma unidade.
+     Portanto 236 e' maximo GLOBAL da familia, nao local.
+  3. UNICIDADE: Potechin (2008) provou que os 112-caps de F_3^6 sao unicos a
+     menos de equivalencia afim. Nao existe ingrediente alternativo.
+
+  Construido e verificado: Hill cap 112 (= r_3(6) otimo), 236 de Calderbank-
+  Fishburn reconstruido do zero, design 2-(6,3,2) e seu complementar, a
+  completude dos dois, e |H+H| = 729 (perfect difference set).
+
+## Schur S(6) >= 545 -- fechada por parede de gerador medida
+
+  k=5: DFS+reflexao alcanca 60 de 160 (37.5%)
+  k=6: DFS+reflexao nao alcanca nem 100 de 545 (<18.3%)
+  evolutivo: 47.7% do DFS no controle k=4
+
+  A reflexao e' alavanca real em k=5 (fator >165 sobre a busca livre) e
+  simplesmente nao funciona em k=6. Ela compra uma dimensao, nao um fator.
+
+## Os 8 erros meus, e o que cada um ensinou
+
+  1. Inventei um cap de 9 pontos em F_3^3 de memoria (L116). Errado. Depois
+     errei de novo. So' parou quando EXTRAI da maquina.
+  2. Empilhei H+H em vez de H+Hbar no 236 (L121). Nao era cap.
+  3. Usei C=a+b em vez de -(a+b) na demo (L119). Contei 325 retas em vez de 117.
+  4. Classifiquei n=3 como REFUTADO quando o metodo e' assintotico (L115).
+  5. Proposei "gerar outro 112-cap" sem procurar unicidade (L126). A literatura
+     ja' tinha provado que nao existe.
+  6. Testei a reflexao com N comecando em 2, fora do dominio, e reportei 0%
+     (L132). Mesmo erro do item 4.
+  7. Restart que reexplorava a mesma arvore (L131). Dava 43/44; DFS puro deu
+     44/44 em 19.8s.
+  8. Loop evolutivo com classe de programas pobre: periodica para um problema
+     que precisa de recursao (L135). 47.7% do DFS.
+
+  TODOS os oito foram pegos por verificacao, nao por insight. E' para isso que
+  a Camada 2 serve.
+
+## O que eu nao faco
+
+  Nao digo que estamos perto de mudar o mundo. Nao estamos.
+  Nao invento resultado para te agradar.
+  Nao escolho a proxima linha no calor do fechamento -- foi exatamente assim
+  que nasceu o erro 5.
+
+## A proxima linha, quando voce quiser
+
+  Criterio, na ordem:
+    1. Verificacao barata, deterministica, completa.
+    2. Sem teorema de unicidade conhecido (procurar ANTES de propor).
+    3. Recorde em movimento nos ultimos 12 meses.
+    4. A classe de construcoes que eu sei escrever expressa a estrutura do
+       problema (L135) -- se nao expressa, o loop nao tem o que descobrir.
+
+  Caminhos concretos ja' mapeados e nao tentados:
+    - SAT/DRAT em k=6 para Schur: foi assim que S(5)=160 caiu.
+    - Instancias onde o certificado e' um ponto dual (dual-feasible), checado
+      em aritmetica intervalar -- as citadas como origem dos ganhos de 2026.
