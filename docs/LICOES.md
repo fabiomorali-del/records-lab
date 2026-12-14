@@ -1471,7 +1471,7 @@ Antes de escrever qualquer codigo para n=7/n=8: verificar o teto da construcao
 que eu vou usar (L76). Produto de caps em n=8: r3(4)*r3(4) = 20*20 = 400 < 496.
 Fechado tambem. Precisa de construcao nao-produto.
 
-## L135. "Calibrar T0 por taxa de aceitacao" e' FALSO aqui — e o regime frio vence
+## L150. "Calibrar T0 por taxa de aceitacao" e' FALSO aqui — e o regime frio vence
 
 A L134 mandou calibrar T0 por criterio independente do tamanho. Usei taxa de
 aceitacao inicial ~50%. **O criterio nao e' satisfazivel neste problema:**
@@ -1618,7 +1618,7 @@ mata (ou confirma) a linha inteira. Fazer isso ANTES de escrever busca: nos
 tres problemas desta sessao a resposta teria sido a mesma, e eu teria poupado
 as buscas.
 
-## L136. C5 (overlap de Erdos): pipeline VERIFICA e OTIMIZA, mas o gargalo e'
+## L151. C5 (overlap de Erdos): pipeline VERIFICA e OTIMIZA, mas o gargalo e'
 ## ORCAMENTO — medido com o verificador auditado
 
 O sweet spot que o usuario apontou existe e foi executado. Resultado completo,
@@ -1724,7 +1724,7 @@ algebrica ou quebra de simetria no espaco de BUSCA, nao mais tempo.
 Isto satisfaz o experimento falsificavel: hipotese testada, negativo registrado
 com custo, e o baseline verificado para quem quiser reproduzir.
 
-## L137. A predicao da L136 se CONFIRMOU: orcamento move o bound (nao ha' parede
+## L152. A predicao da L151 se CONFIRMOU: orcamento move o bound (nao ha' parede
 ## de representacao em N=64) — e agora o gap ao recorde e' 0.0034
 
 A L136 registrou a predicao: "se orcamento e' o gargalo, N=64 com 400k sweeps
@@ -1770,7 +1770,7 @@ recozimento em `w` esta' no seu teto e a proxima alavanca e' a REPRESENTACAO
 da construcao (ex.: inicializar de uma familia conhecida em vez de h=1/2, ou
 parametrizar por degraus), nao mais tempo.
 
-## L138. Candidato C5 materializado e reconferido a partir do JSON sozinho
+## L153. Candidato C5 materializado e reconferido a partir do JSON sozinho
 
 Artefato: `results/c5_best.json` (1,4 KB). Contem o vetor `w` inteiro, D, N,
 lag ativo e o bound exato em Fraction. Reconferido SEM rodar a busca:
@@ -2148,10 +2148,10 @@ zarankiewicz n=33 165  TETO da familia (Sidon exaustivo); lower 195    (L78)
 zarankiewicz n=33 15/24 busca local, 20 s -> ABANDONADA com rotulo     (L81)
 ```
 
-## L139. CONTROLE REPROVADO (regra 4): meu recozimento NAO reproduz Haugland
+## L154. CONTROLE REPROVADO (regra 4): meu recozimento NAO reproduz Haugland
 ## 0.380927 em n=51 — e o diagnostico e' o GERADOR, nao o alvo
 
-A L136/L137/L138 reportaram 0.384277 como progresso. **A skill `pesquisa-
+A L151/L152/L153 reportaram 0.384277 como progresso. **A skill `pesquisa-
 principios` (regra 4: "controle antes de ambicao") obriga a perguntar: o mesmo
 metodo reproduz um caso de resposta conhecida?** Testado agora.
 
@@ -2190,16 +2190,16 @@ para passar -- e nenhum outro N tambem serve. O gerador satura em ~0.39.
 **DIAGNOSTICO, por componente (antipadrao da skill: nao confundir "metodo fraco"
 com "alvo impossivel"):**
 
-    verificador   CORRETO   auditado contra forca bruta, 8 casos, 0 divergencias (L136)
+    verificador   CORRETO   auditado contra forca bruta, 8 casos, 0 divergencias (L151)
     espaco        ADEQUADO  contem a solucao (0.38 e' atingivel por alguma h)
     gerador       **INSUFICIENTE**  satura em ~0.39, 6 ordens de grandeza pior que o
                            recorde em precisao, e NAO reproduz o controle conhecido
 
-**CONSEQUENCIA DIRETA E HONESTA:** o 0.384277 da L137/L138 **nao e' progresso
+**CONSEQUENCIA DIRETA E HONESTA:** o 0.384277 da L152/L153 **nao e' progresso
 confiavel**. Um metodo que nao reproduz 0.380927 em n=51 nao pode reivindicar
 0.384277 em N=64 como descoberta -- e' o mesmo gerador fraco, avaliado num ponto
 onde nao ha' referencia. O numero continua sendo um bound VALIDO (verificado),
-mas nao e' evidencia de pipeline util. **Rebaixo o status de L137.**
+mas nao e' evidencia de pipeline util. **Rebaixo o status de L152.**
 
 **O que isto custou:** ~50 min de CPU (1,1 core-h), e salvou uma afirmacao falsa
 de "95,8% do caminho ate o recorde". O caminho real: o gerador precisa de
@@ -2237,9 +2237,9 @@ e Schur (62.5%), onde mais tempo nao compra nada.
 externa e' um gerador de confianca injustificada. Calibrar custa pouco (um
 resultado publicado, mesma escala, mesmo orcamento) e decide investimento.
 
-## L140. Familia inicial NAO salva o gerador: todas as 8 convergem para ~0.391
+## L155. Familia inicial NAO salva o gerador: todas as 8 convergem para ~0.391
 
-O teste declarado na L139. Mesmo orcamento (100k sweeps, determinístico), n=51,
+O teste declarado na L154. Mesmo orcamento (100k sweeps, determinístico), n=51,
 D=64, 8 pontos de partida estruturalmente diferentes:
 
     familia       inicial      pos-anneal    gap_ref
@@ -2269,9 +2269,9 @@ independente de por onde comeca.
    familia. Nenhuma escolha de partida sobrevive ao atrator.
 
 **Portanto, tres hipoteses testadas e mortas para o mesmo numero:**
-    D (resolucao)        L139: D=8..256, aumentar piora
-    N (numero de bins)   L139: N=16..128, curva plana
-    familia inicial      L140: 8 familias, 0 de 8 abaixo de 0.385
+    D (resolucao)        L154: D=8..256, aumentar piora
+    N (numero de bins)   L154: N=16..128, curva plana
+    familia inicial      L155: 8 familias, 0 de 8 abaixo de 0.385
 
 **O que sobra, e e' o que a skill manda fazer:** mudar o ESPACO de busca, nao o
 orcamento nem o ponto de partida. O objeto "w inteiro com swap de par" e' mutacao
@@ -2284,16 +2284,16 @@ menor e cujos graus de liberdade carreguem a condicao do problema.
 **Estado honesto do pipeline C5:** verificador correto e auditado; espaco adequado;
 **gerador insuficiente, teto proprio ~0.391**. Nao reproduz o controle conhecido
 (0.380927) e portanto **nenhum numero deste pipeline e' evidencia de descoberta**.
-O 0.384277 da L137/L138 permanece rebaixado pela L139.
+O 0.384277 da L152/L153 permanece rebaixado pela L154.
 
 **Custo acumulado do eixo C5:** ~1,9 core-hora. Ganho sobre referencia
 publicada: **zero**. Valor produzido: verificador auditado, instrumento
 deterministico, e tres familias de hipoteses eliminadas com numero.
 
-## L141. METODO NOVO: gerador BAND-LIMITED quebra o atrator de 0.391 -> 0.3843,
+## L156. METODO NOVO: gerador BAND-LIMITED quebra o atrator de 0.391 -> 0.3843,
 ## e a PARIDADE dos harmonicos e' o mecanismo (medido, nao suposto)
 
-A L139/L140 mataram tres hipoteses (D, N, familia inicial) e concluiram: mudar o
+A L154/L155 mataram tres hipoteses (D, N, familia inicial) e concluiram: mudar o
 ESPACO, nao o orcamento. Feito. Resultado com sinal.
 
 **PARTE A -- certificado RIGOROSO e gratuito (nao e' busca, e' prova).**
@@ -2369,14 +2369,14 @@ paridade/congruencia em frequencia, nao um ajuste de constante.
 
     representacao        parametros   melhor bound   gap_ref
     w inteiro + swap     N=51         0.391372       +0.010445
-    degraus (larg+alt)   2S-1          (lento, abortado; ver L140)
+    degraus (larg+alt)   2S-1          (lento, abortado; ver L155)
     band-limited J       12           0.384310       +0.003383
 
 12 parametros batem 51 coordenadas por 0.0071. A regra 2 da skill se confirmou
 com numero: **gerador sensivel a estrutura vence mutacao cega do objeto cru.**
 
 **STATUS HONESTO: ainda NAO reproduz o controle (0.380927).** Gap +0.003383.
-Portanto continua sendo, pela L139, um bound VALIDO mas nao evidencia de
+Portanto continua sendo, pela L154, um bound VALIDO mas nao evidencia de
 descoberta. O que mudou: pela primeira vez ha' um mecanismo (paridade) que
 explica o ganho e sugere para onde ir, em vez de so' mais orcamento.
 
@@ -2388,21 +2388,21 @@ nao-multiplas-de-4. Custo estimado: 20 min de CPU.
 
 **Custo deste turno:** ~25 min CPU (0,4 core-h).
 
-## L142. PRIOR ART: meu "metodo exotico" Fourier e' White 2023; a paridade e' teorema
+## L157. PRIOR ART: meu "metodo exotico" Fourier e' White 2023; a paridade e' teorema
 ## publicado; e o recorde de 2026 e' 0.3808549, nao 0.380927
 
 Regra 8 da skill: "recuperacao de literatura nao e' descoberta". Busquei antes de
-me animar. Tres achados que rebaixam a L141.
+me animar. Tres achados que rebaixam a L156.
 
 **1. O metodo Fourier->programa convexo JA' EXISTE (White 2023, arXiv:2201.05704).**
 Abstract verbatim: "We obtain a substantially improved lower bound for the
 minimum overlap problem asked by Erdos. Our approach uses elementary Fourier
 analysis to translate the problem to a convex optimization program."
 E a propriedade estrutural que ele usa: "all even cosine Fourier coefficients of
-M(x) are nonpositive". **Meu achado da L141 ("so' harmonicos pares") e' vizinho
+M(x) are nonpositive". **Meu achado da L156 ("so' harmonicos pares") e' vizinho
 disso** -- eu o obtive por varredura; ele o tem como teorema.
 
-**2. O ALVO DA L136-L141 ESTAVA OBSOLETO.** O bracket atual (leapsinbounds /
+**2. O ALVO DA L151-L156 ESTAVA OBSOLETO.** O bracket atual (leapsinbounds /
 MathWorld, atualizado 2026-12-03):
 
     0.38063623  <  mu  <  0.3808549   (Corollary Labs, 2026-12-03)
@@ -2413,17 +2413,17 @@ estreito** que a distancia do meu resultado ao alvo: intervalo 0.000219 contra
 meu gap 0.0034. Ou seja: **a questao do C5 esta' quase fechada por certificados,
 nao aberta a construcao.** O sweet spot que eu escolhi nao e' o que eu pensei.
 
-**3. O CONTROLE ERA PARAMETRIZADO ERRADO -- e a L139 estava certa em substancia.**
+**3. O CONTROLE ERA PARAMETRIZADO ERRADO -- e a L154 estava certa em substancia.**
 Haugland NAO usa 51 bins uniformes. Usa 51 passos de largura VARIAVEL, com valores
 como `f(x)=0.0002938681556273 em [10/51, 12/51]`, `f(x)=f(2-x)` para `1<x<=2`,
 e `f=0 em [0, 2/15)`. O progresso dele e' explicitamente por numero de passos:
 15 passos -> 0.38153155, 19 -> 0.381112263316104816, 21 -> 0.382002, 51 ->
 0.3809268534.
-Portanto: meu "n=51" testava o objeto errado (L139 H2 confirmada em substancia;
+Portanto: meu "n=51" testava o objeto errado (L154 H2 confirmada em substancia;
 o controle nunca poderia passar com bins uniformes).
 
 **O QUE SOBRA DE POSITIVO, e e' legitimo:**
-- Meu certificado `max_tau O >= 1/4` (L141 parte A) e' CORRETO e independente de
+- Meu certificado `max_tau O >= 1/4` (L156 parte A) e' CORRETO e independente de
   orcamento. Nao e' novidade (e' o argumento classico de media), mas e' verificacao
   minha e nao contradiz nada.
 - Meu numero 0.384310 com 12 parametros band-limited e' um bound VALIDO e
@@ -2433,7 +2433,7 @@ o controle nunca poderia passar com bins uniformes).
   `+um impar` deu 0.38553, ambos "bons" onde previ ruim). Registro a falha.
 
 **VEREDITO HONESTO DO EIXO C5:**
-    verificador    correto, auditado (L136)
+    verificador    correto, auditado (L151)
     gerador        insuficiente: 0.384310 vs 0.3808549 (+0.003456)
     metodo         Fourier->SDP: prior art (White 2023)
     paridade       prior art (White 2023, teorema)
@@ -2450,3 +2450,41 @@ antes de escolher alvo, varrer a tabela de referencia e CONTAR OS BURACOS. Eu vi
 os dois lados estao travados por certificados -- nao ha' recorde incremental
 disponivel para busca. **A proxima escolha de alvo tem de comecar pela largura do
 bracket atual, nao pela existencia de um numero publicado.**
+
+## L158. INCIDENTE: 8 licoes que escrevi hoje colidiram com numeros ja usados --
+## a regra L80 ("nunca renumerar") tem uma excecao e ela e' MEDIDA
+
+**O que aconteceu.** Nesta sessao escrevi 8 licoes com titulos `L135`..`L142`.
+O arquivo ja tinha `L135`..`L142` de outra linha (C5, T0/temperatura, Schur,
+cap sets). Resultado medido: 8 numeros duplicados, e as minhas referencias
+cruzadas (`ver L136`, `A L139 mandou`) passaram a apontar para licoes alheias.
+O erro nao aparece ao ler -- aparece quando alguem segue a referencia.
+
+**Verificacao que fiz:** `grep -oE "^## L[0-9]+\." | sort | uniq -c | awk '$1>1'`
+-> **20+ duplicados**, contra os 15 pre-existentes da L80. Ou seja: **eu criei 8
+dos 23**, e a L80 ja documentava o problema sem eu ter lido.
+
+**Correcao aplicada:** renumerei APENAS as minhas 8 (identificadas por titulo
+unico, nao por numero) para `L150`..`L157`, e corrigi 7 referencias cruzadas
+internas com assert de existencia antes de cada troca. Os 15 duplicados da outra
+linha ficaram intactos -- a regra L80 ("nao renumero nada que tenha referencia
+externa") vale para eles, nao para o que eu acabei de escrever.
+
+**POR QUE A EXCECAO E' SEGURA E A REGRA GERAL NAO E':**
+  - renumerar licao ANTIGA quebra `docs/PRODUTO-ALGEBRICO.md`, notas do vault e
+    mensagens -- referencia externa que nao consigo atualizar;
+  - renumerar licao MINHA, de minutos atras, sem referencia externa, quebra nada.
+    A distincao operacional e': **existe referencia fora deste arquivo?**
+  - deixar as minhas como duplicadas era pior que renumerar: duas licoes com o
+    mesmo nome e referencias ambiguas sao um arquivo que mente sobre si mesmo.
+
+**A REGRA QUE FALTAVA NA L80 (e que faltava na minha execucao):**
+antes de APPEND num ledger numerado, rodar **uma** checagem:
+    grep -oE "^## L[0-9]+\." arquivo | sort -n | tail -1
+e usar `max+1`. Custou 0 s. Eu nao rodei, 8 vezes seguidas, e o sinthoma so'
+apareceu porque fui buscar prior art e tropecei na propria L141 que os outros
+tinham escrito. **O ledger numerado e' um alvo de concorrencia: o numero nao e'
+seu, e' do arquivo.**
+
+**Custo:** ~15 min de correcao + 1 backup (`/tmp/LICOES.bak`). Nenhum numero foi
+alterado -- so' identificadores e referencias.
