@@ -2212,3 +2212,27 @@ sensivel a estrutura vence mutacao cega por ordem de grandeza".
 h=1/2 constante, com o MESMO orcamento. Se o controle n=51 nao melhorar de
 0.3919 para < 0.385, a familia inicial tambem e' fraca e o problema e' maior que
 o modelo de busca.
+
+## L149. O prompt "Arquiteto de Descoberta Verificavel" tem um furo: nao manda calibrar o GERADOR
+
+Adotado o prompt do Fabio (docs/PROMPT-ARQUITETO.md). Ele acerta o essencial
+(sweet spot, construcoes nao conclusoes, 3 camadas, experimento falsificavel,
+honestidade de magnitude). Mas comparado com o que MEDI nesta sessao, faltam
+tres passos, e dois deles sao exatamente os erros que cometi:
+
+  Emenda A (no passo 3): calibre o VERIFICADOR com caso provado a mao, e o
+     controle tem de ser sobre a FORMULACAO, nao so o numero. -> L139.
+  Emenda B (entre 5 e 6): calibre o GERADOR contra resultado PUBLICADO na mesma
+     escala, e meça GAP RELATIVO ao estado da arte. -> L143/L148.
+  Emenda C (no passo 4): meça dois metodos no mesmo controle antes de trocar;
+     inspecione o primeiro movimento aceito. -> L146/L147.
+
+POR QUE EMENDA B E' A MAIS VALIOSA: o prompt pede "baseline local", e baseline
+local pode ser o seu proprio lixo. Reproduzir terceiros na mesma escala separa
+"metodo ruim" de "orcamento curto" -- e as duas decisoes sao opostas (fechar a
+linha vs gastar mais). Sem essa medicao eu teria continuado em cap sets (26%)
+e Schur (62.5%), onde mais tempo nao compra nada.
+
+**Regra:** um prompt de pesquisa sem passo de CALIBRACAO contra referencia
+externa e' um gerador de confianca injustificada. Calibrar custa pouco (um
+resultado publicado, mesma escala, mesmo orcamento) e decide investimento.
