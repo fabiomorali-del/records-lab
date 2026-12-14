@@ -107,14 +107,16 @@ ANTI-PADRÕES
 
 VERIFICADORES REAIS DESTA MÁQUINA (use estes nomes, não genéricos)
 
-  Lean 4.33.1        /home/fabio/.elan/bin/lean        prova formal
-  CaDiCaL 1.9.5      pysat.solvers.Cadical195          SAT com testemunha / UNSAT
+  Lean 4.33.1        /home/fabio/.elan/bin/lean        prova formal (verificado)
+  CaDiCaL            pysat.solvers.Cadical195          SAT testemunha / UNSAT (ok)
   PySR 2.7.3         eureka-lab (venv + Julia)         regressão simbólica
   sympy 1.14.0       exato, racional                   certificados de dualidade
   enumeração pura    itertools, sem numpy              verificador de cobertura
+  Python 3.14.9      pysat 1.9.dev27                   (versões medidas 2026-12-14)
 
-  mpmath 1.4.1 NÃO serve como aritmética intervalar (L110). Para bounds com
-  rigor, usar `mpmath.iv` com cuidado ou trocar por `python-flint`/`arb`.
+  mpmath 1.3.0 NÃO serve como aritmética intervalar (L110); `python-flint` não
+  está instalado. Para bounds com rigor é preciso instalar `python-flint`/`arb`
+  ou usar `mpmath.iv` sabendo o limite.
 
 FRASE DE TRABALHO
 

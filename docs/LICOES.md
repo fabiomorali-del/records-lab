@@ -2070,3 +2070,28 @@ vai achar que a segunda nao existe.
 **Numeracao sequencial em arquivo append-only nao sobrevive a sessoes paralelas.**
 Se o arquivo vai crescer por meses, o identificador tem de ser estavel e a
 ordem tem de ser explicita (data, ou um indice no topo), nao inferida do numero.
+
+## L123. Prompt mestre ganha a clausula que faltava: medir a folga ANTES
+
+`docs/PROMPT-MESTRE.md` e' a versao executavel de `pesquisa/PRINCIPIOS.md`.
+Tres regras entraram marcadas **[medido]** porque saíram de falhas deste repo:
+
+1. Folga primeiro (c). O sweet spot classico tem dois itens -- espaco grande,
+   verificacao barata. Falta o terceiro, e e' o que decidiu todos os alvos
+   errados: **o recorde esta' longe do teto?** Cap set ja' ocupava >0.9 do teto
+   conhecido; Cayley abeliano ficava em 39-61% do publicado. Dois alvos, mesmo
+   erro, mesma causa. Clausula: fracao > 0,9 => RECUSAR.
+
+2. Dois produtos com custos diferentes. SAT com testemunha = limite superior;
+   UNSAT = prova. Medido nesta bancada: 1,4 s contra 212 s (~150x) na mesma
+   celula. Sem dizer qual produto se quer, o orcamento e' chute.
+
+3. Reinicio independente NAO e' metodo independente. Em K_3(6,1) M=72, quinze
+   processos pararam todos em 2 descobertas. Isso e' um metodo, testado quinze
+   vezes, nao quinze metodos. Para declarar parede e' preciso classe diferente
+   (algebrica, quebra de simetria, SAT exato).
+
+Tambem corrigido: mpmath e' 1.3.0 nesta maquina, nao 1.4.1; `python-flint` nao
+esta' instalado, entao aritmetica intervalar rigorosa ainda nao esta disponivel.
+Documentar versao errada de ferramenta e' o mesmo erro que citar numero sem
+certificado -- pequeno, e contamina tudo que vem depois.
