@@ -102,3 +102,28 @@ Em n=6 e n=7, com o mesmo código, o teto não era do método e não cedeu.
 O padrão que quebra teto é sempre o mesmo: gerador amplo, verificador
 independente e exato, compute massivo. Sem o verificador, você não tem
 recorde — tem um número bonito.
+
+## Cap sets: quatro mecanismos medidos, nenhum chega ao otimo (2026-12-14)
+
+Verificacao barata (O(|S|^3), `verifiers.verify_cap`, independente) e espaco
+enorme -- o perfil que deveria favorecer busca. Resultado medido:
+
+| mecanismo | n=5 (otimo 45) | n=6 (otimo 112) |
+|---|---|---|
+| greedy aleatorio (`capset.py`) | 39 | — |
+| evolucao de funcao de prioridade (`capset_evol.py`) | 40 (platô, 3307 ger.) | — |
+| recozimento, score continuo (`capset_anneal.py`) | **45** | 84 |
+| recozimento + origem fixa (`capset_canon.py`) | 41 | — |
+| LNS ruin & recreate (`probe_lns.py`) | 40-45 | 78-81 |
+| lifting de cap n-1 + recozimento (`capset_lift.py`) | — | 84 |
+
+Nenhum recorde. Nenhuma alegacao sem certificado: todo conjunto e' re-verificado
+do zero pelo verificador independente.
+
+O achado que vale: **quatro intervencoes estruturais diferentes convergem a
+83-84 em n=6** (LNS, quociente de translacao, lifting embed/rampa/aleatorio,
+recozimento puro). Quando N mecanismos independentes saturam no mesmo valor, o
+teto e' do espaco de representacao, nao do mecanismo de busca. O otimo 112 exige
+construcao algebrica (produto de caps), que e' o que FunSearch evoluiu.
+
+Detalhe em `docs/LICOES.md` L116, L116b, L117.

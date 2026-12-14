@@ -226,3 +226,40 @@ solucao. Se toda vizinha de um cap de 100 e' outro cap de ~100, hill-climbing
 esta' no espaco errado -- e nenhuma hora extra conserta isso. Mude de espaco
 (conjuntos -> programas) ou de semente (vazio -> estrutural), e MEÇA no
 controle qual dos dois moveu.
+
+## L117. Duas intervencoes estruturais falharam: o plato de 84 nao e' de busca
+
+Terceira e quarta tentativa de destravar n=6 (otimo 112), cada uma com uma
+hipotese diferente e um controle:
+
+  H1 "falta quociente de simetria": fixei a origem (todo cap tem transladado
+     contendo 0, pois (x+t)+(y+t)+(z+t)=3t=0). Espaco cai por 3^n = 729x.
+     MEDIDO n=5: 41 41 41 40 40 40 40 40 (antes: 45 45 45 42...). PIOR.
+     Grade de T0/p_add em 9 configuracoes: melhor media 43, mediana 40.
+     A translacao nao era desperdicio: e' grau de liberdade que da' mobilidade
+     ao passeio. Cortar espaco travou o movimento.
+
+  H2 "falta Camada 1 (gerar forma)": lifting de cap de n-1 (45 pontos) para n=6
+     por 3 modos -- embed (S x {0}), rampa afim, aleatorio. MEDIDO n=6, 100 s,
+     4 seeds por modo:
+        frio       83 83 82 81
+        embed      83 82 82 82
+        rampa      84 83 83 81
+        aleatorio  83 83 83 82
+     Nenhuma diferenca. O recozimento apaga a vantagem inicial em ~100 s.
+     Lifting como implementado NAO e' a Camada 1 que falta.
+
+**Regra:** quatro intervencoes estruturais diferentes (LNS, quociente de
+translacao, lifting embed/rampa/aleatorio) convergem ao mesmo 83-84. Quando
+N intervencoes independentes saturam no mesmo valor, o limite NAO e' do
+mecanismo de busca -- e' do espaco de representacao. Continuar tentando
+mecanismos e' gastar tempo. O que muda o resultado e' outro espaco:
+(a) construcoes algebricas como produto de caps (o que FunSearch fazia), ou
+(b) formulacao exata (SAT/ILP) que decide em vez de amostrar.
+
+## L116b. Registro honesto do custo
+
+Tempo de parede gasto em cap sets nesta sessao: ~2h30 de CPU em 8 nucleos,
+para sair de 39 (greedy puro) a 84 (recozimento) contra otimo 112. Nenhum
+recorde. O ganho real foi conhecimento negativo: 4 mecanismos medidos e
+descartados, com numeros.

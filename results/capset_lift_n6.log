@@ -1,0 +1,12 @@
+n=6  conhecido=112  base de n-1: 45
+
+  frio       [83, 83, 82, 81]  melhor=83 (partida 1) PASS
+  embed      [83, 82, 82, 82]  melhor=83 (partida 0) PASS
+  rampa      [84, 83, 83, 81]  melhor=84 (partida 0) PASS
+  aleatorio  [83, 83, 83, 82]  melhor=83 (partida 46) PASS
+
+MELHOR: modo=rampa 84 | conhecido 112 | -28
+VERIFICADOR: valid cap set in F_3^6 with 84 points
+salvo em results/capset_lift_n6.json
+ledger atualizado
+EXIT=0
