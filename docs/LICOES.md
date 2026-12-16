@@ -2920,3 +2920,57 @@ conservacao (L155) obriga a pagar em outro lag.
 CONSEQUENCIA PARA A ARQUITETURA: o gerador nao deve amostrar DISTRIBUICOES.
 Deve amostrar FUNCOES DE AUTOCORRELACAO. E o espaco de busca e' de arranjo
 (L158: mesma multiset de Haugland permutada deu 0.48 a 0.62), nao de valores.
+
+## L163. O prior art do "Remez/equioscillation em C5" existe, concluiu "FROZEN", e a conclusao estava ERRADA
+
+Fonte: jmsung/einstein, wiki `problems/_inventory.md`, `concepts/equioscillation.md`,
+`techniques/remez-equioscillation-diagnostic.md`.
+
+O que eles fizeram: trataram C5 como problema de aproximacao minimax de Chebyshev
+e aplicaram o diagnostico de Remez (contar shifts ativos; zero swaps certificaria
+equiosciliacao otima). Conclusao publicada:
+  "P1 Erdos: zero exchanges at 437 active shifts -> minimax local-optimal at SOTA"
+  "Permanently closed -- 111+ experiments, three-way optimality proof
+   (LBFGS zero gradient, CMA-ES sigma collapse to 1e-15, Remez zero iterations)"
+  Score deles: 0.380870 (#2, "frozen")
+
+FATO QUE REFUTA: 0.380870 foi SUPERADO por 0.380855628 (BalAlperen, N=9.633.792).
+Logo "frozen" e "three-way proof de otimalidade" eram otimalidade de VIZINHANCA.
+
+DIAGNOSTICO DE POR QUE O METODO NAO PODE FECHAR O PROBLEMA (medido por nos):
+  (a) O Remez classico exige ALTERNANCIA DE SINAL do erro em K+2 pontos
+      (equioscillation theorem, Chebyshev). C5 tem lags O_k >= 0 SEMPRE --
+      nao existe alternancia +-. E' minimax DE UM LADO SO'. O teorema nao se
+      aplica literalmente; o que eles chamam de "equioscillation" e' platô KKT
+      one-sided, condicao NECESSARIA mas nao certificado global.
+  (b) "Zero swaps" e' TAUTOLOGICO em C5. Pelo L160, sum_k grad T_k = 0, logo
+      NENHUMA troca de 1a ordem pode melhorar. Dar zero swaps nao distingue
+      otimo de bacia; qualquer ponto estacionario dara zero swaps.
+  (c) E a propria wiki deles registra a ressalva (lesson #51): "equioscillation
+      at n=400 may be the DISCRETIZATION bound, not the continuous bound".
+      Eles sabiam; mesmo assim fecharam o problema.
+  (d) No Haugland n=51, os 38 ativos sao [-21..-2] U [2..21]: SIMETRICOS em +-k,
+      com BURACO em k=0 e +-1 e nos extremos (+-19, +-22). Nao e' uma referencia
+      de Remez (que seria alternada); e' o conjunto de lags onde a correlacao
+      negativa ja' foi paga.
+
+**Regra:** "gradiente zero" + "metodo 2 estagnou" + "metodo 3 nao troca pontos"
+sao TRES testes de otimalidade LOCAL. Repetir isso nao produz certificado global.
+Antes de declarar frozen, o teste que vale e': um metodo de BACIA DIFERENTE
+mudou o valor? No caso deles, sim -- e por isso o frozen caiu.
+
+## L164. O ponto fixo do lift + a conservacao explicam por que 0.3809 com 51 celulas e 0.380856 com 9.6 milhoes
+
+Juntando L152 (lift e' ponto fixo exato) e L155 (sum O_k = N/2):
+
+  com 2N celulas e mesma massa, O_k(2N) depende so' de k/(N-1). Dobrar N nao
+  cria informacao; o conjunto ativo so' fica mais DENSO na mesma curva.
+
+Portanto a diferenca Haugland (51) -> recorde (9.6M) NAO e' resolucao: e' que as
+alturas sao outras. E como O_0 depende do 2o momento e os k!=0 dependem de
+C_k (L162), a unica alavanca real e' a AUTOCORRELACAO entre celulas distintas.
+
+Logo: um gerador util tem de amostrar FUNCOES DE AUTOCORRELACAO com C_k < 1/4
+para k pequeno (correlacao negativa local), pagando o custo em outros lags por
+conservacao. Amostrar distribuicoes tem piso 0.5 (L162); amostrar alturas sem
+controlar C_k converge para platô subotimo (o caso "frozen" deles, 0.380870).
