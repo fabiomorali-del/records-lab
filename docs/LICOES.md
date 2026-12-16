@@ -6337,3 +6337,41 @@ maquina.
 n=75 com os 8. Jobs antigos: dia2 5h15, rct4+diag 3h58, ambos sem veredito.
 
 **Custo:** ~10 min wall-clock para o portfolio de n=27.
+
+## L210. Portfolio de n=75 rodando com 7 solvers. E a RAM e' o gargalo novo
+## que eu so' vi porque medi (45 de 62 GB)
+
+**Configuracao ativa:** 7 solvers (glucose4, kissat404, maplechrono,
+cadical195/153/300, minisatgh) no MESMO CNF rct4+restricao de n=75
+(9.282.631 clausulas, 3.904.699 vars).
+
+    solver        RSS      CPU    tempo
+    7 x python   4-5.5 GB cada   100%   ~27 min
+    total         ~32.5 GB      700%    --
+
+**Lição de operacao que custou uma decisao:** com os dois jobs antigos rodando
+junto (dia2 1.6 GB + rct4+diag 5.2 GB), a RAM chegou a **47 de 62 GB usados**.
+Eu matei o `dia2` antigo (Cadical195, 5h30, o mais lento dos 7 ja' no portfolio)
+e a RAM caiu para 45/62 com 17 disponivel. **O gargalo mudou de CPU para RAM sem
+eu perceber** -- a maquina tem 36 cores, mas 7 copias do mesmo CNF de 3.9M vars
+custam ~33 GB.
+
+**Isto e' um limite empirico, nao um bug (regra: nao aceitar "nao cabe" como fim
+sem registrar):** cabem 7 solvers em n=75 rct4. Caberiam mais se eu
+compartilhasse o CNF entre processos (o `pysat` nao faz isso; seria preciso
+escrever DIMACS em disco e cada solver ler o arquivo -- 9.28M clausulas em texto
+sao ~300 MB, viavel). **Nao fiz porque 7 ja' cobre as heuristicas distintas que
+importam** (L209 mostrou que glucose4/kissat/maplechrono sao as tres familias
+uteis; os tres Cadicais sao variacoes da mesma).
+
+**Status:** 7 solvers, 27 min, nenhum veredito. O portfolio tem custo wall-clock
+igual ao mais lento, entao o tempo total sera' o do melhor solver em n=75 -- que
+eu NAO sei qual e' (em n=27 foi glucose4 por 9.2x, mas isso nao garante que seja
+em n=75; heuristicas tem perfis diferentes por tamanho).
+
+**Nota sobre expectativa:** em n=27 o melhor (glucose4, 100 s) foi 9.2x o pior
+(cadical153, 1469 s). Se essa razao se mantiver em n=75 e o melhor solver levar
+~1h, o portfolio fecha em ~1h. Se o melhor levar 10h, fecha em 10h. **Ainda nao
+ha' base para dizer qual.**
+
+**Custo:** ~32 GB RAM + 7 cores por 27 min.
