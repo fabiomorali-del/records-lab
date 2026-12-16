@@ -45,10 +45,28 @@ from overlap_lift import repara
 
 
 def perfil(h):
+    """Perfil dos 2N-1 lags, IDENTICO a overlap_spec.verifica.
+
+    BUG GRAVE DA VERSAO ANTERIOR: iterava so' k>=0. A especificacao usa os
+    N lags positivos E os N-1 negativos, com papeis trocados:
+
+      k >= 0:  T_k = sum_{i<N-k}  h_i (1 - h_{i+k})
+      k = -m:  T_k = sum_{j<N-m}  h_{j+m} (1 - h_j)      <- NAO e' o mesmo soma
+
+    Com so' metade das restricoes, o otimizador concentrou massa no fim do
+    vetor e zerou todos os lags k>=0 (deu 0.0098), enquanto o verificador
+    calibrado dizia 0.98 no MESMO ponto. Eu estava otimizando outro problema.
+    Controle obrigatorio: perfil(h).max() == verifica(h) em todo candidato.
+    """
     N = len(h)
-    O = np.empty(N)
-    for k in range(N):
-        O[k] = 2.0 * np.dot(h[:N - k], 1.0 - h[k:]) / N
+    O = np.empty(2 * N - 1)
+    for k in range(-(N - 1), N):
+        if k >= 0:
+            T = np.dot(h[:N - k], 1.0 - h[k:])
+        else:
+            m = -k
+            T = np.dot(h[m:], 1.0 - h[:N - m])
+        O[k + N - 1] = 2.0 * T / N
     return O
 
 
@@ -63,29 +81,32 @@ def fsuave(h, beta=400.0):
 
 
 def grad_suave(h, beta=400.0):
-    """gradiente do max suave via pesos softmax sobre os lags.
+    """gradiente do max suave via pesos softmax sobre os 2N-1 lags.
 
-    O_k = (2/N) sum_{i<N-k} h_i (1 - h_{i+k})
-    dO_k/dh_j = (2/N)[ 1_{j<N-k} - h_{j+k}*1_{j+k<N} - h_{j-k}*1_{0<=j-k<N-k} ]
-
-    BUG DA VERSAO ANTERIOR: escrevi g[:N-k] -= h[k:] (correto) e
-    g[k:] -= h[:N-k] (ERRADO: isso soma -h_{j-k} mas com j-0.., deslocando tudo).
-    O efeito foi que todas as sementes colapsaram para f=0.0098, valor absurdo
-    que o verificador (0.98) expos imediatamente.
+    k >= 0:  O_k = (2/N) sum_{i<N-k} h_i (1 - h_{i+k})
+             d/dh_j = (2/N)[ 1_{j<N-k} - h_{j+k} - h_{j-k} ]  (indices validos)
+    k = -m:  O_k = (2/N) sum_{j<N-m} h_{j+m} (1 - h_j)
+             d/dh_p = (2/N)[ 1_{p-m<N-m, p>=m} - h_{p-m} - h_{p+m} ]
     """
     N = len(h)
     O = perfil(h)
     w = np.exp(beta * (O - O.max()))
     w /= w.sum()
     G = np.zeros(N)
-    for k in range(N):
-        if w[k] < 1e-12:
+    for idx, k in enumerate(range(-(N - 1), N)):
+        if w[idx] < 1e-12:
             continue
         g = np.zeros(N)
-        g[:N - k] += 1.0                  # +1_{j<N-k}
-        g[k:] -= h[:N - k]                # -h_{j-k}  para j=i+k, i<N-k
-        g[:N - k] -= h[k:]                # -h_{j+k}  para j=i,   i<N-k
-        G += w[k] * (2.0 / N) * g
+        if k >= 0:
+            g[:N - k] += 1.0                  # +1 para j=i
+            g[k:] -= h[:N - k]                # -h_{j-k}, j=i+k
+            g[:N - k] -= h[k:]                # -h_{j+k}, j=i
+        else:
+            m = -k
+            g[m:] += 1.0                      # +1 para p=j+m
+            g[:N - m] -= h[m:]                # -h_{p-m}, p=j+m
+            g[m:] -= h[:N - m]                # -h_{p+m}, p=j+m
+        G += w[idx] * (2.0 / N) * g
     return G
 
 

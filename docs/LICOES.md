@@ -3611,3 +3611,71 @@ e', 1.5e-4 abaixo do upper. **Nenhum LP nessa familia fecha o problema.**
 teto e' informacao de primeira linha: procurar explicitamente por
 "cannot certify past" / "saturation" / "explicit ceiling" no material de quem
 esta' na frente. Eles ja' gastaram o orcamento que eu ia gastar.
+
+## L177. O BUG MAIS PERIGOSO DA SESSÃO: otimizei 51 lags quando a especificação tem 101
+
+`perfil(h)` iterava `k = 0..N-1`. A especificação (`overlap_spec.verifica`,
+calibrada contra Haugland e `h=1/2`) usa os **2N-1** lags, e os negativos tem
+**papel trocado**:
+
+    k >= 0:  T_k = sum_{i<N-k} h_i (1 - h_{i+k})
+    k = -m:  T_k = sum_{j<N-m} h_{j+m} (1 - h_j)      <- soma DIFERENTE
+
+Consequência medida: com metade das restrições, o otimizador achou `h` com massa
+concentrada no fim do vetor, `fmax = 0.009803922` — e o verificador calibrado
+deu `0.980392157` no MESMO ponto. Pela lei de conservação `sum O_k = N/2`,
+`0.0098` é impossível (daria `0.0098 = 25.5`). Duas fontes independentes
+apontavam o erro e eu quase registrei "Haugland não é ótimo" com base nele.
+
+**Regra:** antes de qualquer otimização, uma asserção permanente
+`perfil(h).max() == float(verifica(quantiza(h)))` sobre 4 casos conhecidos
+(Haugland, constante, indicador, cosseno). Um solver que otimiza um objetivo
+que não é o do verificador produz números plausíveis e conclusões invertidas —
+e o verificador só denuncia se for rodado no MESMO ponto.
+
+**Regra derivada:** a lei de conservação é um teste de sanidade instantâneo.
+`0.0098` viola `sum O_k = N/2` por 3 ordens de grandeza; um teste de invariante
+antes de acreditar no número teria pego isso sem debugar nada.
+
+## L178. SUAVIZAR O MAX (logsumexp, qualquer beta) MUDA O OBJETIVO: equalizar os lags ativos é PIOR que o Haugland
+
+Medido, partindo do Haugland (N=51), cascata de beta com aceitação do melhor:
+
+    beta=2 ........ 0.403598504
+    beta=25 ....... 0.387518160
+    beta=1000 ..... 0.381684223
+    beta=1e6 ...... 0.381191348      <- Converge, mas ACIMA do Haugland
+
+Monótona e convergente, e o limite (**0.381191348**) é **pior** que o ponto de
+partida (**0.380926853**). O passo do SLSQP com logsumexp é uma média softmax
+ponderada dos gradientes: empurra para **igualar** os lags ativos. Medido que
+igualar é pior — o Haugland tem máximo **concentrado em k=2**, não um platô
+igualado.
+
+**Regra:** para objetivo `max` sobre muitos índices, qualquer suavização tem um
+viés de desenho: logsumexp com temperatura finita otimiza a média dos ativos.
+Se o ótimo real é assimétrico (máximo isolado), a suavização converge para o
+ponto errado e o resultado parece "quase" — 0.3812 vs 0.3809. Não é quase:
+é outra bacia. Sempre comparar o suavizado com o objetivo cru no MESMO ponto.
+
+## L179. HAUGLAND RESISTE AO MINIMAX DIRETO NO OBJETIVO EXATO — evidência de ótimo de coordenação
+
+Minimax coordenada-a-coordenada sem suavização (passo de linha ótimo por
+coordenada, compensação de massa, objetivo `max_k O_k` calculado pelo perfil
+verificado), N=51:
+
+    CONTROLE cosseno : 0.392415422 -> 0.390685782 em 8 iterações (solver OK)
+    Haugland         : 0.380926853 -> 0.380926853 (ZERO em 14 iterações)
+
+O controle melhora, então o solver funciona. No Haugland nenhuma coordenada
+individual reduz o máximo — consistente com a ausência de direção de descida de
+1ª ordem (`sum_k grad T_k = 0`, L160) e com o `theta = -0` do LP (L157).
+
+**Status honesto:** é ótimo de **coordenação** (nenhum movimento de 1 coordenada
+melhora) e ótimo de **vizinhança** — NÃO é prova de ótimo global em N=51. Para
+fechar precisaria de dual viável certificando 0.380926853, que é exatamente o
+que a relaxação LP+Bochner não faz (L175, satura em 0.380713 segundo bzanghi).
+
+**Ganho da sessão nessa pergunta:** a pergunta "Haugland é ótimo em N=51?" agora
+tem uma resposta medida (nenhum dos 4 métodos move), coisa que o levantamento
+não dava. Continua NÃO sendo resultado publicável — é evidência.

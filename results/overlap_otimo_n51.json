@@ -1,8 +1,8 @@
 {
  "N": 51,
- "float": 0.009803921568627458,
- "verificado": 0.9803921568627451,
- "lag": -26,
+ "float": 0.3818854748534822,
+ "verificado": 0.38188543512521567,
+ "lag": 9,
  "haugland": 0.380926853,
- "semente": "cosseno"
+ "semente": "rand8"
 }

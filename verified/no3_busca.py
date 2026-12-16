@@ -51,7 +51,22 @@ def retas_de(pontos):
 
 
 def score(pontos):
-    """Numero de retas com >=3 pontos (0 = valido). Menor = melhor."""
+    """Numero de TRIPLAS colineares (0 = valido). Menor = melhor.
+
+    Bug corrigido: antes eu contava RETAS com >=3 pontos, que e' inteiro
+    grosseiro e produz platô de score=2 (nunca desce). Triplas dao gradiente.
+    """
+    retas = retas_de(pontos)
+    t = 0
+    for s in retas.values():
+        k = len(s)
+        if k >= 3:
+            t += k * (k - 1) * (k - 2) // 6
+    return t
+
+
+def score_retas(pontos):
+    """Retas com >=3 pontos. Diagnostico apenas (nao usar como objetivo)."""
     retas = retas_de(pontos)
     return sum(1 for s in retas.values() if len(s) >= 3)
 
@@ -81,10 +96,15 @@ def inicial_ciclos(n, rng):
 
 
 def switch(pares, i, j, rng):
-    """Troca 2x2 que preserva contagens por linha e coluna."""
+    """Troca 2x2 que preserva contagens por linha e coluna.
+
+    Bug corrigido: a versao anterior so' testava 2 das 4 formas de troca, o que
+    confinava a busca a poucos ciclos (minimo 7 triplas em 200 passeios). As 4
+    formas incluem trocar o PAR INTEIRO (a<->b), que e' o que muda a topologia.
+    """
     a, b = pares[i]
     c, d = pares[j]
-    opcoes = [(a, d, c, b), (a, c, d, b)]
+    opcoes = [(a, d, c, b), (a, c, d, b), (b, d, c, a), (b, c, d, a)]
     rng.shuffle(opcoes)
     for na, nb, nc, nd in opcoes:
         if na == nb or nc == nd:
