@@ -6117,3 +6117,50 @@ L201. Tres previsoes independentes, tres confirmacoes.
 terminar em horas, nao dias. Nao ha' resultado ainda.
 
 **Custo acumulado dos controles:** 672+1645+3851+923+838+1021 = 8950s CPU.
+
+## L205. TRES codificacoes medidas. A "menor" escala PIOR. Variaveis nao
+## predizem tempo -- e essa e' a licao que vale mais que o alvo
+
+**Tres codificacoes do MESMO problema, mesmo solver, mesma maquina, todas com
+controle VALIDO contra gabarito externo (54/58 pts, diag=2):**
+
+    n    (A) celulas    (B) celulas+restr   (C) ORBITAS
+    27      672.3 s         922.9 s          63.1 s
+    29     1645.6 s         838.3 s         709.5 s
+    31     3851.4 s        1021.2 s        (rodando)
+
+  (A) sem simetria forçada; (B) rct4 + "exatamente 2 nas diagonais" nas celulas;
+  (C) variavel = orbita rot4 (1369 orbitas + 149 diagonais = 1518 vars em n=75,
+      contra 3.904.699 na codificacao por celula: **2572x menos variaveis**).
+
+**O resultado que derruba a intuicao:** em n=27, (C) e' **10.7x mais rapida** que
+(A) e **14.6x** mais rapida que (B). Mas de n=27 para n=29:
+
+    (A) celulas:        672 -> 1645    = 2.45x por passo de 2
+    (B) celulas+restr:  923 ->  838    = 0.91x (PLANA)
+    (C) ORBITAS:         63 ->  709    = 11.3x por passo de 2
+
+**A codificacao com 2572x menos variaveis tem o PIOR crescimento.** Em n=27 ela
+e' 10x mais rapida; extrapolando 11.3x/passo ela perde para (B) por volta de
+n=35-40. A curva (B) e' plana; a curva (C) e' exponencial com base maior.
+
+**Mecanismo (hipotese, e' a explicacao mais simples que cabe nos dados):** na
+codificacao por orbita, cada variavel afeta 4 celulas simultaneamente, entao cada
+clausula de reta envolve variaveis com multiplicidade 1..4 e o solver perde a
+habilidade de propagar por celula individual. As clausulas ficam mais "grossas".
+Menos variaveis, mas cada decisao tem alcance maior e o aprendizado de clausulas
+e' menos local. Na codificacao por celula, o solver ve' 5625 variaveis binarias
+com estrutura local limpa e aprende rapido, mesmo com muito mais variaveis.
+
+**Regra que fica (e e' uma correcao direta do meu proprio raciocinio de L201):**
+"reduzir o numero de variaveis" NAO e' objetivo. O que prediz tempo e' a
+estrutura local das clausulas, nao a contagem de variaveis. Eu escrevi em L201
+que a reducao de 4.10x era o ganho -- era o ganho em TAMANHO e nao virou ganho
+em TEMPO (L202 ja' tinha mostrado isso em n=27, e agora em n=29 de forma muito
+mais clara). **Medir a curva em 3 pontos e' o que separa uma codificacao boa de
+uma que so' parece boa no primeiro n.**
+
+**Status:** n=75 rodando em (B) ha 2h20 (5 GB) e em dia2 ha 3h36 (1.6 GB). (C)
+ainda medindo n=31. Nenhum resultado.
+
+**Custo:** (C) 63+709 = 772s ate aqui. Total da linha de controles: ~9700s.
