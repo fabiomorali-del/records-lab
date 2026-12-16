@@ -5237,3 +5237,64 @@ distribuicao a_r), nao este argumento.
 trava (aqui: buracos por palavra removida = 15, buracos que uma palavra cobre =
 15). Se a razao e' >= 1 para todo k, nenhum orcamento move o objeto, e o numero
 que falta tem de vir de outra arquitetura de certificado.
+
+---
+
+## L89. A L88 ESTAVA ERRADA: evoluir de um grafo ALEATORIO de mesmo grau chega ao mesmo lugar que o conectoma real -- e as vezes o SUPERA
+
+A L88 concluiu "o conectoma real esta' no topo do otimo local para predicao"
+baseado em evolucao **partindo do proprio real**. Isso e' um teste incompleto:
+mede se ha' melhoria local, nao se o ponto e' especial. Rodei o controle que
+faltava e ele **derruba a conclusao anterior**.
+
+### O controle que a L88 nao tinha
+3 partidas de grafos ALEATORIOS com a mesma sequencia de grau in/out
+(configuration model dirigido), evoluindo com **o mesmo orcamento e o mesmo
+recozimento** da partida do real:
+
+```
+partida      AUC inicial   AUC final (20.000 trocas)   ganho
+REAL ........... 0,6033          0,6059                +0,0027
+ALEATORIO 1 .... 0,5316          0,5970                +0,0653
+ALEATORIO 2 .... 0,5235          0,6104                +0,0869
+ALEATORIO 3 .... 0,5279          0,6024                +0,0745
+
+media dos 3 aleatorios evoluidos: 0,6033 +- 0,0068
+real evoluido:                    0,6059
+diferenca (real - media):        +0,0027  (dentro de 0,4 desvio-padrao)
+```
+
+### A leitura correta
+**Bacia larga.** A evolucao de um grafo aleatorio percorre **+0,065 a +0,087**
+de AUC e chega a **0,6033 em media** -- exatamente o valor do real (0,6033).
+O **ALEATORIO 2 terminou em 0,6104, ACIMA do real evoluido (0,6059)**.
+
+Portanto:
+- O valor AUC ~0,60 **nao e' uma propriedade especial do arranjo do C. elegans**.
+  E' o valor tipico de um ponto estacionario da busca no espaco de grafos com
+  esses graus. Qualquer ponto de partida chega la'.
+- A L88 interpretou "pouco ganho partindo do real" como "o real esta' no topo".
+  A leitura certa e' **"o real ja' esta' no mesmo lugar onde a busca sempre
+  termina"** -- que e' diferente: nao mostra que o real e' otimo, mostra que o
+  otimo e' generico.
+- O "+0,1087 do arranjo" da L88 continua verdadeiro: um grafo aleatorio **nao
+  evoluido** da' 0,49 vs 0,60 do real. Mas esse ganho **nao requer o arranjo
+  biologico** -- requer *qualquer* arranjo que a busca encontre, e a busca
+  encontra sem saber nada de biologia.
+
+### O que sobra de positivo
+O contraste 0,49 -> 0,60 continua sendo real e medido: **o arranjo importa**
+(grau sozinho nao prediz). O que cai e' a afirmacao de que **o arranjo
+biologico e' especial**. Ele e' um ponto bom entre muitos pontos bons.
+
+### A regra (a que vale levar)
+**Um teste de otimalidade que parte do proprio objeto nao testa otimalidade --
+testa estabilidade local.** Para saber se um ponto e' privilegiado voce precisa
+do caminho contrario: partir de pontos aleatorios com as mesmas restricoes e ver
+se chegam ao mesmo lugar. Se chegam, o objeto nao e' especial; e' o **atrator**
+que e' generico. Sempre que eu escrever "X esta' no otimo", a pergunta seguinte
+tem de ser "otimo entre o que, partindo de onde?".
+
+Custo deste controle: 4 execucoes de 20.000 passos com atualizacao incremental
+de A^2 (O(N) por aresta em vez de O(N^2), 22.000x mais barato, validado com
+|A^2 - A@A|_max = 0,0). O erro da L88 custou uma licao inteira para ser pego.
