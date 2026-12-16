@@ -6541,3 +6541,49 @@ O QUE ISSO E' E O QUE NAO E'
 o correto e' registrar como derivacao independente e declarar a posicao (pior),
 nao procurar um ajuste ate' empatar. O ajuste que empata costuma ser o argumento
 que voce nao tem.
+
+## L205. Teorema 6 de van Wee reproduzido: 2048/9 -> 228. O 228 da tabela esta' derivado.
+
+`theorem6_qary.py`. Transcrevi a eq. (7) do artigo de van Wee 1991 (texto
+integral extraido por pdftotext, nao de memoria) e reproduzi o lower bound que
+trava a tabela de K_4(6,1).
+
+A FORMULA (q-ario, R >= 1, n > R)
+    eps = (n - R)(q - 1) mod (R + 1)
+    se eps > 0:
+        K_q(n,R) >= (n(q-1) - R - 1 + 2 eps) * q^n
+                    / [ (n(q-1) - R - 1 + eps) * V_q(n,R) + eps * V_q(n,R-1) ]
+    se eps == 0 a cota NAO melhora a esfera.
+
+APLICACAO (q=4, n=6, R=1)
+    eps = 5*3 mod 2 = 1 > 0
+    numerador   = (18-1-1+2)*4096 = 18*4096 = 73728
+    denominador = (18-1-1+1)*19 + 1*1 = 17*19+1 = 324
+    73728/324 = 2048/9 = 227.5555...  ->  K_4(6,1) >= 228
+
+TRES CONTROLES INDEPENDENTES, todos PASS:
+1. Nunca excede K conhecido: (2,4)->4=4, (2,6)->11<=12, (2,8)->32=32,
+   (4,4)->22<=24, (4,6)->228<=256, e (3,4),(3,5),(3,6),(4,5),(5,6) tem eps=0
+   e corretamente NAO se aplicam (sao os casos perfeitos ou quase).
+2. Concorda com o Corolario 7 do proprio artigo (q,n pares:
+   K_q(n,1) >= q^n/(n(q-1))): 2048/9, 32/3, 32, 64/3 -- identicos ao Teorema 6.
+3. Da' exatamente o 228 da tabela de Keri. MATCH.
+
+O QUE ISSO FECHA
+  A L201 dizia "o 228 vem do LP do Teorema 9, nao implementado". A L205 mostra
+  que o 228 vem do Teorema 6 (parte B do artigo, eq. 7) -- que e' uma
+  desigualdade FECHADA, nao um LP. Eu tinha o caminho errado na L201: o LP e' o
+  Teorema 9 binario de 1991, enquanto a generalizacao q-aria que da' o 228 e' o
+  Teorema 6, de forma fechada. Corrigido.
+
+O QUE ISSO NAO E'
+  NAO e' bound novo. E' reproducao verificada de um resultado de 1991. O valor
+  esta' em tres coisas: (a) o numero agora e' DERIVADO aqui, nao citado;
+  (b) os controles mostram que a formula esta' implementada certo, inclusive nos
+  casos onde ela NAO se aplica (eps=0) -- que e' onde um erro passaria calado;
+  (c) fecha o eixo: 216 -> 228 (Teorema 6) -> 256 (construcao), e agora sei que
+  o 228 e' o teto DESTA familia de argumentos, porque eps=1 e' o maximo.
+
+**Regra:** antes de implementar um LP caro, verifique se o bound publicado nao e'
+uma desigualdade fechada. Passei duas rodadas procurando o LP do Teorema 9
+quando o numero estava numa formula de meia pagina na parte B do mesmo artigo.
