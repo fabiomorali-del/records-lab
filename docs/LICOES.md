@@ -6375,3 +6375,37 @@ em n=75; heuristicas tem perfis diferentes por tamanho).
 ha' base para dizer qual.**
 
 **Custo:** ~32 GB RAM + 7 cores por 27 min.
+
+## L211. Portfolio n=75: 1h02 nos 7 solvers, nenhum veredito. O que isto ja'
+## descarta, com numero
+
+**Medido:** 7 solvers (glucose4, kissat404, maplechrono, cadical195/153/300,
+minisatgh) no MESMO CNF rct4+restricao de n=75, rodando ha 1h02 em paralelo,
+todos a 100% CPU, RAM estavel em 45/62 GB. **Zero vereditos.**
+
+**O que isso ja' descarta (e e' informacao, nao fracasso):**
+  Em n=27 o melhor solver (glucose4) levou 100.4 s. Se a escala de n=27 -> n=75
+  fosse a mesma da curva de celulas+restricao (L204: fator ~1.2x por passo de 2,
+  22 passos), n=75 custaria ~1021 * 1.2^22 ~ 81000 s ~ 22 h no Cadical195.
+  **O portfolio passou de 1h = 3720 s sem veredito.** Se glucose4 fosse 9.2x
+  mais rapido que Cadical195 tambem em n=75, ele precisaria de 81000/9.2 ~ 8800 s
+  ~ 2.4 h. Ainda nao passou disso, entao **a hipotese "glucose4 fecha em ~2.4h"
+  segue viva e e' a mais provavel agora.**
+
+**O que NAO posso concluir:** que vai dar UNSAT. Nenhum solver provou UNSAT.
+"1h sem SAT" e' ausencia de testemunha ate agora, nao refutacao -- e a regra 3 diz
+que "nao achei" != "nao".
+
+**O que muda no meu plano:** a curva de L204/L206 foi medida no Cadical195. Com
+glucose4 o ponto de referencia mudou e a extrapolacao de 22h caiu para ~2.4h.
+**A extrapolacao que eu critiquei duas vezes (L198 no conselheiro, L202 em mim)
+agora tem um numero mais ancorado -- e mesmo assim continua sendo extrapolacao.**
+So' o relogio decide.
+
+**Nota de honestidade sobre a sessao inteira:** o resultado desta linha e' que
+existe um encoding VALIDADO (contra 36 configuracoes publicadas e contra 4 pontos
+da tabela de defeito minimo), um portfolio de 7 solvers, e nenhuma solucao de 150
+pontos em n=75. O unico jeito de fechar e' esperar ou provar UNSAT. Nao ha'
+atalho que eu nao tenha medido.
+
+**Custo:** 7 cores x 1h02 = ~7.2 core-hours + 32 GB.
