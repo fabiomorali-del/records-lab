@@ -3568,3 +3568,46 @@ antes da remocao. w=2 nao cobre 27: UNSAT sempre, movimento sempre rejeitado,
 laco degenerava em reinicio. O controle M=73 pegou na hora (27 descobertas em
 vez de 0). **O controle com resposta conhecida e' o que separa formulacao de
 bug** -- sem ele eu teria concluido "72 e' impossivel" a partir de um erro meu.
+
+## L175. REBAIXAMENTO: o LP de Bochner e' prior art e o meu numero e' mais fraco que o publicado
+
+Eu tratei "LP sobre o cone de Bochner" como caminho novo. Levantamento (regra:
+prior art antes de claim) achou que e' a linha principal ja' publicada:
+
+  bzanghi/erdos-minimum-overlap-bochner (2026):
+    "PRO-29 (spectral reformulation): clean duality mu = 1 - sup_h inf_t <h,T_t h>"
+    augmenta White's Sec.5 com "Bochner-PSD moment matrices", N=20.000, n=40
+    resultado: mu >= 0.3803954 (full-space, interval arithmetic)
+    e ainda: "Lever I' saturation analysis: the current architecture --
+    cell-envelope LP + Bochner-PSD moment constraints + White's ellipse
+    extension -- CANNOT certify past C_explicit = 0.380713"
+  Kim & Pilanci (ICML 2026) ... mu >= 0.37912 (dual-feasible + interval arith.)
+  Samar (2026a) ............... mu >= 0.38063623
+  Umaru (2026) ................ M(N)/N >= 0.380580 para TODO N
+  Price (2026) ................ mu > 0.38055470
+
+MEU numero: L(lambda) = 0.369464820 (N=201, J=128). **Pior que White 0.379005.**
+Nao e' resultado. O LP de Bochner com sum c_j <= 1 e' mais fraco que o que ja'
+existe; a diferenca e' que eles AUGMENTAM com cortes de momento e extensao de
+elipse, e eu nao.
+
+**Regra:** "reduzir a um LP" nao e' contribuicao quando a reducao e' a literatura
+principal do problema. Antes de celebrar um teto/piso calculado, buscar
+"<problema> dual LP bound" e comparar o NUMERO com o publicado; se o meu e' pior,
+registrar como rebaixado e NAO reivindicar.
+
+## L176. O numero que interessa e' a FOLGA entre o certificavel e o atingido
+
+  certificado por relaxacao (meu LP, mais fraco) ...... 0.3694648
+  melhor certificado publicado (bzanghi) ............. 0.3803954
+  melhor lower publicado (Samar) ..................... 0.38063623
+  recorde upper ...................................... 0.380855628
+  FOLGA Samar -> recorde ............................. 2.194e-04
+
+O proprio bzanghi declara que a arquitetura LP+Bochner satura em 0.380713, isto
+e', 1.5e-4 abaixo do upper. **Nenhum LP nessa familia fecha o problema.**
+
+**Regra:** quando o autor da melhor relaxacao publica declara o teto dela, esse
+teto e' informacao de primeira linha: procurar explicitamente por
+"cannot certify past" / "saturation" / "explicit ceiling" no material de quem
+esta' na frente. Eles ja' gastaram o orcamento que eu ia gastar.
