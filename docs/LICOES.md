@@ -6670,3 +6670,53 @@ e volto o foco ao portfolio rct4 (que aos 204 min segue sem veredito).
 
 **Estado dos jobs no momento:** portfolio n=75 rct4 3h24 (7 solvers, 100% CPU,
 sem veredito); perm-curve n=18 27+ min; sem resultados gravados.
+
+## L213. A IDENTIDADE DA MASSA E' LINEAR NA AUTOCOVARIANCIA: S_0 + 2 sum_{k>=1} S_k = (sum s)^2 = 0
+
+Faltava no SDP e sem ela o problema e' TRIVIAL. Medido:
+    S_0 = 28.577522,  2*sum_{k>=1} S_k = -28.577522,  soma = 0.000000e+00
+Contra-exemplo que prova a necessidade: s = 1 constante (h=1) tem S_k = N-k,
+S_0 = N, e a soma de massa da' 2601 != 0 -- e satisfazia todos os outros
+termos do SDP, produzindo C_max = N e m = 0 em TODO N (resultado v1/v2).
+
+**Regra:** restricoes de soma sobre a sequencia sao LINEARES na autocovariancia
+( (sum s)^2 = S_0 + 2 sum_k S_k ). Antes de rodar um SDP sobre S, escrever a
+identidade de massa. Um SDP que devolve m=0 para todo N esta' sem ela.
+
+## L214. DERIVACAO ERRADA DUAS VEZES -- e a calibracao pegou nas duas
+
+Escrevi primeiro  C = S_0      e  m = (N-C)/(2N)   (errado, C=28.578)
+depois           C = S_0 - 2mN e m = (N-C)/(2N)   (errado de novo)
+Certo:           C = N(1-2m) = S_k + k  (constante),  m = (N-C)/(2N)
+Verificacao: O_k = ((N-k) - S_k)/(2N)  =>  (N-k) - S_k = 2mN  =>
+             S_k + k = N - 2mN = N(1-2m). Com Haugland: 51*(1-2*0.380926853)
+             = 12.145461 = S_k+k. Confere a 1.95e-14.
+
+A calibracao obrigatoria (contra Haugland, cuja S e' conhecida) acusou nas duas:
+na primeira por max|S_k+k-C| = 1.64e+01 (deveria ser 0), na segunda pelo SDP
+devolver m negativo (-6306). **Nunca rodar um limite sem antes conferir a
+formula contra a construcao conhecida.** Foi o que impediu registrar m=0 como
+"achado".
+
+## L215. A RELAXACAO SDP (Toeplitz(S) PSD + massa) E' FRACA: 0.2525 vs Haugland 0.3809
+
+Com a restricao de massa corretamente posta, o SDP deixa de ser trivial e
+devolve, para W=2..round(N/3):
+    N= 21: C=10.243902  m=0.256097561
+    N= 51: C=25.247525  m=0.252475249     (Haugland = 0.380926853)
+    N=101: C=50.248756  m=0.251243781
+    N=151: C=75.249169  m=0.250830565
+Converge para ~0.25, ou seja 33% ABAIXO de Haugland.
+
+DIREcaO do limite: o SDP MAXIMIZA C (minimiza m), logo m_SDP <= m_verdadeiro.
+Haugland e' viavel (C_Haugland=12.145 < C_max=25.25) -- coerente. Mas o
+intervalo fica frouxo: nao certifica nada.
+
+POR QUE: a relaxacao esquece |s_i| <= 1 por coordenada (mantem so' S_0 <= N e a
+massa). Sem essa restricao, sequencias com autocovariancia que NENHUMA s em
+[-1,1] realiza entram como viaveis, e o otimizador empurra C para ~N/2.
+
+**Licao:** a dificuldade de C5 nao esta' na estrutura de Gram (PSD) nem na
+massa: esta' na CAIXA -1<=s_i<=1. Qualquer relaxacao que a descarte (SDP,
+espectral, Toeplitz) e' frouxa por ~0.13 e nao serve de certificado. O caminho
+para um limite teria de codificar a caixa -- e isso nao e' convexo em s.
