@@ -67,43 +67,35 @@ def retas_ricas(n):
 
 
 def retas_rapido(n):
-    """Versao O(n^2 * dirs): enumera direcoes primitivas e desloca."""
-    out = {}
-    for di in range(0, n):
-        for dj in range(1, n):
-            if di == 0 and dj == 0:
-                continue
-            if np.gcd(di, dj) != 1:
-                continue
-            # pontos de partida: borda esquerda (j=0) e borda de cima (i=0)
-            starts = [(i, 0) for i in range(n)] + [(0, j) for j in range(1, n)]
-            for (si, sj) in starts:
-                pts = []
-                c, d = si, sj
-                while 0 <= c < n and 0 <= d < n:
-                    pts.append((c, d))
-                    c += di
-                    d += dj
-                if len(pts) >= 3:
-                    out[tuple(pts)] = True
-            # direcao (di, -dj) para cobrir inclinacao negativa
-            if di > 0:
-                for (si, sj) in [(i, 0) for i in range(n)] + \
-                                [(n - 1, j) for j in range(1, n)]:
-                    pts = []
-                    c, d = si, sj
-                    while 0 <= c < n and 0 <= d < n:
-                        pts.append((c, d))
-                        c += di
-                        d -= dj
-                    if len(pts) >= 3:
-                        out[tuple(pts)] = True
-    # retas horizontais e verticais
-    for i in range(n):
-        out[tuple((i, j) for j in range(n))] = True
-    for j in range(n):
-        out[tuple((i, j) for i in range(n))] = True
-    return [list(k) for k in out]
+    """Retas ricas (>=3 pontos) da grade [n]^2. COMPLETA por construcao.
+
+    Bug corrigido: a versao anterior varria direcoes primitivas (di,dj) com
+    di>=0 e deslocamentos na borda, e perdia 277 de 406 retas em n=10
+    (encontrava 136). Uma enumeracao por direcao e' facílima de errar por um
+    caso de borda -- e o erro NAO aparece no solver, aparece no verificador.
+
+    Agora: enumero TODOS os pares de pontos, normalizo a reta e agrupo. E'
+    O(n^4) pares, mas para n<=80 isso e' 40M pares -- aceitavel, e acima de
+    qualquer suspeita de caso de borda.
+    """
+    pts = [(i, j) for i in range(n) for j in range(n)]
+    retas = {}
+    for (x1, y1), (x2, y2) in itertools.combinations(pts, 2):
+        dx, dy = x2 - x1, y2 - y1
+        g = np.gcd(abs(dx), abs(dy))
+        dx //= g
+        dy //= g
+        if dx < 0 or (dx == 0 and dy < 0):
+            dx, dy = -dx, -dy
+        c = dy * x1 - dx * y1
+        k = (int(dx), int(dy), int(c))
+        s = retas.get(k)
+        if s is None:
+            retas[k] = {(x1, y1), (x2, y2)}
+        else:
+            s.add((x1, y1))
+            s.add((x2, y2))
+    return [sorted(v) for v in retas.values() if len(v) >= 3]
 
 
 def monta(n, rot4=False, verbose=False):

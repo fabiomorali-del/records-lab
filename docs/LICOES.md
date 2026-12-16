@@ -3915,3 +3915,47 @@ de uma arquitetura de certificado diferente.
 a ordem que tem teorema. Para discovery automatizado a ordem util e'
 {decidivel barato} > {decidivel caro} > {indecidivel}, e nao
 {pequeno} < {grande}.
+
+## L191. ERRO NOVO na trilha: zeta NAO e' forma modular de peso 1/2 -- theta e'
+
+Afirmado na mensagem: "voce entende ... como zeta(s) e' uma forma modular de
+peso 1/2 disfarcada". Isso e' falso como escrito, e o item estava marcado como
+CHECKPOINT -- ou seja, seria usado para decidir "ja' entendi, posso avancar".
+Um checkpoint errado e' pior que nenhum: ele certifica o nao-entendimento.
+
+MEDIDO (mpmath dps=30, soma sobre Z):
+    theta(t) = sum_{n in Z} exp(-pi n^2 t)  satisfaz  theta(1/t) = sqrt(t) theta(t)
+    t=0.5: 1.00373488549 vs 1.00373488549   diff 0
+    t=2.0: 1.41949548808 vs 1.41949548808   diff 2e-31
+    t=7.0: 2.64575131255 vs 2.64575131255   diff 0
+Essa e' a simetria t -> 1/t que faz theta ser forma modular de peso 1/2 (com
+carater). zeta NAO tem essa propriedade; zeta tem s -> 1-s.
+
+A ligacao correta e' por TRANSFORMADA DE MELLIN:
+    pi^{-s/2} Gamma(s/2) zeta(s) = integral_0^inf t^{s/2} (theta(t)-1)/2 dt/t
+A simetria t->1/t de theta e' o que PRODUZ a equacao funcional s->1-s de zeta.
+Ou seja: theta e' a forma modular; zeta e' o que se le' dela via Mellin.
+
+VERIFICADO tambem que a equacao funcional de zeta vale (xi(s)=xi(1-s) em tres
+pontos complexos), para nao trocar um erro por outro.
+
+**Regra:** checkpoint tem de ser um ENUNCIADO VERIFICAVEL, nao uma frase de
+reconhecimento. "Entendo como X e' Y" so' vale se Y for verdadeiro.
+
+## L192. O ledger tem 127 secoes e 91 numeros -- a numeracao NAO e' chave unica
+
+Auditoria de `docs/LICOES.md`: 127 secoes, 91 numeros distintos, faixa L73..L190.
+Colisoes em L116..L134 e L175..L189 (duas ou tres secoes com o mesmo numero).
+A causa esta' na L183/L190: cada sessao retoma a contagem do que lembra, e o
+contexto comprimido perde o numero real.
+
+Isto nao e' cosmetico: as licoes se referenciam ("ver L122", "regra da L183") e
+12 secoes citam L126, que aparece tres vezes. Uma referencia a "L126" hoje e'
+ambigua entre tres regras diferentes.
+
+CORRECAO: `docs/LICOES-INDICE.md` gerado por script a partir do proprio arquivo,
+com coluna LINHA como desambiguador. Regra nova: **citar licao por (numero,
+linha) ou por titulo, nunca so' pelo numero.** E o proximo numero livre e' L193.
+
+**Regra de metodo:** um ledger que serve de memoria de pesquisa precisa de chave
+unica. Se o registro de licoes nao e' confiavel, todo o resto herda a duvida.
