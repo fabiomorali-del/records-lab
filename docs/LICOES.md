@@ -5646,3 +5646,94 @@ hipotese "o otimo esta' em outro ponto da mesma variedade de plato".
 
 O que NAO foi provado: que ele seja minimo GLOBAL em N=51, nem que a familia
 de platos de largura 17 seja a classe certa para N > 51. Continua aberto.
+
+---
+
+## L93. ABERTURA DE schur-9: o verificador exato funciona, os dois certificados de 2026 passam, e a linha e' dominada por CONSTRUCAO (nao por busca)
+
+Terceiro alvo aberto depois de cap sets (fechado) e Zarankiewicz (parcial).
+Este e' qualitativamente diferente dos anteriores e a razao importa.
+
+### O problema, formalizado
+`S(k)` = maior `n` tal que `{1,...,n}` admite coloracao com `k` cores sem
+solucao monocromatica de `x + y = z` (`x,y >= 1`, `x+y <= n`, e **x = y e'
+permitido** -- e' isso que faz `x=1,y=1 -> 2` proibir 1 e 2 com a mesma cor).
+
+O lower bound e' um **certificado**: exibir UMA coloracao valida de `1..n` prova
+`S(k) >= n`. Verificacao e' O(n^2) no pior caso com poda por cor -- **barata,
+deterministica, completa**. Exatamente o contrato.
+
+O upper bound e' outra coisa: prova que `1..n+1` NAO tem coloracao, o que exige
+SAT exaustivo. Se um dos dois lados for fraco, o outro pode avancar.
+
+### Estado medido (leapsinbounds.org/constants/schur-9/, consultado hoje)
+```
+S(9) >= 18.920     (Amaru, Synopsys, 2026-11-24, "found by Synopsys reasoning
+                    engines and solvers")
+S(9) <= 925.921    (2026-11-28)
+```
+O gap de 907.001 que apareceu na minha triagem e' **inteiramente** o upper bound
+fraco -- o proprio site diz que ele vem "via Heule, Schur Number Five, 2018",
+que e' um metodo para `S(5)`, nao para `S(9)`. O lower e' 2% do upper.
+
+### O verificador (novo, `schur/verifica_schur.py`)
+Implementado e validado com **3 controles antes de tocar nos certificados**:
+```
+[controle] coloracao toda de uma cor (1..20) e' rejeitada?           SIM
+[controle] coloracao valida de 1..4 com 2 cores aceita?              SIM
+[controle] 1..5 com 2 cores rejeitada (S(2)=4 e' exato)?             SIM
+```
+O terceiro controle **pegou um bug meu**: a funcao retornava `True` no final
+mesmo quando havia violacoes coletadas abaixo de `max_viol`. Sem o controle, o
+verificador teria aprovado qualquer coisa. Corrigido para `len(violacoes) == 0`.
+
+### Os dois certificados, verificados do zero
+```
+schur-8-lower-5845.txt    5.845 inteiros, 8 cores,  1.405.950 pares   VALIDO
+schur-9-lower-18920.txt  18.920 inteiros, 9 cores, 15.197.067 pares   VALIDO
+```
+15,2 milhoes de checagens, 2 certificados, ~40 s de CPU. **Os dois sao validos.**
+Isso confirma independentemente `S(8) >= 5.845` e `S(9) >= 18.920`, e calibra
+o verificador contra resultados publicados.
+
+### O que este campo REALMENTE premia (e nao e' busca cega)
+Os metadados dos certificados contam a historia inteira:
+
+- **schur-8 (5845)**: *"Found by Claude (AI agent, Anthropic), working with Lucas
+  Masbatin, November 2026."* E' uma **construcao de torre**: le a forma das
+  coloracoes existentes e constroi um **S-template** com recorrencia
+  `S(k+7) >= 4095*S(k) + 1750`. Nao e' busca no espaco de coloracoes -- e'
+  engenharia de estrutura.
+- **schur-9 (18920)**: *"Found by Synopsys reasoning engines and solvers."*
+  Motores de raciocinio, nao busca aleatoria.
+- **O paper de julho/2026** (`arXiv:2607.15034`, Bengone et al.) diz
+  literalmente: *"shifted S-templates ... was discovered during a conversation
+  with ChatGPT 5.5 Pro"*, e deriva `S(k+2) >= 10*S(k) + 2` da recorrencia
+  classica `9*S(k) + 4`.
+
+**Tres dos quatro avancos recentes em bounds inferiores de Schur foram feitos
+por sistemas de IA, e todos por CONSTRUCAO DE TEMPLATE, nenhum por busca direta.**
+Isso e' a licao L81 ("construcao vence busca") reaparecendo num campo onde a
+competicao ja e' entre agentes. Entrar aqui com busca cega seria repetir o
+erro que ja' cometi em `zarankiewicz_busca.py` (15 vs 24).
+
+### Onde ha' espaco de verdade
+1. **A recorrencia.** Abbott-Hanson da' `S(k+2) >= 9S(k)+4`; o shifted template
+   da' `10S(k)+2`. Cada incremento na constante multiplica. Uma recorrencia
+   melhor escala para todos os `k` de uma vez -- nao e' um recorde pontual.
+2. **O upper bound de `S(9)`** esta' em 925.921 desde 2018 e vem de um metodo
+   de `S(5)`. Melhorar o **upper** (provar que algo e' impossivel) reduz o gap
+   de forma mais limpa que perseguir o lower.
+3. **Verificar se um template de `S(9)` gera um de `S(10)`** com a mesma
+   recorrencia -- o paper de julho fez isso e ganhou `S(13) >= 2.038.282`.
+
+### Regra
+**Antes de atacar um alvo, leia QUEM melhorou o recorde e COMO.** Se todos os
+avancos recentes foram construcoes estruturais -- e especialmente se foram feitos
+por agentes de IA usando templates -- o caminho nao e' busca, e' derivar a
+estrutura. E se o gap e' dominado pelo lado fraco (aqui: o upper), atacar o lado
+forte e' a escolha errada.
+
+Tempo gasto ate' aqui: ~15 min e 40 s de CPU. Custo de nao ter checado o site
+primeiro: eu teria escrito um gerador de coloracoes por busca e perdido dias
+para chegar a 17.000.
