@@ -6496,3 +6496,48 @@ total, porque rct4 e' subconjunto (L201/L202 escopo).
 pontos da tabela de defeito minimo; o ranking de 7 solvers; a curva de 3
 codificacoes; a falha do tabu (pico isolado); e esta falsificacao, que e' medida
 e registrada.
+
+## L204. Cota por PARIDADE do excesso: 216 -> 227 (publicado: 228). Metodo e' EXATO em K_2(4,1)
+
+`parity_bound.py`. Derivacao propria, verificada por aritmetica exata.
+
+A DERIVACAO
+  Seja C com raio de cobertura 1, V1 = |B_1| = 1 + n(q-1), N = |C|.
+  Para cada x, o excesso E(x) = sum_{c in C} |B_1(c) cap B_1(x)| - V1 >= 0.
+  Somando sobre todo x (troca a ordem das somas):
+      sum_x E(x) = N*V1^2 - q^n*V1.
+
+  PARIDADE: para r >= 1, N(r) = |B_1(c) cap B_1(x)| com d(c,x)=r e' PAR.
+  Logo, se x nao e' codeword (a_0 = 0), sum_r a_r N(r) e' par.
+  Se V1 for IMPAR, E(x) = par - impar e' IMPAR, logo E(x) >= 1.
+
+  Com E(x) >= 1 nos q^n - N nao-codewords e E(x) >= 0 nos N codewords:
+      N*V1^2 - q^n*V1 >= q^n - N
+      N*(V1^2 + 1) >= q^n*(V1 + 1)
+      N >= q^n*(V1+1)/(V1^2+1)
+
+RESULTADOS MEDIDOS
+  (q,n)=(4,6): V1=19 impar, N(1)=6, N(2)=2 pares -> cota = 4096*20/362 = 226.30
+      -> K_4(6,1) >= 227.   Esfera=216 (+11).  Publicado (Keri, letra y)=228.
+      UMA UNIDADE ABAIXO do publicado -- nao reivindico o 228.
+  (q,n)=(2,4): V1=5, N(1)=N(2)=2 -> cota = 16*6/26 = 3.69 -> 4.
+      K_2(4,1)=4. **A COTA E' EXATA AQUI** -- prova o valor por esta via.
+  (q,n)=(4,4): cota=22, K_4(4,1)=24 (valida, nao exata).
+  (q,n)=(3,4),(4,5),(3,5),(5,6): NAO se aplica -- N(1)=q-1 e' impar, entao a
+      paridade nao forca nada. Sao justamente os casos perfeitos ou proximos.
+
+VERIFICACAO NA CONSTRUCAO (lift, 256 palavras)
+  E(x) minimo em nao-codeword = 3 (teoria: impar, >= 1) -- CONFERE
+  nao-codewords com E par     = 0 -- CONFERE (a paridade e' real, nao folclore)
+
+O QUE ISSO E' E O QUE NAO E'
+  E': uma derivacao propria, com controle que a torna auditavel, que recupera
+      11 dos 12 pontos de ganho do bound publicado.
+  NAO E': novidade. O 228 e' de van Wee/Blokker-Lam e a minha cota e' PIOR.
+  A diferenca de 1 unidade e' informacao: o argumento publicado nao usa so'
+  paridade -- usa a distribuicao completa a_r. E' onde o LP do Teorema 9 entra.
+
+**Regra:** quando uma derivacao propria chega a 1 unidade de um bound publicado,
+o correto e' registrar como derivacao independente e declarar a posicao (pior),
+nao procurar um ajuste ate' empatar. O ajuste que empata costuma ser o argumento
+que voce nao tem.
