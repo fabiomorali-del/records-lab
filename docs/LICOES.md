@@ -4861,3 +4861,44 @@ quando voce mesmo deriva uma otimizacao de um fato medido, o fato medido
 descreve o estado inicial -- meca o processo, nao o estado inicial.
 
 **Custo:** ~12 min CPU. Arquivo: `verified/no3_cegar.py`.
+
+## L200. Comissao IAS: uma sugestao checavel, duas armadilhas, e a estrutura real do lift
+
+Consultei a comissao (deepseek-v4-pro-0813) sobre o lower bound de K_4(6,1).
+Resposta de 46 linhas, honesta em 3 dos 4 pontos ("nao sei" onde nao sabia).
+Triagem por checagem, nao por confianca:
+
+(1) APROVEITAVEL e correto: o LP do set cover e' o PISO e a arquitetura que o
+    supera e' o metodo do EXCESSO (van Wee / Blokhuis-Lam). Confirmado por minha
+    propria medicao independente: o lift tem excesso E = 256*19 - 4096 = 768,
+    contra E = 8 da cota de esfera em 216. Excessos medidos nos controles:
+        K_3(4,1)=9   V*K=81  - 81  = 0   (PERFEITO)
+        K_4(5,1)=64  V*K=1024 - 1024 = 0  (PERFEITO)
+        K_3(5,1)=27  V*K=297 - 243 = 54
+        K_2(4,1)=4   V*K=20 - 16   = 4
+        K_4(6,1)=256 V*K=4864 - 4096 = 768
+    A estrutura medida do lift: distribuicao de multiplicidade {1: 3840, 4: 256}.
+    3840 palavras cobertas UMA vez (3840 = 6*640) e 256 cobertas QUATRO vezes
+    -- e as 256 sao exatamente o proprio codigo (as palavras de C_6 sao cobertas
+    por si mesmas e pelas 3 outras da mesma fibra {c}xGF(4): multiplicidade 4).
+    O excesso 768 = 256*3 e' a assinatura das fibras de tamanho 4.
+
+(2) ARMADILHA da comissao, refutada por aritmetica: ela propos o mecanismo
+    "V=19 e' impar e Sigma_1 tem 18 pontos, media 18/2 nao inteira, logo excesso
+    >= 1 e K >= 217". FALSO em duas contas: 18/2 = 9 e' inteiro, e 216*19 = 4104
+    deixa excesso 8, nao 1. O argumento de paridade nao produz 217. Registrado
+    porque soa rigoroso e nao fecha -- exatamente a assinatura da L196.
+
+(3) ARMADILHA de instrumento: MILP exato (HiGHS, 4096 binarias, time_limit 420 s)
+    devolveu 1448 palavras com dual bound 0.0. Nao e' um solve incompleto util:
+    e' um instrumento sem autoridade nessa escala, como o LP foi na L194/L199.
+    Nao registrar 1448 como nada -- registrar que a formulacao MILP nao serve.
+
+(4) ABERTO e correto: o lower 228 vem de "sphere covering bound melhorado" e nao
+    e' reproduzivel nesta bancada. Confirmado pelos dois lados (minha leitura da
+    fonte TU/e e a comissao). Fechado como custoso, nao como impossivel.
+
+**Regra:** a comissao serve para nomear ARQUITETURAS (o metodo do excesso) e para
+marcar honestamente "nao sei"; nao serve para numeros. Todo numero vindo dela
+passa por aritmetica exata antes de entrar no ledger. Aqui: 1 aproveitado,
+1 refutado, 1 sem autoridade, 1 aberto.
