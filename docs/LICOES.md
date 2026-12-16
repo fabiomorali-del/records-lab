@@ -4589,3 +4589,97 @@ impossivel porque as bolas de C_5 particionam F_4^5.
 tem a mesma aparencia de rigor. Um argumento correto em 79% dos casos e' um
 argumento errado. Contar as classes antes de enunciar o lema -- e checar cada
 classe separadamente, como manda a L19.
+
+## L197. GERACAO DE RESTRICOES FUNCIONA: 0.392415422 -> 0.381330143 (96,5% do gap fechado)
+
+O metodo que faltava. Formulacao:
+    variaveis (h, mu):  min mu  s.a.  O_k(h) <= mu  para k em K,
+                        sum h = N/2,  0 <= h <= 1
+K comeca com o lag mais violado e cresce com TODOS os violadores a cada rodada;
+guarda-se o melhor ponto REAL (nao o mu da restricao) porque SLSQP devolve pontos
+que violam as proprias restricoes que declarou.
+
+GANHO MEDIDO (N=51, verificador racional exato):
+    cosseno A=.33        0.392415422  ->  0.381330143   (-0.01109)
+    cosseno theta=2      0.392415422  ->  0.381330143   (-0.01109)
+    degrau 25/25         0.980392157  ->  0.381158200   (-0.59923)
+Haugland = 0.380926853; recorde = 0.380855628.
+O gap residual e' +4.03e-04 (era +0.01149). **96,5% do gap fechado em uma
+mudanca de METODO, sem mudar familia, sem mudar N.**
+
+Verificacao racional do 0.381330143: 0.381330246 (lag*=-14), div 1.0e-07.
+
+Esclarecimento sobre o L164 (objecao tipo Remez):
+    Remez CLASSICO exige alternancia de sinal em K+2 pontos. C5 tem O_k >= 0
+    sempre, logo nao ha alternancia -- objecao valida.
+    Geracao de restricoes ONE-SIDED e' outra coisa: todas as restricoes ativas
+    tem o mesmo sinal (mu - O_k >= 0). Nao precisa de alternancia.
+    A objecao do L164 estava certa para o metodo errado. Registrada a distincao.
+
+## L198. HAUGLAND NAO E' MOVEL -- agora com 12 multistarts, nao 154 partidas cegas
+
+Teste definitivo com geracao de restricoes, 12 sementes (haugland, const, degrau,
+6 ruidos, 3 fourier), todas reparadas para sum = N/2:
+
+    haugland     0.380926853  -> 0.380926853  (+0.0000000)   |K|=38
+    const 0.5    0.500000000  -> 0.500000000  (+0.1190731)   <- OTIMO, nao bug
+    degrau 25/25 0.980392157  -> 0.381158200  (+0.0002313)
+    fourier0     0.478882652  -> 0.381033022  (+0.0001062)   <- melhor nao-Haugland
+    ruido4       0.514369689  -> 0.381083766  (+0.0001569)
+    ...
+    partidas abaixo de Haugland: 0/12
+
+Haugland e' ponto FIXO do metodo (K=38 lags ativos, zero violadores) e nenhuma
+das outras 11 sementes chega la'. Piso do metodo em ~0.38103.
+
+IMPORTANTE (evita conclusao falsa): h = 0.5 constante e' ponto FIXO DE QUALQUER
+otimizador local porque o gradiente de max_k O_k em h constante e' constante em
+toda coordenada -- a restricao de massa mata o passo. Isso NAO significa que 0.5
+seja otimo (nao e': Haugland da' 0.3809). Significa que 0.5 e' uma armadilha
+para metodos de gradiente. Registrar como limitacao do metodo, nao do problema.
+
+## L199. A ESTRUTURA DO OTIMO: empilhar lags ativos, nao equalizar todos (L178 quantificado)
+
+Medido (# lags com O_k dentro de 1e-9 do maximo, de 2N-1 = 101):
+
+    construcao        bound         #ativos   lags ativos positivos
+    Haugland          0.380926853     38      k = 2..18, 20, 21  (plato)
+    cosseno A=.33     0.392415422      2      k = 13
+    onda quadrada     0.475519486      2      k = 16
+    ruido0..5         0.493..0.517     1      (um lag dominante)
+    linear taper      0.530622745      1      -
+
+CORRELACAO DIRETA: bound menor <-> MUITOS lags empatados no maximo.
+Racional: por L155, sum_k O_k = N/2 (conservacao). Minimizar o maximo com soma
+fixa OBRIGA a espalhar. Quem tem 1 lag grande esta jogando fora o orcamento;
+quem tem 20 lags iguais usa o orcamento inteiro.
+
+REINTERPRETACAO DO L178 (que dizia "equalizar e' pior"):
+    logsumexp falha porque empurra TODOS os 101 lags para cima, inclusive os 80
+    que devem ficar pequenos (a soma e' fixa: subir os pequenos forca subir o
+    maximo tambem).
+    O otimo equaliza uma JANELA ESCOLHIDA (aqui k=2..21), nao o conjunto inteiro.
+    A conclusao do L178 estava certa e o diagnostico estava incompleto: o problema
+    nao e' equalizar, e' equalizar o conjunto errado.
+
+## L200. O QUE FALTA: o otimo exige JANELA DE PLATO, e nenhuma familia nossa tem uma
+
+Haugland tem plato em k=2..21: 20 lags EXATAMENTE iguais. Isso e' um sistema de
+19 equacoes (O_3=O_2, ..., O_21=O_2) que a construcao dele satisfaz por desenho.
+Nenhuma familia parametrizada nossa (cosseno, ruido filtrado, longa, taper,
+poly/trig/explog/bessel, multifatorial) tem essa propriedade -- todas tem 1-2
+lags dominantes. Por isso todas param em 0.392-0.53 e so' a dele chega a 0.3809.
+
+A pergunta certa agora NAO e' "otimize mais": e' **qual e' a classe de f cujo
+perfil O_k tem um patamar de largura W centrado em k0?** Haugland fixa W = 20,
+k0 = 11.5, N = 51 (W/N = 0.39, k0/N = 0.23).
+
+Objetivo formulado (continuo, palindromico -- L196):
+    achar f tal que P(t) = m constante em t em [t_lo, t_hi], com P(t) <= m fora.
+Isso e' uma equacao integral de primeira especie (desconhecida f, dado o
+patamar), nao um problema de minimax. Tipo diferente: de otimizacao para
+inversao.
+
+**Regra:** quando o otimo tem um patamar de restricoes ativas, o problema deixa
+de ser "minimize o maximo" e passa a ser "resolva o sistema que torna as
+restricoes iguais". Mudar para essa formulacao e' o passo.
