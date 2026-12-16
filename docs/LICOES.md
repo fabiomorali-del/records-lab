@@ -5575,3 +5575,74 @@ de expoente de L197 fica confirmado com um numero a mais.
 
 **Custo ate aqui:** ~45 min de CPU so' nesta tentativa (2 construcoes de CNF
 desperdicadas por causa das mortes).
+
+## L210. TEOREMA ALGEBRICO EXATO: no plato, a autocovariancia de s e' AFIM com inclinacao -1
+
+Derivacao (tres linhas, verificada em inteiros com Haugland):
+    O_k = (1 - k/N)(1 - R_k)/2 = m
+    <=> R_k = 1 - 2m/(1 - k/N)
+    <=> (N-k)R_k = (N-k) - 2mN
+    e como S_k := sum_{i<N-k} s_i s_{i+k} = (N-k)R_k:
+    <=> S_k + k = N(1 - 2m) =: C          (CONSTANTE na janela)
+
+Medido em Haugland (N=51):
+    k= 2: S_k=10.145461  S_k+k=12.145461   S_0-(S_k+k)=1.643e+01
+    k= 5: S_k= 7.145461  S_k+k=12.145461   idem
+    k=18: S_k=-5.854539  S_k+k=12.145461   idem
+    k=22: S_k=-9.441976  S_k+k=12.558024   desvia
+=> S_k + k e' EXATAMENTE constante em k=2..18 e desvia fora. Identidade exata,
+   nao aproximada.
+
+CONSEQUENCIA (a forma que faltava)
+    m = (N - C)/(2N),  com C = S_k + k no plato
+    Haugland: C=12.145461 -> m=(51-12.145461)/102 = 0.380926853 (bate exato)
+Logo o problema deixa de ser "minimizar um maximo" e passa a ser:
+
+    maximizar C  sujeito a  S_k + k = C  para k em W   (i.e. S_k = C - k afim)
+
+ou seja: **ache a sequencia balanceada s cuja autocovariancia e' AFIM DE
+INCLINACAO -1 na janela, com a maior constante C possivel.** A inclinacao e'
+fixa (-1); a unica liberdade e' o intercepto. Isso e' uma condicao de
+linearidade sobre a autocovariancia -- bem mais restritiva que "plato de O_k",
+e a primeira formulacao desta linha em que o objeto (S_k afim) e' mais simples
+que o objetivo (max O_k).
+
+## L211. A CONDICAO PSD CORRETA E' Toeplitz(S_k), NAO Toeplitz(R_k) -- e o controle provou
+
+Minha primeira tentativa de Toeplitz (L198 do bloco antigo) usou A_ij = R_|i-j|
+e deu min_eig = -5.557 para HAUGLAND, que EXISTE. Controle reprovado -> metodo
+errado. Medido agora, as duas candidatas:
+    Toeplitz(R_k) normalizada : min_eig = -3.114e+00, 14 autovalores negativos
+    Toeplitz(S_k) = Toeplitz((N-k)R_k) : min_eig = +5.358e+00, ZERO negativos
+A segunda e' PSD (como tem de ser) e a primeira nao.
+Racional: S e' a autocovariancia NAO normalizada. A matriz de Gram dos
+deslocamentos com padding zero e' X^T X com X_{j: j+N-k, j} = s_{:N-k}, e o
+elemento (i,j) de X^T X vale sum_t s_{t+i} s_{t+j} = S_|i-j|. Normalizar cada
+lag por (N-k) quebra a estrutura de Gram: (N-k) depende do lag, nao do par (i,j).
+
+**Regra:** ao testar PSD de uma autocorrelacao discreta com janela de tamanho
+variavel, a matriz de Gram e' Toeplitz da covariancia NAO normalizada. Usar a
+versao normalizada fabrica autovalores negativos e faz uma construcao valida
+parecer impossivel. Sempre calibrar contra uma construcao que se SABE existir.
+
+## L212. HAUGLAND E' MINIMO LOCAL TAMBEM NO ESPACO NULO DO PLATO (8 direcoes medidas)
+
+Jacobiano das 17 igualdades do plato + massa, em 26 variaveis (simetria):
+    rank=18, NULIDADE=8, sv_min=1.93e-02, sv_max=5.10e+00 (bem condicionado)
+O espaco nulo tem 8 direcoes ao longo das quais plato e massa sao preservados
+em primeira ordem -- e as derivadas direcionais dos lags EXTERNOS sao nao nulas
+(|proj| de 2.1e-02 a 6.4e-02). Ou seja, havia espaço real para procurar.
+
+BUSCA (verificador racional a cada ponto, nao proxy):
+    8 direcoes puras, passo +-0.02 em 9 valores: min = 0.380928654
+        (delta +1.62e-06, ou seja PIOR -- nenhuma desce)
+    descida coordenada em 8 dims, passo adaptativo ate' 1e-5, 40 iteracoes:
+        delta vs Haugland = +0.000000000  (nao move)
+    plato preservado no melhor ponto: spread 2.22e-16
+
+Portanto Haugland nao e' apenas estacionario: e' minimo local da variedade de
+dimensao 8 que preserva o plato, medido com o verificador exato. Isso fecha a
+hipotese "o otimo esta' em outro ponto da mesma variedade de plato".
+
+O que NAO foi provado: que ele seja minimo GLOBAL em N=51, nem que a familia
+de platos de largura 17 seja a classe certa para N > 51. Continua aberto.
