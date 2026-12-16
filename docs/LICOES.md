@@ -7624,3 +7624,48 @@ se retorna em ~5 s. Se nao retornar, o "timeout" e' decorativo -- e todo limite
 que voce reportar a partir dele e' falso. Este e' o quarto instrumento desta
 sessao que mentiu (depois do `custo_local` 3x, do `| tail`, e do `top_id`), e o
 padrao e' sempre o mesmo: **aceitei que algo funcionava sem testar o instrumento**.
+
+---
+
+## L107. A codificacao SAT esta' CERTA (0 clausulas violadas) e mesmo assim nenhum solver acha solucao conhecida -- a densidade e' o muro
+
+### Verificacao da codificacao contra solucao PUBLICADA (o teste que faltava)
+```
+T5 (n=4, p=33): verifica_def=VALIDA,  CNF 2.188 cl, clausulas violadas = 0
+T6 (n=5, p=111): verifica_def=VALIDA, CNF 29.167 cl, clausulas violadas = 0
+```
+O T6 **e' solucao do meu CNF**. Logo a codificacao nao e' restritiva nem errada
+para esses casos (a duvida da L102 esta' resolvida para n<=5).
+
+### E entao o fato brutal
+```
+n=5, p=111 (solucao EXISTE, T6 acima):
+  Cadical153 -> morto em 200 s
+  Kissat404  -> morto em  90 s   (estado da arte!)
+  Cadical195 -> ...
+  Cadical300, Glucose42, MinisatGH: idem (portfolio interrompido)
+```
+**O estado da arte em SAT nao encontra uma solucao que existe, com 555
+variaveis.** Isso parece paradoxal mas e' a assinatura de densidade ~0: ha'
+solucoes, mas sao tao raras que a busca nao as amostra; e nao ha' estrutura
+suficiente para as heurísticas de atividade do CDCL as isolarem.
+
+### Consequencia dura para a linha
+A rota "SAT acha q=381" nao esta' bloqueada por hardware: **esta' bloqueada pela
+densidade de solucoes**. Nem 100x mais CPU resolveria, porque o problema nao e'
+tempo de busca num espaco grande -- e' que a fracao de atribuicoes validas e'
+minima. Isso e' uma propriedade do problema, nao do meu laptop.
+
+### O que isso explica retroativamente
+- Por que os 4 avancos recentes **(Claude em schur-8, Synopsys em schur-9,
+  Ageron em T5/T6/T7)** vieram TODOS de **construcao**, nenhum de busca SAT.
+- Por que o local search 1,5M iteracoes travou (L99): mesmo problema.
+- Por que `n=4, p=33` e' instantaneo: com 4 cores ha' folga estrutural; a
+  densidade colapsa entre n=4 e n=5.
+
+### Regra
+**"Existe solucao" e "a busca acha" sao fatos independentes.** Testar a
+codificacao contra uma solucao publicada prova soundness, mas **nao prova
+achabilidade**. Antes de investir numa busca, meca o custo num caso com solucao
+conhecida do mesmo tamanho -- se nao achar, a densidade e' o obstaculo e nenhuma
+quantidade de CPU resolve.

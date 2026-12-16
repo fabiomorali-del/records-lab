@@ -33,8 +33,12 @@ from pysat.solvers import Cadical153
 from pysat.card import CardEnc, EncType
 
 
-def build(n, p, fix_um_nao_especial=True, usar_card=True, timeout=None):
-    """Monta o CNF. Retorna (solver, idx) com idx(v,c) -> var."""
+def clausulas(n, p, fix_um_nao_especial=True, usar_card=True):
+    """Monta as clausulas do CNF. Retorna (cl, idx) com idx(v,c) -> var.
+
+    Separado de build() para poder instanciar o solver em outro processo
+    (o s.interrupt() do Cadical153 nao e' confiavel como timeout -- L106).
+    """
     def idx(v, c):
         return (v - 1) * n + c + 1
 
@@ -81,6 +85,12 @@ def build(n, p, fix_um_nao_especial=True, usar_card=True, timeout=None):
     if fix_um_nao_especial:
         cl.append([idx(1, 0)])
 
+    return cl, idx
+
+
+def build(n, p, fix_um_nao_especial=True, usar_card=True):
+    """Compatibilidade: retorna (solver, idx, ncl)."""
+    cl, idx = clausulas(n, p, fix_um_nao_especial, usar_card)
     s = Cadical153(bootstrap_with=cl)
     s.set_phases([-idx(v, c) for v in range(1, p + 1) for c in range(n)])
     return s, idx, len(cl)
