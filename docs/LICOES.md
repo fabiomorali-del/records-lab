@@ -5903,3 +5903,57 @@ As duas rotas faceis estao fechadas:
 O que sobra e' exatamente o que a L93/L94 indicaram: **construir um novo
 S-template** com `q` e `t` melhores na recorrencia `S(k+r) >= q*S(k) + t`.
 Nao ha' atalho -- e agora eu sei disso com dois testes, nao por intuicao.
+
+## L200. CORRECAO de L194: rct4 NAO estava bugado. O controle contra gabarito
+## EXTERNO passou. E dia2 (minha V_diag) foi validada pela tabela de referencia
+
+**Eu registrei em L194 que `no3_rct4.py` era "provavelmente defeituoso" porque
+deu UNSAT em n=11,13,15 onde 2n existe.** Isso estava ERRADO, e o erro foi meu:
+eu supus que "2n existe em n=15 => existe em toda classe". Nao existe.
+
+**Gabarito externo (Flammenkamp, odd_results.html, verbatim):** o rct4 foi
+inventado em 30/12/1996 para n IMPAR e as primeiras solucoes foram em
+"n = 27, 29 e 31", depois 33, 35, 37, 39, 41, 43, 45. **Nenhuma solucao rct4
+abaixo de n=27 e' mencionada em lugar nenhum da fonte.**
+
+**CONTROLE MEDIDO (o teste que eu devia ter feito antes de chamar de bug):**
+    n=27  rct4 SAT  54 pts  verificador=VALIDO  simetria_rct4=ok  672.3s
+  Passa. Contra o gabarito externo. **`no3_rct4.py` esta' CORRETO.**
+
+**E a tabela `table_min_defect` da mesma fonte valida a minha V_diag (= dia2)
+em TODOS os quatro pontos que eu medi:**
+    n=13 dia2 defeito 0(1)   | eu: SAT 26 pts VALIDO 0.2s      OK
+    n=15 dia2 defeito 0(1)   | eu: SAT 30 pts VALIDO 4.8s      OK
+    n=17 dia2 defeito **2**  | eu: **UNSAT** em defeito 0      OK
+    n=20 dia2 defeito 0(2)   | eu: SAT 40 pts VALIDO 200.7s    OK
+  O "UNSAT em n=17" que eu vendi em L198 como fato novo NAO e' novo: a tabela
+  de 2026-05-03 ja' registra defeito minimo 2 para dia2 em n=17, isto e',
+  **nenhuma solucao de 34 pontos existe nessa classe**. Eu redescobri um numero
+  publicado e chamei de descoberta. Regra 8: recuperacao de literatura nao e'
+  descoberta -- e aqui eu nem recuperei, eu medi o mesmo valor sem procurar.
+
+**E a L198 tem uma afirmacao a corrigir:** eu escrevi que "qualquer grupo com
+reflexao de EIXO e' impossivel". A fonte confirma isso para n IMPAR, com o
+argumento correto e mais preciso: *"the mid row == symmetry row must contain 2
+markers. But this forces in the corresponding columns an odd number of markers.
+A contradiction."* Para n PAR, ort1 e ort2 TEM solucao (tabela: n=4 ort1 0(1),
+n=6 ort2 4(6) com defeito 4; n=8 ort2 defeito 4(11)). Eu enunciei sem a
+qualificacao de paridade. **Corrigido: a impossibilidade de ort1/ort2/full e'
+para n IMPAR.**
+
+**O que sobra de genuinamente meu nesta linha, medido:**
+  (a) A aritmetica rot4 (|S|=1+4k, 2n≡2 mod 4) -- a fonte TEM a mesma conclusao
+      ("if n is odd in class rot4 there are no solutions"). Redescobri.
+  (b) A estrutura rct4 em n=75: 150 pts => b = 150 mod 4 = 2 pontos nas
+      diagonais => 148 em **37 orbitas de tamanho 4** + 2 pts, 1371 variaveis
+      contra 5625 celulas (4.10x). Isso eu derivei e a fonte nao da'.
+  (c) O custo medido do CNF de n=75 dia2: 1.336.828 retas, 9,28M clausulas.
+
+**Regra que fica (quarta vez que ela aparece, e agora com numero):** antes de
+declarar "meu codigo tem bug" porque o resultado contradiz minha intuicao,
+busque o gabarito EXTERNO e rode o controle nele. Eu ia reescrever um modulo
+correto. O custo de nao ter feito: uma sessao inteira de rct4 marcada como
+defeituosa no ledger, e uma "descoberta" (L198) que era linha de tabela.
+
+**Custo:** 672s para o controle n=27. Fonte: `odd_results.html` e
+`table_min_defect` (Flammenkamp, atualizado 2026-05-03).
