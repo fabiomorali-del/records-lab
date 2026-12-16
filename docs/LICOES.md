@@ -4256,3 +4256,46 @@ O QUE SERVE (e foi usado nesta rodada)
 representacao (todas verificaveis). Nao se admite complexidade nao medida,
 analogia sem operacionalizacao, nem terminologia importada de outra area sem
 que o objeto satisfaca as hipoteses dela.
+
+## L194. rot4 e' IMPOSSIVEL para n=75 -- TEOREMA de orbita, nao obstaculo.
+## E meu rct4 esta' errado: o controle pegou antes de eu reportar
+
+**Achado limpo:** se S tem 2n pontos e simetria rot4 (rotacao de 90 graus), o
+centro da grade e' ponto fixo e as demais orbitas tem tamanho 4. Logo |S| = 1+4k.
+Para n impar, 2n ≡ 2 (mod 4), entao 2n = 1+4k e' IMPOSSIVEL.
+
+    n=15  2n= 30  (2n-1)%4=1  rot4 IMPOSSIVEL
+    n=65  2n=130  (2n-1)%4=1  rot4 IMPOSSIVEL
+    n=73  2n=146  (2n-1)%4=1  rot4 IMPOSSIVEL
+    n=75  2n=150  (2n-1)%4=1  rot4 IMPOSSIVEL
+
+Isto EXPLICA um fato da literatura que eu nao sabia interpretar: Heule usa rot4
+nos pares (70,72,76) e rct4 nos impares (65,67,69,71,73). **Nao e' preferencia,
+e' aritmetica de orbita.** Medido, nao suposto.
+
+**Meu rct4 esta' ERRADO, e o controle pegou.** Implementei "rot4 fora das duas
+diagonais longas" e obtive UNSAT (`False`, nao `None`) em n=11 (0.6s), n=13
+(3.8s), n=15 (15.4s). Mas 2n EXISTE nesses n ha' decadas. Minha restricao e'
+forte demais ou mal definida -- rct4 real nao e' "pular as diagonais"; as
+diagonais devem ser INVARIANTES sob reflexao, nao livres.
+
+**Nao reporto UNSAT como resultado.** Regra 21: procurar num subconjunto e nao
+achar nao prova nada; num subconjunto MAL-DEFINIDO prova menos ainda -- prova
+que a minha definicao esta' errada.
+
+**O gargalo real, medido:** sem simetria, n=10 0.1s / n=12 3.5s / n=15 192s
+(~50x por passo). Com rot4, n=12 3.5s -> 0.2s (18x mais rapido). Mas rot4 morre
+nos impares e rct4 esta' quebrado. Entao o caminho nao e' simetria: e' o
+**custo da funcao-objetivo**.
+
+**Diagnostico do score:** `score_vec` leva 15ms em n=75 (O(n^2 log n): 11k pares,
+gcd, sort). Com 1M de movimentos isso e' 4 horas. Mas um movimento troca DOIS
+pontos, e so' as retas por esses pontos mudam. Manter dicionario reta->contagem
+e atualizar localmente custa O(#retas por celula) ~ 35 em n=75, ~100x mais
+rapido. **Esse e' o proximo passo, e ele decide se n=75 e' alcancavel aqui.**
+
+**Regra:** simetria e' o caminho obvio e eu fui atras dela primeiro; o gargalo
+real estava no custo do objetivo. Medir o custo do score ANTES de escolher entre
+simetria e completude teria economizado esta rodada.
+
+**Custo:** ~8 min CPU. Arquivos: `verified/no3_sat_sim.py`, `verified/no3_rct4.py`.
