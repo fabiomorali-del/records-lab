@@ -5737,3 +5737,90 @@ forte e' a escolha errada.
 Tempo gasto ate' aqui: ~15 min e 40 s de CPU. Custo de nao ter checado o site
 primeiro: eu teria escrito um gerador de coloracoes por busca e perdido dias
 para chegar a 17.000.
+
+---
+
+## L94. ESTRUTURA DO CERTIFICADO schur-9 REVELADA: e' uma TORRE de 3 niveis, com 5.673 = 4095 + 1578 e blocos saturados por uma cor so'
+
+A L93 disse que o campo premia construcao, nao busca. Esta licao mostra **qual**
+construcao, lendo a forma do certificado de 18.920 (Amaru/Synopsys).
+
+### Os numeros que a analise extraiu (`schur/analisa_estrutura.py`)
+```
+Menor elemento de cada cor (o "special element" do template):
+  cor 0 -> 4      cor 3 -> 11     cor 6 -> 537
+  cor 1 -> 3      cor 4 -> 1      cor 7 -> 976
+  cor 2 -> 2      cor 5 -> 91     cor 8 -> 5.673   <- a cor mais nova
+
+  menor elemento da cor mais alta: 5.673 = 30,0% de n
+```
+
+**5.673 = 4.095 + 1.578.** E 4.095 = 3^6 - 3^2·6 + ... -- o ponto e' que o
+template do Claude para schur-8 usa exatamente a forma `N = 4095·M + 1750`
+(documentado no certificado: *"The first 4095 integers of this coloring are an
+S-template with eight colors (special color 7, smallest special element 1751),
+so S(k+7) >= 4095·S(k) + 1750"*).
+
+Para schur-9: **bloco de 5673, dos quais 4095 sao o template de 8 cores herdado**
+e os 1578 restantes sao a "transition zone". Isto e' literalmente a construcao
+de torre descrita no certificado de schur-8, um nivel acima.
+
+### Os blocos saturados (a assinatura do template)
+```
+[1.216..1.458]  100,00% cor 7   (243 de 243 posicoes)
+[973..1.215]     98,77% cor 7   (240 de 243)
+[730..972]       85,19% cor 6   (207 de 243)
+[487..729]       40,74% cor 6   (99 de 243)
+```
+Blocos **inteiros** de uma cor so'. Isso nao e' busca -- e' a "special label cell"
+do template, que reserva uma faixa para a cor nova. E a assinatura de que o
+certificado foi **construido**, nao encontrado por exploracao.
+
+### A distribuicao de cores e' fortemente desigual
+```
+cor 8: 5.619 (29,70%)     cor 3: 802 (4,24%)
+cor 7: 3.526 (18,64%)     cor 2: 958 (5,06%)
+cor 6: 2.944 (15,56%)     cor 1: 1.002 (5,30%)
+cor 5: 1.523 ( 8,05%)     cor 0: 1.134 ( 5,99%)
+cor 4: 1.412 ( 7,46%)
+```
+As tres cores mais novas (6,7,8) concentram **63,9%** dos inteiros. E' o que se
+espera de uma torre: os niveis novos absorvem cada vez mais.
+
+### A relacao com schur-8 NAO e' trivial
+```
+posicoes onde o prefixo de schur-9 (9 cores) coincide com schur-8: 256/5.845 (4,38%)
+```
+Quase nenhuma. Mas os pares de cor mais frequentes sao (6,7) com 519 e (7,6) com
+388 -- ou seja, **a cor 7 de schur-8 vira a cor 6 de schur-9 e vice-versa**.
+Ha' relacao estrutural, com permutacao de rotulos. Ler isso exigiria casar as
+permutacoes, que e' trabalho de varias horas e incerto.
+
+### Periodos: a menor escala e' 2 e 3, nao uma potencia grande
+```
+p=8 frac 0,76 | p=2 frac 0,75 | p=6 frac 0,74 | p=4 frac 0,73 | p=3 frac 0,71
+```
+Nenhum periodo grande domina. A estrutura esta' nos **blocos**, nao numa
+periodicidade global. Isso e' consistente com "template de largura finita
+seguido de copia", nao com coloracao periodica.
+
+### O que isto habilita (e o que NAO habilita)
+**Habilita**: entender o formato exato que um certificado de Schur precisa ter
+para ser competitivo -- template de largura `W`, bloco saturado da cor nova,
+zona de transicao de comprimento `r`, e recorrencia `S(k+m) >= W·S(k) + (W-1)`.
+Qualquer tentativa de melhorar `S(9)` tem de produzir **essa forma**, nao uma
+coloracao arbitraria.
+
+**NAO habilita** saltar para construcao. Construir um S-template de 9 cores com
+zona de transicao maior que 1.578 exige resolver as condicoes do template
+(Definition 2.1 de Ageron et al. arXiv:2112.03175) -- e o certificado de schur-8
+diz que foi feito "by local search on the S-template conditions", ou seja: a
+construcao tem uma busca **dentro** dela, mas no espaco pequeno das condicoes do
+template, nao no espaco de coloracoes.
+
+### Regra
+**Ler a forma do certificado antes de tentar construir um.** O certificado nao
+e' um numero -- e' um objeto com estrutura visivel (blocos saturados, special
+element, zona de transicao). Extrair essa estrutura custou 40 s de CPU e mudou
+completamente o que eu faria a seguir: de "evoluir coloracoes" para "derivar
+template". Sem ler a forma, o proximo passo teria sido busca cega de novo.
