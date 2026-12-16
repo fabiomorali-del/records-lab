@@ -7509,3 +7509,31 @@ prometeu (`S(5)=160`) e a L95 usou `S(3)=13` no lugar.
 **Meça o custo do SAT na fronteira ANTES de extrapolar para um alvo maior.**
 Aqui o custo em n=4 e' 0,13 s com 2.188 clausulas -- isso nao permite nenhuma
 predicao sobre 442k clausulas. A unica predicao honesta e' "roda e ve".
+
+---
+
+## L104. ARMADILHA DE OPERACAO: `| tail` em processo de background esconde TODO o progresso
+
+Ao monitorar o teste de escala `n=5` (p=105..113) eu li "sem output ha 805 s"
+como "o solver travou em p=105". **Falso.** O comando era
+```
+timeout 1200 .venv/bin/python -u -c '...' 2>&1 | tail -12
+```
+O `tail` **segura toda a entrada ate' o EOF**. Mesmo com `-u` e `flush=True`,
+nada aparece enquanto o processo vive. Nao havia como distinguir
+"travou" de "esta' no p=112 e vai imprimir tudo no fim".
+
+Estrita verdade: eu conclui "o SAT em n=5 ja' e' caro" **com base em um artefato
+de monitoramento**, nao em medicao. A conclusao pode ate' ser certa, mas foi
+tirada sem dados.
+
+### Correcao
+Para monitorar processo longo: **nao pipe para `tail`/`head`**; redirecione para
+arquivo (`> out.txt 2>&1`) e leia o arquivo com offset. Ou use `tail -f` em
+outro terminal. Se quiser so' o fim, entao nao ha' monitoramento -- so' espera.
+
+### Padrao (o mesmo da L99: "medi a coisa errada e o numero pareceu plausivel")
+- L99: `custo_local` contava 3x -> "local search falha".
+- L104: `| tail` esconde progresso -> "SAT travou".
+Nos dois casos o instrumento de observacao mentiu e eu quase escrevi a conclusao
+como se fosse do fenomeno.
