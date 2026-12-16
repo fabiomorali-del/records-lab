@@ -6634,3 +6634,39 @@ UNSAT sair em algum n grande, e' prova do problema, nao de classe. E se a curva
 for plana, n=75 custa pouco e o resultado e' definitivo nos dois sentidos.
 
 **Custo ate aqui:** 400 s nos controles. Arquivo: `verified/no3_perm_sat.py`.
+
+## L215. Recontagem das retas de n=75 (bug de sinal MEU na contagem por direcao)
+## e os numeros que ja' servem para o encoding
+
+**Dois bugs meus de sinal, no mesmo minuto, na contagem por direcao:**
+  (1) `for dy in range(0,n)` exclui direcoes de inclinacao negativa;
+  (2) depois `dy in range(-(n-1),n)` mas sem canonizar `dx>0 or (dx==0 and dy>0)`.
+  Com as duas correcoes, os casos pequenos batem EXATAMENTE com `retas_ricas`:
+      n=4: 14 | n=5: 32 | n=7: 108 | n=12: 898 | n=75: 1.336.828
+  A contagem errada dava 334 317 e 668 489 (fatores ~4 e ~2). **Terceira vez numa
+  sessao que uma contagem minha de reta estava errada** -- e' o mesmo modo de
+  falha (sinal/orientacao) que o resto do codigo ja' tinha corrigido; contagem
+  ad-hoc nao herda a correcao.
+
+**Os numeros que valem (n=75, retas ricas):**
+    total        = 1.336.828
+    3 pontos     =   869.276   (65.0%)
+    >3 pontos    =   467.552
+  **65% das retas ricas tem exatamente 3 pontos.** Isso justifica o encoding de
+  permutacao (L214): para uma reta de 3 pontos a restricao "no maximo 2" e' a
+  clausula unica "pelo menos um ausente" (3 literais negativos de presenca). As
+  restantes usam cardinalidade.
+
+**Sobre o andamento da curva de permutacao (L214):** n=18 passou de 27 min sem
+terminar. Para comparar: n=15 = 398.8 s; na codificacao por celula, n=15 = 198.7 s
+e n=20 = 200.7 s com simetria dia2 (espaco menor!). **A curva da permutacao, no
+espaco TOTAL, esta' mais lenta que a de celulas+simetria.** Isso e' esperado --
+sem simetria o espaco e' ~2-4x maior -- mas se n=18 ja' passa de 27 min, a
+permutacao nao escala para n=75 mesmo com o CNF 347x menor.
+
+**Previsao (escrita antes do resultado, como em L212):** se n=18 nao terminar em
+~2 h, declaro a reformulacao por permutacoes como **elegante e inutil para n>=18**
+e volto o foco ao portfolio rct4 (que aos 204 min segue sem veredito).
+
+**Estado dos jobs no momento:** portfolio n=75 rct4 3h24 (7 solvers, 100% CPU,
+sem veredito); perm-curve n=18 27+ min; sem resultados gravados.
