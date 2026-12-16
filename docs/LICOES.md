@@ -7332,3 +7332,65 @@ houver uma FAMILIA parametrizada (um template para cada p), nao uma escada.
 E: o fato de o problema ser mais dificil ao crescer p pode ser exatamente a
 razao pela qual os recordes sao raros -- e e' o que o paper de 2026 chama de
 "solved by SAT with templates" (cada um e' um SAT novo e caro).
+
+---
+
+## L101. FECHAMENTO DA RODADA schur (19:14): placar honesto e a direcao que os dados apontam
+
+### O placar: ZERO recordes, CINCO fatos verificados, CINCO bugs meus pegos
+**Recordes produzidos: nenhum.** Estado final: `S(9) >= 18.920` e a taxa
+`gamma = 4095^(1/7) = 3,28123` sao os mesmos de antes de eu comecar.
+
+**Fatos verificados por mim, com instrumento calibrado:**
+1. Certificado `schur-8 = 5845` (1.405.950 pares) e `schur-9 = 18920`
+   (15.197.067 pares) **validos** -- verificados do zero.
+2. `S+(4)=33` **exato** (SAT 0,73 s para UNSAT em 34); `S+(3)=9` exato.
+3. `t = m-1` confirmado nos tres templates publicados (33/6, 111/43, 380/148).
+4. **A Tabela 6 do PDF de Ageron esta' incompleta**: o inteiro 49 nao aparece,
+   e DUAS cores dao template valido quando ele entra. Erro verificavel em
+   artigo publicado.
+5. **A taxa recorde e' 3,28123 (4095^(1/7)), nao 3,28063 (380^(1/5))** que o
+   Corolario 2.9 do paper cita. O template do Claude ja' superou.
+
+**Hipoteses minhas refutadas:** multiplicacao do certificado de schur-8
+(4417 violacoes); extensao greedy do certificado (0 cores seguras); recursao
+x->3x entre niveis; uso de sum-free maximos em Z_p (classes usam metade do
+maximo).
+
+**Bugs meus pegos pela calibracao:** DFS com teste de wrap errado (deu 6 onde o
+certo e' 9); `CardEnc.top_id` repetido (UNSAT em caso SAT); `custo_local`
+contando 3x (delta cego); `p` crescente (orcamento mal alocado); busca local
+sem noise congelada em plato.
+
+### A direcao que os dados apontam, e ela NAO e' busca
+Tres observacoes independentes convergem:
+
+(a) `p` entra no deslocamento do wrap (`x+y-p`), entao **nao ha' escada de p**.
+    Estender `p` e' resolver outro problema (L100).
+(b) Os templates sao **assimetricos** e as classes sao **pequenas** (~12-16%
+    de Z_p, contra maximo sum-free 33%) -> o objeto nao e' "particao em conjuntos
+    grandes", e' uma estrutura de **compromisso** entre duas restricoes (ciclica
+    para n-1 classes, linear para a especial).
+(c) Todos os avancos recentes foram por **template/estrutura**, e o unico que
+    o autor admite fraco (`n=7, t=536`) e' exatamente onde `t/q` desvia (0,462
+    vs 0,388).
+
+**Hipótese de trabalho [NAO TESTADA]:** o objeto util nao e' "um template com q
+maior", e' **uma familia parametrizada** `T_p` para p numa classe aritmetica, tal
+que `S(k+r) >= q_p * S(k) + m_p - 1` compoe. O template do Claude
+(`4095*S+1750`) e' um ponto dessa familia; os 380/1160 sao outro. Achar a regra
+que gera a familia (como Schur da' `3^k` via `x -> 3x` sobre classes de residuos)
+seria um resultado estrutural, nao um recorde -- e e' o unico caminho que vejo
+para superar a fronteira de ~3,28 sem resolver um SAT gigante.
+
+### Custo
+~1 h de CPU, masking por load alheio (10 forks de `no3_portfolio.py` ha' >13 h,
+load 11-37). Meus processos: 0.
+
+### Proximo passo concreto, se a linha continuar
+1. **Ler Rowley (arXiv:2107.08389)** -- o unico paper que introduz os templates
+   que o Ageron usa. Se ha' uma FAMILIA, esta' descrita la'.
+2. **Testar `n=7 q=1249` com SAT** (8.736 vars): se SAT, bate a taxa.
+   Custo: horas. Se UNSAT/timeout, registra limite empirico.
+3. **Busca no espaco das CONDICOES do template** (nao das coloracoes): e' o que o
+   certificado do Claude descreve e o que ainda nao implementei.
