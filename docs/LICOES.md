@@ -3239,3 +3239,58 @@ que a tabela mostra.
 **Custo acumulado desta linha (L168-L170):** ~16 min CPU (0,27 core-h).
 Arquivos versionados: `verified/overlap_l2.py`, `verified/overlap_degraus.py`,
 `verified/overlap_rampa.py`.
+
+## L171. CONFIRMADO: o atrator e' do MOVIMENTO. Coeficientes (6 params) batem
+## swap de celulas por 0.0123 -- e batem o band-limited anterior
+
+L170 concluiu por eliminacao que o atrator de ~0.392 e' do movimento, nao do
+ponto de partida. Testado DIRETAMENTE, pareado, mesmo orcamento de AVALIACOES:
+
+    (A) swap de celulas (baseline):  0.396097 / 0.418085 / 0.396335  -> 0.396097
+    (B) coeficientes, |J|=6        :  0.383758275                    -> 0.383758
+    (B) coeficientes, |J|=12       :  0.388450431                    -> 0.388450
+
+    diferenca (B - A) = -0.012339  >>> MOVIMENTO IMPORTA <<<
+    (B) |J|=6 tambem bate o band-limited anterior (0.384310) por -0.000552
+
+**Controle de reconstrucao obrigatorio (e passou):** `max|w_rec - w| = 0.0` para
+|J|=6 e |J|=12, bound reconstruido 0.500000 (= const). A projecao sobre os
+cossenos e' EXATA no ponto de partida, entao a diferenca medida e' do movimento,
+nao de perda de informacao na parametrizacao.
+
+**POR QUE O MOVIMENTO DE COEFICIENTES ESCAPA (mecanismo, nao sorte):**
+  - swap: `w_i -= d; w_j += d`. Muda 2 celulas. Pela lei de conservacao (L155) e
+    pelo gradiente nulo (L160), quase todo swap e' neutro no maximo -> taxa de
+    aceitacao efetiva baixa, e o processo difunde em torno de 0.392.
+  - coeficiente: `a_k += eps` muda **TODAS as N celulas** simultaneamente, de
+    forma correlacionada (cos(j pi x/2)). Isso muda C_k -- a autocorrelacao que
+    L162/L164 identificaram como a unica alavanca -- em TODOS os lags de uma vez.
+    O passo nao esta' no espaco nulo: ele move a FUNCAO.
+  Isso fecha a cadeia: L162 (alavanca = C_k) -> L164 (amostrar C_k, nao
+  distribuicoes) -> L170 (movimento tem de ser nos coeficientes) -> L171 (e
+  funciona, medido).
+
+**Achado colateral: MENOS parametros e' melhor.** |J|=6 (0.383758) bate |J|=12
+(0.388450) por 0.0047. Nao e' monotono em parametros -- mais liberdade devolve
+mais caminhos para o atrator. Consistente com L169 (31 params perdem de 12).
+
+**Posicao verificada da linha:**
+    baseline h=1/2                 0.500000
+    swap de celulas (4 abordagens) ~0.392
+    band-limited |J|=12            0.384310
+    **coeficientes |J|=6, 40k aval  0.383758**   <- melhor nosso
+    Haugland 2016                  0.380927
+    recorde 2026                   0.380855
+    gap ao recorde                 +0.002903
+
+**STATUS:** ainda nao reproduz o controle (0.380927). Mas pela primeira vez ha'
+uma cadeia causal completa e medida -- mecanismo -> movimento -> resultado --
+em vez de busca com sorte.
+
+**Regra:** quando varias inicializacoes convergem para o mesmo valor, o atrator
+e' do MOVIMENTO. E o teste que decide e' pareado no mesmo orcamento de
+AVALIACOES, com controle de reconstrucao provando que a reparametrizacao e'
+exata no ponto de partida. Sem esse controle, "mudei o movimento e melhorou"
+pode ser so' "mudei o ponto de partida por acidente".
+
+**Custo:** ~2,5 min CPU. Arquivo: `verified/overlap_movimento.py` (versionado).
