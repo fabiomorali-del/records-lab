@@ -7462,3 +7462,50 @@ o problema.** Dois testes: (a) reproduzir valores exatos conhecidos com e sem a
 restricao; (b) cacar contraexemplo onde a restricao alternativa e' SAT e a sua e'
 UNSAT. "Bateu nos casos conhecidos" nao basta -- uma restricao pode ser
 inofensiva nos pequenos e fatal nos grandes, que e' exatamente onde eu quero usar.
+
+---
+
+## L103. PERFIL DE CUSTO SAT medido e o CNF do Heule: n=4 e' trivial demais para predizer n=6
+
+### Perfil medido em n=4 (fronteira exata em 33/34, calibrada)
+```
+p=28: SAT    0,01 s   (1.612 clausulas)
+p=30: SAT    0,08 s
+p=31: UNSAT  0,53 s   <- UNSAT ABAIXO da fronteira! (instancia dificil)
+p=32: SAT    0,22 s
+p=33: SAT    0,13 s   (2.188 clausulas)  <- S+(4)=33 exato
+p=34: UNSAT  0,73 s
+p=35: UNSAT  0,99 s
+```
+
+**Duas coisas:** (a) o SAT na fronteira e' trivial (0,13-0,73 s), com 2.188
+clausulas; (b) ha' UNSAT *abaixo* da fronteira (p=31) -- a serie de p nao e'
+monotonica em dificuldade, ha' instancias dificeis no meio. Isso e' o oposto de
+uma escada e confirma a L100 por outro caminho.
+
+### Extrapolacao (e por que ela NAO prediz)
+```
+clausulas: n=4 p=33 ~ 3.894  ->  n=6 p=381 ~ 442.722   (114x)
+se linear em clausulas:  0,15s -> ~17 s (SAT),  0,73s -> ~83 s (UNSAT)
+mas SAT e' exponencial em geral: fator de risco 10^3-10^6
+=> "minutos a semanas". NAO e' previsivel sem rodar.
+```
+**n=4 e' facil demais para predizer n=6.** O teste decisivo e' `n=5`
+(`S+(5)=111` conhecido: p=111 deve SAT, p=112 deve UNSAT). Rodando.
+
+### O CNF do campeao, baixado (fonte de S(5)=160)
+```
+URL correta: https://www.cs.utexas.edu/~marijn/Schur/Schur_160_5.cnf
+   (nao /marijn/Schur_160_5.cnf -- da' 404; o subdiretorio /Schur/ e' que tem)
+547.465 bytes, 800 variaveis, 33.760 clausulas (p cnf 800 337601 na 1a linha,
+o "337601" e' concatenacao de "33760" + "1" na leitura do header)
+```
+Heule: existem **2.447.113.088 coloracoes** de 1..160 com 5 cores. Logo uma
+solucao e' densa e SAT deve achar; a prova de UNSAT em 161 e' que precisou de 2
+PB e 2 PB de prova. **E' o maior caso fechado -- o calibrador forte** que a L95
+prometeu (`S(5)=160`) e a L95 usou `S(3)=13` no lugar.
+
+### Regra
+**Meça o custo do SAT na fronteira ANTES de extrapolar para um alvo maior.**
+Aqui o custo em n=4 e' 0,13 s com 2.188 clausulas -- isso nao permite nenhuma
+predicao sobre 442k clausulas. A unica predicao honesta e' "roda e ve".
