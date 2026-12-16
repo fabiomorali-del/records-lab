@@ -7727,3 +7727,42 @@ duas frases: a primeira define simetria para particionamento, a segunda redefine
 para template como propriedade do objeto estendido. Eu peguei a primeira e
 apliquei ao objeto da segunda. Um erro de 3 linhas de leitura produziu uma
 "descoberta" (L97) que ficou semanas no registro como fato.
+
+---
+
+## L109. DEDUCAO QUE ABRE A PORTA: em p=381 o elemento 381 e' FORCADO na cor especial, e o espaco nao esta' apertado
+
+### A deducao (exata, sem busca)
+Em p=381, suponha 381 numa cor **nao-especial** c. Tome x=y=381, ambos em A_c:
+soma 762 > 381, wrap = 762-381 = **381**, que esta' em A_c. **Violacao.**
+Logo **381 nao pode estar em cor nao-especial**.
+Na cor **especial** s: especial nao obedece wrap; linear exige 381+x <= 381,
+impossivel para x >= 1. Entao 381 na cor especial e' **sempre valido**.
+
+**Consequencia:** ir de p=380 para p=381 nao e' "estender o T7". E' resolver um
+problema estruturado:
+```
+5 classes nao-especiais : sum-free CICLICO em Z_381   <- o wrap mudou (380->381)
+1 classe especial       : sum-free LINEAR em [1,380] + {381}
+381 coberto por 6 cores, media 63,5 elementos por cor
+```
+
+### A capacidade (por que nao e' impossibilidade)
+Maior conjunto sum-free ciclico em Z_p e' o intervalo `(p/3, 2p/3)`, tamanho
+~p/3 = **127** para p=381. Cinco delas: 635 >> 380 a cobrir. A media necessaria
+e' 76 por cor, **60%** do maximo. Nao ha' pressao de capacidade.
+**`q=381` nao esta' impedido por contagem.** Se nao existir, e' por estrutura de
+particao, nao por tamanho.
+
+### Por que isso e' uma porta e nao um detalhe
+A busca de Ageron (L108) so' olhou templates **simetricos com cor especial por
+ultimo e m_c limitado**. Este problema -- particionar Z_381\{0} em 5 classes
+ciclicamente sum-free -- **nunca foi varrido**. E o alvo minimo e' `q=381`,
++0,26% sobre 380: **o menor incremento de qualquer alvo da tabela**.
+
+### O que ainda pode matar isso (honestidade)
+Nada garante que a particao exista. As classes do T7 tem tamanhos
+`[44,60,42,46,50]`, muito **abaixo** de 127 -- ou seja, no T7 as classes nao sao
+maximais; sao compromisso. Se ao mudar o wrap o problema ficar mais rigido do que
+parece, `q=381` pode mesmo ser UNSAT -- e a busca de Ageron, restrita, nao teria
+como saber.
