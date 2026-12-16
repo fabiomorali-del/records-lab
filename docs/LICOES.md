@@ -3679,3 +3679,81 @@ que a relaxação LP+Bochner não faz (L175, satura em 0.380713 segundo bzanghi)
 **Ganho da sessão nessa pergunta:** a pergunta "Haugland é ótimo em N=51?" agora
 tem uma resposta medida (nenhum dos 4 métodos move), coisa que o levantamento
 não dava. Continua NÃO sendo resultado publicável — é evidência.
+
+## L180. MULTIFATORACAO EM d DIMENSOES: a fatoracao SEPARA (verificado) e PIORA (medido)
+
+Pedido: "multifatoracao multidimensional de 10 dimensoes". Interpretacao
+operacional adotada: h(x_1..x_d) = prod_j f_j(x_j), cada f_j: T^1 -> [0,1],
+com prod_j M_j = 1/2 (media de h = 1/2, coerente com a condicao de massa).
+
+IDENTIDADE (verificada em GRADE EXPLICITA, nao so' algebricamente):
+com B_j(t) = <f_j, f_j(.-t)> e rho_j = B_j/M_j,
+    O_t = prod_j M_j - prod_j B_j(t_j)
+    C_t = O_t / prod_j M_j = 1 - prod_j rho_j(t_j)
+e como os shifts t_j sao INDEPENDENTES por coordenada:
+    max_t C_t = 1 - prod_j min_t rho_j(t)          [SEPARA]
+
+Verificacao por grade explicita (materializei h em N^d e varri TODOS os shifts,
+sem usar a algebra):
+    d=1: grade 0.500000000  vs  1-rho* 0.500000000   diff 0.00e+00
+    d=2: grade 0.750000000  vs  1-rho*^2 0.750000000 diff 0.00e+00
+    d=3: grade 0.875000000  vs  1-rho*^3 0.875000000 diff 0.00e+00
+
+CONSEQUENCIA: a multifatoracao NAO ajuda. Ela PIORA, geometricamente:
+    C_1  = 0.500000000
+    C_2  = 0.750000000
+    C_3  = 0.875000000
+    C_10 = 0.999023438
+Cada dimensao adicional MULTIPLICA a correlacao por <= rho* < 1, e o produto
+decai como (rho*)^d, empurrando o overlap para 1. Com o recorde 1D,
+rho* = 0.619144372, d=10 da' 1 - 0.619144^10 = 0.99902.
+
+**Regra:** quando o objetivo e' maximo de um funcional que e' PRODUTO sobre
+coordenadas independentes, fatorar e' o pior movimento: o maximo separa e o
+valor degrada como potencia de d. Fatoracao da' SEPARABILIDADE (o problema
+d-dim desacopla em d copias 1D identicas) e, por isso, exatamente ZERO
+informacao nova -- a solucao otima e' o produto do otimo 1D.
+
+## L181. RESSALVA DURA: a identidade do L180 vale no modelo TOROIDAL, que NAO e' C5
+
+Medindo rho* no modelo ciclico (normalizacao toroidal), nas construcoes
+conhecidas:
+    constante  rho* 0.500000  -> 1-rho* 0.500000
+    indicador  rho* 0.000000  -> 1-rho* 1.000000   (diff -0.0196 vs o real)
+    cosseno    rho* 0.391307  -> 1-rho* 0.608693
+    Haugland   rho* 0.345697  -> 1-rho* 0.654303
+
+MAS o Haugland real vale 0.380926853, e o modelo ciclico diz 0.654303. Ou seja:
+**o modelo toroidal nao e' C5.** A diferenca esta' na normalizacao: C5 usa
+janela deslizante NAO-ciclica com fator (1-k/N) -- que e' justamente a origem
+do fator (1-k/N) na identidade do L171 -- enquanto o toro nao tem essa perda de
+janela.
+
+Logo:
+  - a identidade de fatoracao do L180 e' CORRETA e verificada NO MODELO;
+  - ela NAO transporta conclusao numerica sobre C5;
+  - a direcao da conclusao (fatorar piora) vale em ambos, porque o mecanismo
+    (produto de correlacoes < 1) e' independente da normalizacao.
+
+**Regra:** ao generalizar um problema (dimensao, topologia, normalizacao),
+medir a generalizacao num caso conhecido ANTES de usar. O indicador acusou
+(diff -0.0196) e o Haugland acusou grosseiramente (0.6543 vs 0.3809): dois
+controles independentes, os dois apontando para a mesma renormalizacao.
+
+## L182. Otimizar rho* com softmin travou no constante -- e isso e' dado, nao bug silencioso
+
+O otimizador de rho* = max_f min_t rho(t) devolveu 0.500000000 para N=10, 20 e
+40, isto e', o PONTO CONSTANTE, em todas as sementes. O recorde exige 0.619144,
+entao o otimo esta' longe.
+
+Causa provavel: max-min com softmin tem gradiente quase nulo perto do ponto
+onde TODOS os lags empatam (o constante empata exatamente em rho=1/2 para todo
+t != 0 em media), entao o SLSQP nao sai. E' o mesmo fenomeno do L174/L178: o
+otimo esta' do outro lado de uma troca de regime, e um gradiente suave nao
+atravessa.
+
+**Regra:** em max-min, o ponto de empate total e' um atrator de gradiente suave
+e um armadilha. Para sair, e' preciso semente que ja' esteja do outro lado
+(degrau, indicador parcial, construcao conhecida), nao ruido em torno da media.
+Registrado como limitacao: rho* numerico NAO foi obtido por otimizacao; os
+valores tabelados vem de construcoes dadas.

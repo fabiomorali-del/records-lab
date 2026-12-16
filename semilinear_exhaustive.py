@@ -165,6 +165,23 @@ def min_cover_small(masks, nQ, cap=3, ub=None):
     return None, None
 
 
+def greedy_cover(masks, nQ):
+    """guloso por ganho marginal -- da' o `ub` que poda a busca exata."""
+    full = (1 << nQ) - 1
+    cov, A = 0, []
+    while cov != full:
+        best, bi = -1, -1
+        for i, m in enumerate(masks):
+            g = bin(m & ~cov).count("1")
+            if g > best:
+                best, bi = g, i
+        if bi < 0 or best <= 0:
+            return None
+        A.append(bi)
+        cov |= masks[bi]
+    return A
+
+
 # ------------------------------------------------------------------ verificador
 
 def verify_pure(codes, q, n, R):
@@ -227,12 +244,11 @@ def main():
     for basis, pivots in all_subspaces_rref(n, k, q):
         ntest += 1
         masks, Qa, nQ = quotient_masks(basis, pivots, n, q, R, B)
-        full = (1 << nQ) - 1
-        t, A = min_cover_small(masks, nQ, cap=a.cap)
+        g = greedy_cover(masks, nQ)
+        if g is None:
+            continue
+        t, A = min_cover_small(masks, nQ, ub=min(len(g), 4))
         if t is None:
-            g = greedy_cover(masks, nQ)
-            if g is None:
-                continue
             t, A = len(g), g
         size = t * (q ** k)
         if best is None or size < best[0]:
