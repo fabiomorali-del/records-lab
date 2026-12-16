@@ -4163,3 +4163,96 @@ necessariamente falha -- nao por falta de orcamento, por teorema.
 pergunte se X e' o teto de uma CLASSE. Se for, o que existe acima e' um salto de
 oraculo, e saltos sao definicoes, nao resultados. O trabalho real esta' em mudar
 de classe, nao em subir a escada dentro dela.
+
+## L190. TAPER DE BORDA NAO MELHORA O COSSENO -- e o controle de convencao pegou o erro antes
+
+Hipotese: Haugland tem blocos de zero nas pontas (h[0..4]=0, h[46..50]=0),
+o cosseno nosso comeca em h_0 = 0.83. Testar "compactificacao" (taper):
+      h_i = 1/2 + a cos(pi theta x) sin(pi x)^p,   x = (i+1/2)/N,  p >= 0
+p=0 e' o cosseno puro; p>0 zera a borda.
+
+RESULTADO: o otimo da varredura (a, theta, p) e' **p = 0**, isto e', o cosseno
+SEM taper. Grid completo: nenhum p>0 melhora.
+    melhor: (a=0.33, theta=2.0, p=0) -> 0.392369540
+    convergencia N=101/201/401/801: 0.392383/0.392370/0.392374/0.392374
+    spread 1.35e-05, delta vs cosseno -3.99e-06 (dentro do spread = mesmo numero)
+
+**Regra:** a borda alta NAO e' o problema em C5. Haugland ter zeros nas pontas e'
+consequencia do estilo DELE (construtor de degraus com massas em 0/1), nao a
+causa do bound menor. Imitar a FEATURE de uma construcao boa sem saber qual
+restricao ela satisfaz e' o erro mais comum ao "inspirar-se" no SOTA.
+
+## L191. CONTROLE DE CONVENCAO: theta=2.0 significava 2 PERIODOS e nao 1
+
+Primeira execucao do overlap_taper.py: o controle p=0 deu 0.4756 em vez de
+0.39237. Diagnostico: eu escrevi cos(2 pi theta x) enquanto o overlap_longa
+usa cos(pi theta x). Em uma convencao theta=2.0 e' 1 periodo (2 meias-ondas);
+na outra, 2 periodos. O controle denunciou na primeira linha.
+
+O painel inteiro seguinte (48 combinacoes) foi varrido na regiao errada e o
+"melhor" reportado (0.4381) era a familia com 2 periodos -- que e' justamente
+a que L174 ja' tinha mostrado ser pior.
+
+**Regra:** ao reconstruir uma familia ja' medida, o PRIMEIRO controle e'
+reproduzir o valor publicado com o mesmo nome de parametro. Divergencia na 1a
+linha = erro de convencao, nao descoberta. Nesta sessao isso salvou duas
+rodadas (aqui e no L177).
+
+## L192. FATO NOVO: os N-1 lags negativos cobram DESEQUILIBRIO DE MASSAS DAS PONTAS
+
+Derivacao exata (verificada em inteiros com Haugland):
+      T_{+m} = sum_{i<N-m} h_i (1 - h_{i+m})
+      T_{-m} = sum_{j<N-m} h_{j+m} (1 - h_j)
+      T_{+m} - T_{-m} = sum_{i<N-m} h_i - sum_{i>=m} h_i
+                      = (massa das m primeiras celulas) - (massa das m ultimas)
+
+Medido (Haugland, D=1e6):
+      m=2 : T+ - T- = 2000000,  S_ini - S_fim = 2
+      m=5 : T+ - T- = 4000000,  S_ini - S_fim = 4
+      m=10: T+ - T- = 4000000,  S_ini - S_fim = 4
+(escala D; a relacao e' linear e exata)
+
+CONSEQUENCIAS
+  (a) Para construcao PALINDROMICA, S_ini = S_fim para todo m, logo T+ = T-:
+      os lags negativos sao EXATAMENTE redundantes. Haugland e' o caso palindromo
+      e por isso os 2N-1 lags colapsam para N valores efetivos.
+  (b) Para construcao ASSIMETRICA (o cosseno: h_0=0.83, h_{N-1}=0.83 mas com
+      fases diferentes ao longo do corpo), os lags negativos sao restricao REAL
+      e ativa -- o cosseno tem lag ativo em k*/N = -0.257 em N=801.
+  (c) Haugland com repara NAO e' exatamente palindromo (a quantizacao quebra
+      a simetria em ~1e-6), e isso aparece: T+ - T- = 2e6 e nao 0.
+
+**Regra:** o numero de restricoes EFETIVAS depende da simetria da construcao.
+Contar 2N-1 lags e' o pior caso; para palindromo conta N. Isso explica por que
+o prior art que trabalha com construcoes simetricas precisa de menos cortes e
+por que o meu otimizador do L177 (que ignorou os negativos) explorou
+assimetria: ele estava no espaco das NAO-palindromicas, onde os negativos valem.
+
+## L193. Sobre a persona "Arquiteto do Impossivel": o que serve e o que e' risco
+
+Auditando os exemplos da persona contra o que esta sessao mediu:
+
+DEFEITOS (nao replicar)
+  - Complexidade FABRICADA: "O(n k^2) em casos com estrutura motivica simples",
+    "na pratica O(n^3) para instancias com estrutura topologica simples".
+    Ninguem mediu. Numero sem medicao e' exatamente o que produziu o 0.0098 do
+    L177 e o 0.390124 do L184 (este ultimo quase publicado).
+  - Compactificacao via Calabi-Yau e "evolucao Wheeler-DeWitt" nao tem
+    operacionalizacao verificavel. Nao da' para submeter ao verificador.
+  - Homonimia perigosa: "topologia do espaco de solucoes" sugere homologia
+    persistente, mas em C5 o objetivo e' maximo sobre INDICES (lags), nao sobre
+    um espaco de solucao com estrutura metric. Nao ha filtraco natural.
+
+O QUE SERVE (e foi usado nesta rodada)
+  - "Mude o ESPACO, nao a descida": foi o que produziu 0.3923736 (de funcoes em
+    [0,1] para sequencias balanceadas, L171).
+  - "Identifique a premissa oculta": a premissa oculta real era que a borda alta
+    importava (L190, refutada) e que 51 lags bastavam (L177, era 101).
+  - Construir em vez de provar impossibilidade: aplicado.
+  - A propria persona diz "nao e' um charlatan que vende solucoes magicas". Foi
+    exatamente esse item que usei para cortar os outros.
+
+**Regra:** admite-se mudanca de espaco, mudanca de objeto e mudanca de
+representacao (todas verificaveis). Nao se admite complexidade nao medida,
+analogia sem operacionalizacao, nem terminologia importada de outra area sem
+que o objeto satisfaca as hipoteses dela.
