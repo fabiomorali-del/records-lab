@@ -3530,3 +3530,41 @@ o custo tem de ser orcado: ~15 min por incidente, e foram DOIS.
 
 **Custo:** ~20 min de correcao nesta rodada, 35 min no total dos dois incidentes.
 Nenhum numero cientifico alterado -- so' identificadores e referencias.
+
+## L127. Vizinhanca exaustiva do 73: 72 nao existe a distancia 2->1 nem 3->2
+
+`football_nbr.py` parte do codigo de 73 VERIFICADO e testa exaustivamente a
+vizinhanca de troca, nao por amostragem:
+
+    k=2: C(73,2) = 2628 pares, para cada par procurar 1 substituta
+         -> 0 solucoes. NEGATIVO EXATO.
+    k=3: 7001 trios (de 62196), para cada trio procurar 2 substitutas
+         -> 0 solucoes. NEGATIVO EXATO na faixa testada.
+
+Custo: segundos. Isto e' informacao precisa sobre a parede -- nao "nao achei",
+mas "nao existe nesta vizinhanca". Qualquer codigo de 72 esta' a distancia
+>= 3-remove-2-add do 73 conhecido (e, para k=2, a distancia >= 2).
+
+Por que isto vale mais que 6 horas de LNS: o LNS (L122) partia de guloso e
+parava em 2 descobertas em 15 processos -- nao dizia nada. A vizinhanca
+exaustiva do MELHOR objeto conhecido diz algo: o otimo local e' isolado.
+
+## L128. MaxSAT/RC2 e' caro demais para janela de LNS
+
+`football_maxsat.py` (LNS com subproblema MaxSAT exato, RC2 do pysat):
+formulacao CORRETA (hard = repor o que a janela cobria, soft = cobrir o que ja'
+estava descoberto), mas 6 processos x 90 s nao completaram uma unica rodada.
+RC2 reconstroi o WCNF a cada chamada; para milhares de janelas isso e' inviavel.
+
+**Regra:** MaxSAT so' compensa quando a janela e' resolvida UMA vez. Em laco
+com milhares de iteracoes, o custo de montar a instancia domina o de resolve-la.
+Para laco, guloso + numpy (L122: 73 em 15 s) ou vizinhanca exaustiva (L127).
+
+## L129. Correcao de formulacao que eu errei antes de medir
+
+A primeira versao do LNS exato removia w palavras e pedia ao SAT "cubra tudo
+que ficou descoberto" -- mas "tudo" incluia as ~27 palavras ja' descobertas
+antes da remocao. w=2 nao cobre 27: UNSAT sempre, movimento sempre rejeitado,
+laco degenerava em reinicio. O controle M=73 pegou na hora (27 descobertas em
+vez de 0). **O controle com resposta conhecida e' o que separa formulacao de
+bug** -- sem ele eu teria concluido "72 e' impossivel" a partir de um erro meu.
