@@ -4812,3 +4812,52 @@ numero novo -- 260 no 1-swap -- e' analise de vizinhanca, nao bound.
 
 **Regra:** se o seu instrumento reproduz o bound elementar e para ali, ele nao
 tem autoridade. O que se entrega ao repositorio e' a prova de que ele para ali.
+
+## L196. CEGAR lazy e' PIOR que CNF saturado: 10s vs 0.1s em n=10. O fato
+## medido que o motivava e' verdadeiro, e mesmo assim a ideia falha
+
+**O fato medido (este vale, e e' bonito):** em n=75, de **5701 retas ricas**,
+apenas **2 estao violadas** na solucao inicial -- **0.04%**.
+
+    n=20  retas= 421  violadas=2  (0.48%)
+    n=30  retas= 931  violadas=2  (0.21%)
+    n=51  retas=2653  violadas=2  (0.08%)
+    n=75  retas=5701  violadas=2  (0.04%)
+
+**A inferencia que eu fiz:** se so' 2 retas importam, gerar as 5701 e' desperdicio
+-> use CEGAR (resolve abstrato, adiciona so' as violadas, repete).
+
+**MEDIDO -- a inferencia estava ERRADA:**
+    n=10  CEGAR SAT_VALIDO em **163 iteracoes**, 10.1s  (CNF saturado: 0.1s)
+    n=15  CEGAR **ESGOTOU 300 iteracoes**, 145.1s         (CNF saturado: 2.2s)
+
+CEGAR e' **100x mais lento** em n=10 e nao termina em n=15.
+
+**POR QUE (mecanismo, e e' a licao):** "2 retas violadas" e' propriedade da
+solucao INICIAL, nao do processo. Cada iteracao o solver devolve uma solucao
+diferente, que viola OUTRAS 2 retas. O CEGAR vira uma caminhada: 2 retas por
+iteracao, 5701 retas para cobrir -> centenas de iteracoes, cada uma pagando um
+solve completo. O CNF saturado paga a construcao UMA vez e deixa o CDCL aprender
+as interacoes entre restricoes, que e' justamente onde esta' a forca do solver.
+**Aprendizado do CDCL > aprendizado do meu laco externo.**
+
+**A licao metodologica:** um fato verdadeiro ("so' 2 violam") nao autoriza a
+inferencia ("entao gere so' 2"). O fato descreve o PONTO DE PARTIDA; a
+inferencia supunha que o processo se comporta como o ponto de partida. Entre
+os dois ha' o solver, que e' o sistema dinamico de verdade.
+
+**Correcao do conselheiro (IAS, deepseek-v4-pro):** ele recomendou
+"encoding sequencial (Sinz) em vez de pairwise" e "geracao lazy". Medido:
+  (a) sequencial -- **eu JA' usava** `EncType.seqcounter` (Sinz). A recomendacao
+      estava baseada em suposicao sobre meu codigo, nao em leitura. Nao muda nada.
+  (b) lazy -- testado, **100x pior** (acima).
+  O que ele acertou e nao testei ainda: lex-leader sobre rot2 e reparo de
+  quase-solucao. O que ele acertou e eu confirmei: lifting 3x nao funciona
+  (colinearidades entre blocos), e nao ha' construcao fechada conhecida.
+
+**Regra:** quando um conselheiro (humano ou LLM) da uma recomendacao baseada em
+como ele ACHA que seu codigo esta', verifique o codigo antes de implementar. E
+quando voce mesmo deriva uma otimizacao de um fato medido, o fato medido
+descreve o estado inicial -- meca o processo, nao o estado inicial.
+
+**Custo:** ~12 min CPU. Arquivo: `verified/no3_cegar.py`.
