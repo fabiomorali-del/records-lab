@@ -6587,3 +6587,50 @@ O QUE ISSO NAO E'
 **Regra:** antes de implementar um LP caro, verifique se o bound publicado nao e'
 uma desigualdade fechada. Passei duas rodadas procurando o LP do Teorema 9
 quando o numero estava numa formula de meia pagina na parte B do mesmo artigo.
+
+## L214. Reformulacao EXATA por par de permutacoes: CNF 1000x menor, controle
+## 3/3, e espaco TOTAL (UNSAT aqui seria do problema, nao de uma classe)
+
+**O teorema, e ele e' bijecao, nao restricao:**
+  2n pontos, no maximo 2 por linha e 2 por coluna. Ha n linhas e 2n pontos, logo
+  toda linha tem EXATAMENTE 2 (idem coluna). Um 0/1 n x n com exatamente 2 por
+  linha e 2 por coluna e' a uniao de DUAS permutacoes (decomposicao de grafo
+  2-regular bipartito em 2 emparelhamentos perfeitos). Portanto:
+
+      toda solucao <=> par (pi, sigma) de permutacoes com pi[i] != sigma[i]
+
+  **Nenhuma solucao e' perdida, nenhuma e' inventada.** Por isso e' som, ao
+  contrario de CEGAR (L196) e reparo (L197), que enfraqueciam o CNF.
+
+**E o espaco e' o TOTAL, sem simetria forcada.** UNSAT aqui seria UNSAT do
+problema inteiro. Nenhum experimento meu antes disso tinha essa propriedade --
+todos eram subconjunto (rot2, dia2, rct4).
+
+**CONTROLE 3/3 (regra 4), com verificador independente:**
+
+    n    tempo     pontos  CNF clausulas  CNF vars  verificador
+    10    0.1 s      20         7340         1536     VALIDO
+    12    0.6 s      24        15536         2824     VALIDO
+    15  398.8 s      30        37193         5968     VALIDO
+
+**Tamanho comparado (n=75, codificacao por celula vs por permutacao):**
+    celula:       9.282.631 clausulas, 3.904.699 vars  (medido em L199)
+    permutacao:   ~2 * 5625 = 11250 vars de decisao + auxiliares de cardinalidade
+  A reducao e' de **~347x em variaveis** so' na parte de decisao. Mas atencao:
+  L205 ja' me ensinou que variaveis NAO predizem tempo (a codificacao por orbitas
+  com 2572x menos variaveis foi a PIOR em crescimento). **Nao vou repetir o erro
+  de declarar ganho de tempo antes de medir a curva.**
+
+**O sinal de alerta que ja' apareceu:** n=12 foi 0.6 s e n=15 foi **398.8 s** --
+fator de ~660x em um passo de 3. Na codificacao por celula, n=12 -> n=15 foi
+3.7 -> 198.7 s (fator 54x). A permutacao tem um salto MAIOR de 12 para 15. Isso
+pode ser (a) dificuldade real do espaco total (que nao tem simetria para ajudar)
+ou (b) encoding fraco nas retas maiores. **A curva em n=18,20,22,25,30 vai dizer
+qual.** Se ela explodir, a reformulacao e' elegante e inutil para n=75 -- e isso
+tambem sera' registrado.
+
+**Por que vale testar mesmo assim:** e' a unica formulacao com escopo TOTAL. Se
+UNSAT sair em algum n grande, e' prova do problema, nao de classe. E se a curva
+for plana, n=75 custa pouco e o resultado e' definitivo nos dois sentidos.
+
+**Custo ate aqui:** 400 s nos controles. Arquivo: `verified/no3_perm_sat.py`.
