@@ -6765,3 +6765,63 @@ um limite inferior.
 
 **Estado:** portfolio rct4 n=75 em 4h07 (7 solvers, 100% CPU, sem veredito).
 Permutacao n=18 em 1h08. Nenhum resultado gravado. Nenhum recorde.
+
+## L216. A CURVA DE TROCA E' PLANA: Haugland e' SATURADO, nao esta' no joelho
+
+Medi a fronteira plato-vs-externo em Haugland, variando a largura W da janela:
+    Wmax= 4: interno 0.380926853  externo 0.380926853  (lag ext 14)
+    Wmax=14: interno 0.380926853  externo 0.380926853  (lag ext 15)
+    Wmax=18: interno 0.380926853  externo 0.380926853  (lag ext 20)
+    Wmax=22: interno 0.380926853  externo 0.373628653  (lag ext 23)
+    Wmax=25: interno 0.380926853  externo 0.345202531  (lag ext  1)
+Ate' Wmax=21 o maximo EXTERNO e' O PROPRIO m do plato: nao existe folga entre
+dentro e fora da janela. Haugland nao esta' num joelho de troca -- ele tem o
+plato e o externo EMPATADOS no mesmo valor em ~21 lags.
+
+Consequencia (o que a curva plana prova): nao ha' ganho andando ao longo dela.
+Qualquer tentativa de "baixar o plato trocando por externo" falha porque nao ha'
+externo mais baixo para trocar. O otimo de Haugland e' de saturaCAO, nao de
+equilibrio -- e por isso todos os otimizadores param ali.
+
+**Regra:** antes de otimizar um minimax, medir a FRONTEIRA entre os grupos de
+restricoes. Se ela e' plana no ponto conhecido, o ponto e' saturado e nenhum
+metodo de descida ajuda; o que muda o valor e' mudar a CLASSE de construcao.
+
+## L217. O_k = D_k/N SO' VALE PARA PALINDROMOS -- e a derivacao diz por que
+
+Eu tinha escrito a identidade como geral. Errado. Derivacao correta:
+    D_k := sum_{i<N-k} (1 - s_i s_{i+k})/2  =  (S1 + S2)/2 - Inter
+    T_k   = S1 - Inter,   T_-k = S2 - Inter   (S1 = massa das N-k primeiras,
+                                               S2 = massa das N-k ultimas)
+    => (T_k + T_-k)/2 = D_k    ==>   O_k MEDIO SOBRE +-k = D_k/N
+    Palindromo (T_k = T_-k) => O_k = D_k/N EXATO
+Medido: Haugland (palindromo) erro 1.67e-16; sequencia 0/1 nao palindroma erro
+4.90e-01.  A identidade e' da MEDIA ±k, nao de cada lag.
+
+Por que importa: com L195 (P==N para palindromicas) isso fecha o quadro --
+nos palindromos os dois lados colapsam e O_k tem a forma de CONTAGEM. Fora dos
+palindromos nao. Como Haugland e' palindromo e a familia cosseno tambem, a
+forma de contagem e' o regime certo para esta linha, mas NAO e' universal.
+
+## L218. TEOREMA DE PARIDADE: 0/1 + palindromo + balanceado <=> N = 0 mod 4
+
+ObstruCAO EXATA, nao observacao:
+    h palindromica de tamanho N:  sum h = 2 * sum(v) + c,  c = h[centro] ou 0
+    Com h em {0,1}: a soma e' PAR (N impar) ou 2*sum(v) PAR (N par).
+    Balanceado exige sum h = N/2.
+    N impar (ex. 51): N/2 = 25.5 nao inteiro      -> IMPOSSIVEL
+    N par com N/2 impar (ex. 50): N/2=25, 2*sum(v) e' par -> IMPOSSIVEL
+    N par com N/2 par (ex. 52): N/2=26, atingivel        -> POSSIVEL
+    => 0/1 + palindromo + balanceado  <=>  N/2 par  <=>  N = 0 (mod 4)
+
+VERIFICADO por busca: N=50 -> 0 achados em 20.000 tentativas; N=52 -> achado
+(melhor aleatorio 0.461538462); N=51 -> 0 achados em 4.000.
+
+ISTO EXPLICA A FORMA DE HAUGLAND. N=51 e' impar, logo 0/1 palindromico
+balanceado NAO EXISTE, e ele e' obrigado a usar massas fracionarias (h[25]=1.0,
+celulas 19/25/31 em 1.0, 22 valores distintos em pares espelhados). O carater
+fracionario da construcao dele nao e' estilo: e' a saida da obstrucao de paridade.
+
+**Consequencia pratica:** nao adianta procurar construcao 0/1 em N=51 -- nao
+existe. A busca em {0,1} so' faz sentido em N = 0 mod 4, e la' o comparativo
+com Haugland exige reavaliar em N=52 (nao 51), porque o bound depende de N.
