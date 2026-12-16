@@ -7139,3 +7139,70 @@ Se vale para `n=7`, entao `t ~ 0,39*1160 - 1 ~ 450`, nao 536. Sugere que o
 dele.** Nesta sessao isso rendeu: uma tabela incompleta no PDF, a confirmacao de
 `t=m-1`, a assimetria dos tres templates, e a correcao de que o recorde de taxa
 nao e' o que o paper cita. Nenhum desses fatos aparece lendo o abstract.
+
+---
+
+## L98. ONDE ESTA' A LINHA schur AGORA, e o dado que reorienta tudo: os templates NAO usam conjuntos sum-free maximos
+
+### Estado operacional
+```
+verificador exato de templates    schur/template.py + schur/sat_template.py
+                                   6/6 calibrado (S+(2)=3, S+(3)=9, S+(4)=33)
+verificador de coloracoes         schur/verifica_schur.py  (2 certificados)
+templates publicados transcritos  schur/templates_publicados.py (T5,T6,T7)
+SAT incremental c/ fase inicial   schur/sat_incremental.py
+alvos: n=6 q=381 (+0,3% p/ bater taxa recorde); n=7 q=1249; n=5 q=116
+```
+
+### O dado que reorienta: densidade das classes
+Em `T7` (n=6, p=380), as classes nao-especiais tem tamanhos
+```
+44, 60, 42, 46, 50   (de 380)     = 11,6% a 15,8% cada
+classe especial: 138              = 36,3%
+```
+Mas em `Z_380` o maior conjunto sum-free tem ~`127` elementos (o intervalo
+`[127,253]`, construcao classica). **As classes do template usam MENOS DA METADE
+do maximo.** Ou seja: o template nao e' uma particao em conjuntos sum-free
+grandes; e' uma particao em conjuntos sum-free **pequenos**, deixando a classe
+especial engolir 36% do grupo.
+
+Consequencia: a intuicao "use a teoria de sum-free maximos em Z_p para construir
+templates" (minha propria reformulacao da L96) e' **provavelmente inutil** para
+aumentar `q`. As classes precisam ser pequenas e espalhadas para que a classe
+especial (que e' linear, nao ciclica) consiga ser sum-free em `[1,p]`. Sao dois
+regimes diferentes competindo.
+
+### Nao ha recursao simples entre niveis (refutado)
+```
+pares (T6(x), T7(3x)): nenhuma funcao consistente -- as 18 posicoes da cor 0
+de T6 se espalham por varias cores em T7(3x)
+razao q: 33->111 = 3,364 ; 111->380 = 3,423   (nao constante)
+```
+Nao ha mapa `x -> 3x` nem truncamento ligando os niveis. Cada template e'
+encontrado independentemente (por SAT), nao derivado do anterior.
+
+### O padrao que se mantem: t ~ 0,39*q
+```
+t/q : 6/33 = 0,182 | 43/111 = 0,387 | 148/380 = 0,389
+n=7 publicado: 536/1160 = 0,462  <- fora do padrao
+```
+Dois niveis consecutivos em ~0,388, e o `n=7` em 0,462. Se o padrao vale, o
+`n=7` deveria ter `t ~ 450`, e `(1160, 536)` estaria deixando ~86 unidades na
+mesma. Bate com "can definitely be improved by a wide margin".
+
+### O que estou tentando, em ordem de custo
+1. **SAT incremental com fase inicial** -- partir de `T7` (p=380) e pedir 381.
+   Rodando. Um SAT em `n=6,q=381` bate `gamma`.
+2. **SAT direto n=7 q=1249** -- 8.736 vars. Deve ser intratavel em CPU, mas o
+   limite e' empirico e nao testado.
+3. **Busca no espaco de condicoes do template** (o que o Ageron chama de
+   "local search on the S-template conditions") -- ainda nao implementado.
+   E' o que o certificado do Claude descreve como o metodo vencedor.
+
+### Registro de honestidade
+Nada nesta linha ainda e' descoberta. O que tenho:
+- 4 fatos verificados sobre objetos publicados (L97), incluindo **um erro no
+  PDF** (o 49 ausente da Tabela 6) e a **correcao da taxa recorde**;
+- 2 refutacoes minhas (L95);
+- 1 alvo quantificado com o custo medido (L96).
+Nenhum `q` novo. Os SATs em aberto sao a primeira tentativa de produzir um.
