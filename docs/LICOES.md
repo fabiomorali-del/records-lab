@@ -3430,3 +3430,59 @@ de uma troca de regime.
 **Regra:** em minimax sobre muitos indices, o parametro otimo frequentemente
 esta' onde o ARGMAX TROCA. Antes de afirmar que uma familia saturou, varra o
 parametro atraves do ponto de troca e registre o argmax junto com o valor.
+
+## L172. O gerador de coeficientes SATURA em 0.3837: 5x o orcamento compra
+## 0.00004. O controle continua reprovado, e agora sei por que
+
+Escala do espaco que L171 identificou. n=51, D=1000.
+
+**Varredura de J (40k avaliacoes, 3 sementes):**
+
+    J                        bound        gap ao controle (0.380927)
+    [2,6,10]                0.385263     +0.004336
+    [2,4,6]                 0.384918     +0.003991
+    [2,6,10,14]             0.384946     +0.004019
+    [2,4,6,8]               0.384221     +0.003294
+    [1,2,3]                 0.392202     +0.011275   <- impares
+    [2,3,4]                 0.391243     +0.010316   <- mistos
+    [1,3,5]                 0.420448     +0.039521   <- impares puros
+    [2,4,6,8,10,12]         0.383758     +0.002831   <- MELHOR
+
+A paridade de L156 se confirma de forma independente: **so' harmonicos pares
+funcionam**, e adicionar impares piora monotonamente. Nao e' artefato de uma
+rodada -- e' 8 configuracoes com o mesmo padrao.
+
+**Orcamento (melhor J, 5x avaliacoes, 5 sementes):**
+
+    J=[2,4,6,8,10,12]  40k aval  -> 0.383758275
+    J=[2,4,6,8,10,12] 200k aval  -> 0.383717412   (ganho 0.0000409)
+
+**5x o orcamento compra 0.00004.** O gerador esta' no PLATO.
+
+**Isso fecha o diagnostico da linha C5, e fecha contra mim:**
+    verificador   correto, auditado (L136/L151)
+    mecanismo     identificado e medido: C_k, movimento global (L162/L164/L171)
+    gerador       **satura em 0.3837**, +0.0028 do controle
+    controle      **REPROVADO** -- nao reproduz Haugland 0.380927
+
+Pela regra 4 (controle antes de ambicao), um pipeline que nao reproduz o
+publicado nao pode reivindicar nada. **Nenhum numero desta linha e' descoberta**,
+e o teto do gerador esta' medido, nao suposto.
+
+**O que falta, derivado do que sobrou:** os recordes usam 6848 a 9,6 milhoes de
+celulas com alturas em 12 digitos (D=10^12). Aqui N=51 e D=1000. Mas L169/L171
+mostraram que mais parametros PIORA -- entao nao e' so' escala. A diferenca real
+e' que Haugland resolve um problema de PONTO FIXO (equiosciliacao one-sided em
+51 passos), nao um problema de otimizacao parametrica com 6 coeficientes. O
+gerador de coeficientes busca numa familia de dimensao 6; o otimo de Haugland
+nao pertence a ela.
+
+**Regra:** quando o orcamento multiplica por 5 e o ganho e' 4e-5, pare de gastar
+-- o gerador saturou a FAMILIA, nao o orcamento. E a assinatura que distingue:
+ganho ~0 com orcamento >> 1 significa trocar de familia, nao de parametro.
+Antes de L172 eu teria tentado 1M avaliacoes; o numero diz que daria +0.00001.
+
+**Custo acumulado da linha C5 (L150-L172):** ~2,9 core-hora.
+**Ganho sobre o estado da arte: zero.** O valor e' o ledger: 23 licoes, 6
+mecanismos testados e refutados, 1 cadeia causal confirmada, verificador
+auditado, e o teto do gerador medido em 0.3837.
