@@ -3085,3 +3085,59 @@ problema minimax, meça os dois -- custou 30 s e derrubou a hipotese.
 nao e' alavanca de otimizacao.
 
 **Custo:** ~1,5 min de CPU. Arquivo: `verified/overlap_l2.py` (versionado).
+
+## L169. DEGRAUS de largura variavel: 0.385986, perdem do band-limited por
+## +0.0017 -- e as alturas medidos REFUTAM a intuicao que eu tinha
+
+A lacuna de L155 (o `c5_espaco.py` morreu antes de medir) finalmente fechada,
+com aritmetica inteira vetorizada e orcamento por SWEEPS (deterministico).
+
+n=51, D=1000, 80k sweeps, 3 sementes por S:
+
+    S   params   melhor      mediana     vs band-limited(0.384310)
+    4      7   0.396501   0.396596      +0.012191
+    6     11   0.394035   0.396770      +0.009725
+    8     15   0.393842   0.395693      +0.009532
+   12     23   0.390190   0.393098      +0.005880
+   16     31   0.385986   0.388910      +0.001676   <- melhor
+   24     47   0.388437   0.388669      +0.004126
+   32     63   0.386508   0.390564      +0.002198
+
+**VEREDITO: degraus NAO batem band-limited (+0.001676).** A curva e' nao-monotona
+em S (melhor em 16, pior em 24, melhora de novo em 32) -- isso e' assinatura de
+ruido de orcamento, nao de um S estrutural. Com 31 parametros os degraus chegam
+a 0.3860; com 12 parametros o band-limited faz 0.3843. **Parametro nao e' o
+gargalo dos degraus; a forma e'.**
+
+MAS O ACHADO ESTA' NAS ALTURAS, e ele contradiz o que eu esperava. O melhor w:
+
+    larguras = [7, 9, 1, 5, 4, 2, 1, 3, 1, 2, 3, 3, 1, 4, 1, 4]   (sum=51)
+    alturas/D = [0.190, 0.449, 0.633, 0.787, 0.840, 0.935, 0.498, 0.702,
+                 0.750, 0.803, 0.447, 0.483, 0.333, 0.331, 0.156, 0.192]
+
+O perfil de alturas e' quase uma RAMPA que sobe ate' 0.935 no meio (posicao 6) e
+desce -- assimetrico, com um bloco de 9 celulas em 0.449 e blocos de 1 celula.
+**Nao e' a "estrutura concentrada" que testei em L155 (que deu 0.96) nem a quase-
+plana que o band-limited acha.** E' um objeto de ALTURA ALTA E LARGA em alguns
+lugares, com transicoes finas.
+
+**Por que isso importa para a L164:** L162/L164 dizem que a alavanca e' a
+AUTOCORRELACAO C_k e que iid tem piso 0.5. Aqui esta' a forma concreta do que
+"C_k < 1/4 local" significa: rampa assimetrica com bloco largo no meio. O gerador
+de L164 ("amostrar funcoes de autocorrelacao") tem agora um membro explicito da
+familia a copiar -- e nao e' nenhuma das 8 que testei em L155.
+
+**O que fecha e o que nao fecha:**
+  FECHA: degraus de largura variavel nao valem mais que band-limited por si so'.
+         Com 31 parametros perdem de 12. Custo: 6,5 min CPU.
+  NAO FECHA: a familia de alturas. A rampa assimetrica e' mais um dado de que o
+         otimo vive em perfil nao-trivial (L167: perfil plano e' impossivel;
+         L168: perfil espalhado e' pior).
+
+**Regra:** "mais parametros nao bate menos parametros" significa que a
+REPRESENTACAO, nao o orcamento, e' o limite. E quando duas representacoes com
+contagens de parametros muito diferentes (12 vs 31) empatam por perto, a que
+venceu ganhou por FORMA, nao por liberdade -- entao copie a forma, nao o numero.
+
+**Custo desta rodada:** ~7 min CPU (0,12 core-h). Arquivo:
+`verified/overlap_degraus.py` (versionado).
