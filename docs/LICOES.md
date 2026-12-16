@@ -6720,3 +6720,48 @@ massa). Sem essa restricao, sequencias com autocovariancia que NENHUMA s em
 massa: esta' na CAIXA -1<=s_i<=1. Qualquer relaxacao que a descarte (SDP,
 espectral, Toeplitz) e' frouxa por ~0.13 e nao serve de certificado. O caminho
 para um limite teria de codificar a caixa -- e isso nao e' convexo em s.
+
+## L216. Curva de permutacao: n=18 ja' passou de 1h08. A reformulacao exata
+## esta' morta para n>=18 -- e o numero que mata e' o fator 12x de n=15 para n=18
+
+**Medido (Glucose4, espaco TOTAL sem simetria):**
+    n    tempo        fator vs n anterior
+    10    0.1 s           --
+    12    0.6 s          6.0x  (passo de 2)
+    15  398.8 s        665x   (passo de 3)
+    18  >4080 s         >10x  (passo de 3, ainda rodando em 1h08)
+
+**Comparacao com a codificacao por celula (L204/L205), que tem simetria:**
+    n=15 celulas:        198.7 s
+    n=15 permutacao:     398.8 s   (2.0x PIOR)
+    n=20 celulas+dia2:   200.7 s
+    n=18 permutacao:     >4080 s  (20x PIOR que n=20 celulas)
+
+**A reformulacao e' matematicamente exata e computacionalmente inutil para
+n>=18.** Ela tem 347x menos variaveis e e' 2x mais lenta em n=15 -- **quarta vez
+nesta sessao que "menos variaveis" nao significa "mais rapido"** (L202 restricao
+de diagonais; L205 orbitas 2572x menores e pior; L214/L216 permutacoes 347x
+menores e pior).
+
+**Por que ela e' lenta apesar de pequena -- e a explicacao e' estrutural, nao
+circunstancial:** a restricao de reta em linguagem de permutacao vira
+"pi[i1]!=j1 AND sigma[i1]!=j1 OR ...", isto e', uma clausula de 6 literais sobre
+DUAS variaveis de decisao por ponto. Sao 869.276 clausulas de 3 pontos (65% do
+total) cada uma com 3 conjuncoes de 2 negacoes. O solver precisa raciocinar sobre
+a CONJUNCAO de duas permutacoes para cada reta; a estrutura local que o CDCL
+explora bem (uma variavel = uma celula) desapareceu. **A bijecao e' elegante para
+provar, pessima para propagar.**
+
+**O que isso ensina sobre o espaco TOTAL:** o unico jeito de atacar n=75 no espaco
+total com SAT seria uma codificacao que preserve localidade (celulas) E use a
+informacao de cardinalidade -- que e' exatamente o que a codificacao por celula com
+`CardEnc.atleast(2n)` ja' faz. Nao ha' ganho a extrair da reformulacao.
+
+**Previsao de L215 cumprida:** eu escrevi "se n=18 nao terminar em ~2 h, declaro a
+reformulacao elegante e inutil para n>=18". Aos 1h08 o fator ja' e' >10x por passo
+de 3; a extrapolacao para n=75 e' astronomica. **Nao preciso esperar as 2h para o
+veredito de utilidade** -- mas vou deixar terminar para ter o numero exato e nao
+um limite inferior.
+
+**Estado:** portfolio rct4 n=75 em 4h07 (7 solvers, 100% CPU, sem veredito).
+Permutacao n=18 em 1h08. Nenhum resultado gravado. Nenhum recorde.
