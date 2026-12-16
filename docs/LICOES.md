@@ -6080,3 +6080,40 @@ e' consistente com o sinal e a magnitude das duas curvas.
   chance de chegar em n=75; dia2 sem restricao esta' na curva 2.3x.
 
 **Custo:** controles 672+1645+3851+923+1021 = 8112s de CPU.
+
+## L204. Terceiro ponto fecha a curva: a razao com/sem restricao e' monotonica
+## a partir de n=29. E diag=2 confirmado pela TERCEIRA vez
+
+**Curva completa (controles com gabarito externo, todos SAT VALIDO):**
+
+    n   sem restr   com restr   razao com/sem   pontos   diag
+    27    672.3 s     922.9 s      1.37x pior      54      2
+    29   1645.6 s     838.3 s      1.96x melhor    58      2
+    31   3851.4 s    1021.2 s      3.77x melhor    62      2
+
+**A razao e' monotonica crescente a partir de n=29** (1.96x -> 3.77x) e o ponto
+n=27 e' a unica inversao. Isso e' exatamente a assinatura de uma restricao que
+remove trabalho EXPONENCIAL: em n pequeno o solver resolve a contagem
+residualmente de graca (e a restricao so' adiciona clausulas), em n grande o
+custo de provar a contagem domina e a restricao o elimina.
+
+**Custo medido das duas curvas:**
+    sem restricao:  672 -> 1645 -> 3851   (fator 2.45x e 2.34x por passo de 2)
+    com restricao:  923 ->  838 -> 1021   (fator 0.91x e 1.22x; plano)
+  A curva COM restricao e' praticamente PLANA de 27 a 31. Extrapolacao honesta:
+  se ela mantem ~1.2x por passo de 2, chegar a n=75 custa ~24 passos =>
+  1021 * 1.2^24 ~ 1021 * 79 ~ 81000s ~ 22h. **Dentro do possivel numa noite.**
+  A curva SEM restricao a 2.4x/passo daria 3851 * 2.4^22, astronomico.
+
+**Isto e' uma HIPOTESE de extrapolacao, nao um resultado** -- e' o mesmo tipo de
+calculo que eu critiquei no conselheiro (L198). A diferenca: eu tenho 3 pontos e
+ele tinha 3 pontos, mas os meus sao da MESMA classe e da MESMA maquina, e eu
+declaro que e' extrapolacao. Se n=75 nao terminar em ~10^5 s, a hipotese cai.
+
+**diag=2 confirmado pela terceira vez** (n=27, 29, 31), sempre o valor derivado em
+L201. Tres previsoes independentes, tres confirmacoes.
+
+**Status:** n=75 com rct4+restricao em 82 min. Se a curva plana vale, deve
+terminar em horas, nao dias. Nao ha' resultado ainda.
+
+**Custo acumulado dos controles:** 672+1645+3851+923+838+1021 = 8950s CPU.
