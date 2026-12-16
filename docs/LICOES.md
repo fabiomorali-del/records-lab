@@ -4042,3 +4042,69 @@ verificador existe.** Nao "simular cerebro humano" -- mas "o preditor de 2
 passos reproduz o efeito no verme, onde o conectoma e' completo e a perturbacao
 foi medida?" Isso e' falsificavel hoje, em 0,5 s de CPU, e e' a mesma matematica
 que os extremos de grafo que eu ja' estava fazendo.
+
+## L191. PRIMEIRO CONTROLE APROVADO da linha: SAT resolve no-three-in-line.
+## E a licao e' que o meu verificador salvou o encoding tres vezes
+
+Depois de 4 mecanismos refutados em C5 (L185-L189) e um alvo novo escolhido
+pela regra 11a (contar buracos ANTES), o controle finalmente passa.
+
+**Escolha do alvo (regra 11a, medida):** baixei `_data/open_targets.json` do
+leapsinbounds (1121 alvos). Funil objetivo (witness + verified + gap>=1 +
+escala<1e6) -> **251 alvos**. O ranking ingênuo por gap relativo apontava
+schur-9 (4793%) e weak-schur-8 (2981%) -- **armadilha**: esses gaps gigantes
+sao upper bounds de LITERATURA, nao oportunidades. O alvo certo e' gap pequeno
+com AMBOS os bounds verificados:
+
+    no-three-in-line-75   lo=148 verified  up=150 verified  gap=2
+    no-three-in-line-77   lo=152 verified  up=154 verified  gap=2
+
+Confirmado na fonte primaria: MathWorld (2026-12-11) "configurations with 2n
+points are known for every lattice with 2<=n<=78 EXCEPT n=75 and 77".
+Flammenkamp (2026-10-28) lista n=74 e n=78, pulando 75-77. **n=75 esta' aberto
+e o buraco e' de 2 pontos (148 -> 150).**
+
+**Reformulacao estrutural que torna o problema tratavel:** 2n pontos em n x n
+com <=2 por linha e por coluna => EXATAMENTE 2 por linha e 2 por coluna =>
+o objeto e' um grafo bipartido 2-regular => **par de permutacoes**. Validade
+por linha/coluna fica automatica. Implementado em `no3_perm.py`.
+
+**O heuristico falhou (e isso e' dado):** recozimento sobre transposicoes
+empaca em 2 triplas (n=12), 4-6 (n=15), 6-9 (n=20) -- identico com 1M sweeps.
+Platô de HEURISTICA COM HORIZONTE, nao de orcamento.
+
+**A troca de ferramenta (o ponto):** n=75 e' finito, logo "existe 150 pontos
+sem 3 colineares?" e' DECIDIVEL. Procedimento completo nao tem platô. E' o que
+Heule fez para n=65..76 (MathWorld: "Heule's solutions were found using a
+Boolean satisfiability solver"). Encoding em `no3_sat.py` com CaDiCaL.
+
+**TRES bugs meus, todos pegos pelo verificador independente:**
+  1. `score_vec` empacotava (dx,dy,c) num inteiro e colidia -> 21330 onde o
+     correto era 204. Trocado por np.unique sobre linhas estruturadas.
+  2. Depois disso, contava PARES por reta em vez de PONTOS. Uma reta com k
+     pontos tem C(k,2) pares; fazer C(pares,3) infla. Corrigido contando
+     pontos distintos por reta. Validado: vec==ref em 9 de 9 casos.
+  3. `retas_rapido` enumerava direcoes primitivas e perdia **277 de 406**
+     retas em n=10 (achava 136). O SAT entao "resolvia" com 12 triplas
+     colineares. Corrigido para enumeracao por TODOS os pares (completa por
+     construcao).
+  **Sem o verificador independente, os tres teriam virado "resultado".**
+
+**CONTROLE APROVADO (regra 4), medido:**
+    n=10  SAT  20 pontos  verificador=VALIDO  0.1s
+    n=12  SAT  24 pontos  verificador=VALIDO  3.5s
+    n=15  SAT  30 pontos  verificador=VALIDO  192.5s
+
+**O que NAO foi feito:** n=75. O custo cresce ~50x por passo (0.1 -> 3.5 ->
+192.5), o que poe n=75 fora de alcance com este encoding (n^2 variaveis, O(n^4)
+clausulas de reta). O proximo passo nao e' orcamento: e' quebra de simetria
+(rot4/rct4, que Heule usa) e encoding por cardinalidade mais apertado.
+
+**Regra:** quando um heuristico empaca num valor fixo independente de
+orcamento, o diagnostico nao e' "preciso de mais", e' "preciso de completude".
+E quando o alvo e' finito, completude existe. A pergunta certa passa a ser
+qual o CUSTO da completude -- aqui, ~50x por passo de n.
+
+**Custo desta rodada:** ~25 min CPU. Arquivos: `verified/no3_verifica.py`,
+`verified/no3_busca.py`, `verified/no3_perm.py`, `verified/no3_sat.py`,
+`triagem_v2.py`, `_data/open_targets.json`.
