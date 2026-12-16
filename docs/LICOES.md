@@ -4590,7 +4590,7 @@ tem a mesma aparencia de rigor. Um argumento correto em 79% dos casos e' um
 argumento errado. Contar as classes antes de enunciar o lema -- e checar cada
 classe separadamente, como manda a L19.
 
-## L197. GERACAO DE RESTRICOES FUNCIONA: 0.392415422 -> 0.381330143 (96,5% do gap fechado)
+## L204. GERACAO DE RESTRICOES FUNCIONA: 0.392415422 -> 0.381330143 (96,5% do gap fechado)
 
 O metodo que faltava. Formulacao:
     variaveis (h, mu):  min mu  s.a.  O_k(h) <= mu  para k em K,
@@ -4616,7 +4616,7 @@ Esclarecimento sobre o L164 (objecao tipo Remez):
     tem o mesmo sinal (mu - O_k >= 0). Nao precisa de alternancia.
     A objecao do L164 estava certa para o metodo errado. Registrada a distincao.
 
-## L198. HAUGLAND NAO E' MOVEL -- agora com 12 multistarts, nao 154 partidas cegas
+## L205. HAUGLAND NAO E' MOVEL -- agora com 12 multistarts, nao 154 partidas cegas
 
 Teste definitivo com geracao de restricoes, 12 sementes (haugland, const, degrau,
 6 ruidos, 3 fourier), todas reparadas para sum = N/2:
@@ -4638,7 +4638,7 @@ toda coordenada -- a restricao de massa mata o passo. Isso NAO significa que 0.5
 seja otimo (nao e': Haugland da' 0.3809). Significa que 0.5 e' uma armadilha
 para metodos de gradiente. Registrar como limitacao do metodo, nao do problema.
 
-## L199. A ESTRUTURA DO OTIMO: empilhar lags ativos, nao equalizar todos (L178 quantificado)
+## L206. A ESTRUTURA DO OTIMO: empilhar lags ativos, nao equalizar todos (L178 quantificado)
 
 Medido (# lags com O_k dentro de 1e-9 do maximo, de 2N-1 = 101):
 
@@ -4662,7 +4662,7 @@ REINTERPRETACAO DO L178 (que dizia "equalizar e' pior"):
     A conclusao do L178 estava certa e o diagnostico estava incompleto: o problema
     nao e' equalizar, e' equalizar o conjunto errado.
 
-## L200. O QUE FALTA: o otimo exige JANELA DE PLATO, e nenhuma familia nossa tem uma
+## L207. O QUE FALTA: o otimo exige JANELA DE PLATO, e nenhuma familia nossa tem uma
 
 Haugland tem plato em k=2..21: 20 lags EXATAMENTE iguais. Isso e' um sistema de
 19 equacoes (O_3=O_2, ..., O_21=O_2) que a construcao dele satisfaz por desenho.
@@ -5299,7 +5299,7 @@ Custo deste controle: 4 execucoes de 20.000 passos com atualizacao incremental
 de A^2 (O(N) por aresta em vez de O(N^2), 22.000x mais barato, validado com
 |A^2 - A@A|_max = 0,0). O erro da L88 custou uma licao inteira para ser pego.
 
-## L201. A INVERSao (O_k = m) FUNCIONA -- e produz uma ARMADILHA PERFEITA
+## L208. A INVERSao (O_k = m) FUNCIONA -- e produz uma ARMADILHA PERFEITA
 
 Implementei a mudanca de problema pedida no L200: em vez de min max_k O_k,
 resolver o SISTEMA O_k = m na janela do plato, com Levenberg-Marquardt limitado.
@@ -5347,7 +5347,7 @@ Formulacao correta (para a proxima):
     sum h = N/2, 0 <= h <= 1
 que e' o L197 COM a janela fixada -- hibrido, nao substituicao.
 
-## L202. O QUE REALMENTE MUDOU ESTA RODADA: 96,5% do gap, por mudanca de metodo
+## L209. O QUE REALMENTE MUDOU ESTA RODADA: 96,5% do gap, por mudanca de metodo
 
 Inventario honesto do que ficou:
 
