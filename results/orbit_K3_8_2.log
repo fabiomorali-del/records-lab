@@ -1,0 +1,7 @@
+=== K_3(8,2) ORBITAL: mundo=6561 bola=129 esfera=51
+  orbitas=834 (reducao 7.9x)
+  matriz (834, 834) nnz=99114
+  status=1 (Time limit reached. (HiGHS Status 13: Time limit reached)) tempo=800.0s
+  |C|=101  verificacao=6561/6561 PASS
+  escrito em /home/fabio/records-lab/results/K3_8_2_orbit.txt  |C|=101
+EXIT=0

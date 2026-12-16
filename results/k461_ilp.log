@@ -1,0 +1,31 @@
+=== K_4(6,1): ILP exato, mundo=4096, bola=19
+  matriz: (4096, 4096), nnz=77824
+  rodando HiGHS (fase 1: minimizar)...
+Running HiGHS 1.12.0 (git hash: 4f96ee8): Copyright (c) 2025 HiGHS under MIT licence terms
+MIP has 4096 rows; 4096 cols; 77824 nonzeros; 4096 integer variables (4096 binary)
+Coefficient ranges:
+  Matrix  [1e+00, 1e+00]
+  Cost    [1e+00, 1e+00]
+  Bound   [1e+00, 1e+00]
+  RHS     [1e+00, 1e+00]
+Presolving model
+4096 rows, 4096 cols, 77824 nonzeros  0s
+4096 rows, 4096 cols, 77824 nonzeros  0s
+Presolve reductions: rows 4096(-0); columns 4096(-0); nonzeros 77824(-0) - Not reduced
+Objective function is integral with scale 1
+
+Solving MIP model with:
+   4096 rows
+   4096 cols (4096 binary, 0 integer, 0 implied int., 0 continuous, 0 domain fixed)
+   77824 nonzeros
+
+Src: B => Branching; C => Central rounding; F => Feasibility pump; H => Heuristic;
+     I => Shifting; J => Feasibility jump; L => Sub-MIP; P => Empty MIP; R => Randomized rounding;
+     S => Solve LP; T => Evaluate node; U => Unbounded; X => User solution; Y => HiGHS solution;
+     Z => ZI Round; l => Trivial lower; p => Trivial point; u => Trivial upper; z => Trivial zero
+
+        Nodes      |    B&B Tree     |            Objective Bounds              |  Dynamic Constraints |       Work      
+Src  Proc. InQueue |  Leaves   Expl. | BestBound       BestSol              Gap |   Cuts   InLp Confl. | LpIters     Time
+
+ u       0       0         0   0.00%   -inf            4096               Large        0      0      0         0     0.1s
+ J       0       0         0   0.00%   -inf            4095               Large        0      0      0         0     0.2s

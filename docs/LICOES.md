@@ -6918,3 +6918,129 @@ O padrao e' consistente e a explicacao tambem: **o CDCL nao paga por tamanho, pa
 por falta de estrutura local aprendivel.** O contador global sobre 5625 variaveis
 da' ao solver o bound "faltam N pontos ate 150" em cada propagacao -- e' informacao
 global que nenhuma versao local substitui.
+
+## L204 — ILP orbital: a simetria cíclica custa mais do que economiza
+
+**Medido (controles, todos PASS no verificador por força bruta):**
+
+| célula | ótimo conhecido | orbital C_n | perda |
+|---|---|---|---|
+| K_2(4,1) | 4 | 5 | +25% |
+| K_2(5,1) | 7 | 10 | +43% |
+| K_3(4,1) | 9 | 12 | +33% |
+| K_3(5,1) | 27 | 31 | +15% |
+| K_3(8,3) | 27 (upper) | 29 | +7% |
+| K_3(8,2) | 81 (upper) | 101 | +25% |
+
+**O que isso significa:** restringir C a ser união de órbitas do shift cíclico
+reduz o ILP de 6561 para 834 variáveis, mas **paga 7–43% de qualidade**. Em
+todas as 6 células o orbital devolveu um código PIOR que o melhor conhecido —
+inclusive nos 4 controles onde o ótimo é exato e conhecido. A restrição de
+simetria não é "sem perda": ela exclui o ótimo.
+
+**Lição operacional:** o harvest V3R1T4S recomenda "solve the orbit set-cover
+exactly with CP-SAT or an ILP". Isso funciona quando o ótimo é simétrico. Nas
+células q≤4 ele **não é**, e o orbital mede o defeito da restrição, não o
+problema. Antes de adotar simetria, rodar nos controles com ótimo exato — se
+piorar em ≥1 controle, a restrição está errada para essa família.
+
+**Nota de método:** os 4 controles têm ótimo exato conhecido (K_2(4,1)=4,
+K_2(5,1)=7, K_3(4,1)=9, K_3(5,1)=27). Foi isso que permitiu detectar a perda;
+sem eles, "29 em K_3(8,3)" passaria como resultado.
+
+---
+
+## L96. A BRECHA QUANTIFICADA: a metrica certa e' q^(1/r), nao q; e o proprio autor diz que o r=6 estao fraco
+
+Esta licao corrige o alvo. Eu estava perseguindo `S(k)` -- o numero errado.
+
+### O que a recorrencia realmente otimiza
+Teorema 2.3 de Ageron: template de largura `q` com `n+1` cores + particao base
+de tamanho `S(k)`  =>  `S(k+n) >= q*S(k) + t`. Aplicado repetidamente, o que
+COMPOE e' a media geometrica por cor adicionada:
+
+    gamma >= q^(1/n)     (n = numero de cores do template - 1)
+
+Isso e' o Corolario 2.9 do proprio paper, mas eles usam isso UMA vez para dizer
+`gamma >= 380^(1/5)`. Nao usam como FUNCAO OBJETIVO. E a diferenca importa:
+
+```
+r    q      t     q^(1/r)   ganho vs anterior
+1      3      1   3.00000   --
+2      9      4   3.00000   +0.00000
+3     33      6   3.20753   +0.20753
+4    111     43   3.24587   +0.03833
+5    380    148   3.28063   +0.03476
+6   1160    536   3.24148   -0.03915   <<< PIOR QUE r=5
+```
+
+**A sequencia NAO e' monotonica.** O `r=5` (`q=380`, `gamma=3.28063`) bate o
+`r=6` (`q=1160`, `gamma=3.24148`). O paper diz que buscou o maior `(a,b)` em
+**ordem lexicografica** -- que premia `q` bruto, e portanto `r` grande, mesmo
+quando a taxa cai.
+
+### O que o proprio autor admite
+Citacao literal do arXiv:2112.03175v2, secao 2.3:
+- *"Inequality (5) cannot be further improved by only searching for **symmetric**
+  S-templates whose special color is the last in order of apparition (and with a
+  multiplicative factor less than or equal to 118)."*
+  -> `q > 380` em `n=6` NAO foi excluido. So' foi excluido **entre os simetricos**.
+- *"Although we could not find a better S-template with seven colors, inequality
+  (7) can **definitely be improved by a wide margin**."*
+
+Duas aberturas declaradas pelo autor, nenhuma fechada.
+
+### A meta exata, calculada
+Para bater `gamma = 380^(1/5) = 3.28063`:
+```
+n=5 cores (r=4): precisa q >= 116    (atual 111)   -> +4,5%
+n=6 cores (r=5): precisa q >= 381    (atual 380)   -> +0,3%   <<< MAIS BARATO
+n=7 cores (r=6): precisa q >= 1247   (atual 1160)  -> +7,5%
+n=8 cores (r=7): precisa q >= 4090   (atual 4095 do template do Claude -> JA' BATE)
+```
+
+**`n=6, q=381` e' o alvo mais barato de todos: 2.286 variaveis, 443k clausulas.**
+Um unico SAT ali quebra a taxa recorde de Schur. E o `n=8` revela que o template
+de 7 deslocamentos do Claude (`4095*S(k)+1750`) JA' supera `gamma` -- ou seja, a
+taxa publicada de 3.28 esta' desatualizada e ninguem refez a conta.
+
+### Reformulacao propria (nao encontrada nos papers que li)
+A condicao de wrap da Definition 2.1,
+```
+x+y <= p ==> x+y nao em A_c    e    x+y > p ==> x+y-p nao em A_c
+```
+
+e' EXATAMENTE "A_c e' sum-free no grupo ciclico Z_p". Logo:
+
+    S-template de n cores  ==  particao de Z_p\{0} em n-1 conjuntos
+                                ciclico-sum-free + uma classe especial linear
+
+Nenhum dos papers enuncia assim. Isso e' util porque a teoria de sum-free em Z_p
+e' muito mais rica (Diananda-Yap; Deshouillers-Freiman-Sos-Temkin: os grandes
+sao intervalos), o que sugere um caminho de CONSTRUCAO em vez de busca.
+
+### Bugs meus que os controles pegaram (2 em 1 hora)
+1. **DFS com teste de wrap errado** -- comparava `a+a-p == v` em vez de
+   pertencimento. Calibracao `S+(3)=9` falhou (deu 6). Corrigido.
+2. **`CardEnc.atmost` com `top_id` repetido** -- as variaveis auxiliares
+   colidiam entre chamadas e o solver devolvia UNSAT em `n=3,p=9` (que e' SAT).
+   Corrigido para pairwise, que para `n<=8` e' minimo (<=28 clausulas por v).
+
+O segundo e' o mesmo padrao de erro da sessao anterior (`consolida_resultados`):
+identificador compartilhado entre iteracoes. **Dois bugs com a mesma raiz em dois
+contextos diferentes nao e' coincidencia -- e' um vies meu.**
+
+### Calibracao final do verificador de templates
+```
+n=2 p= 3: SAT   (esperado SAT)   OK     n=4 p=33: SAT   (esperado SAT)   OK
+n=2 p= 4: UNSAT (esperado UNSAT) OK     n=4 p=34: UNSAT (esperado UNSAT) OK
+n=3 p= 9: SAT   (esperado SAT)   OK
+n=3 p=10: UNSAT (esperado UNSAT) OK
+```
+6/6. `S+(4)=33` provado exato em 0,73 s por UNSAT. Base solida.
+
+### Regra
+**Antes de otimizar, escreva qual e' a FUNCAO OBJETIVO da recorrencia, nao do
+termo.** Para qualquer construcao recursiva `X(k+r) >= q*X(k)+t`, o que compoe e'
+`q^(1/r)`, e otimizar `(q,t)` lexicograficamente pode PIORAR a taxa -- aqui
+piorou, e o autor nao percebeu porque comparou dentro de cada `r`, nao entre `r`.

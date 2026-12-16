@@ -1,0 +1,7 @@
+=== K_3(8,3) ORBITAL: mundo=6561 bola=577 esfera=12
+  orbitas=834 (reducao 7.9x)
+  matriz (834, 834) nnz=355182
+  status=0 (Optimization terminated successfully. (HiGHS Status 7: Optimal)) tempo=410.6s
+  |C|=29  verificacao=6561/6561 PASS
+  escrito em /home/fabio/records-lab/results/K3_8_3_orbit.txt  |C|=29
+EXIT=0
