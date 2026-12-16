@@ -7044,3 +7044,98 @@ n=3 p=10: UNSAT (esperado UNSAT) OK
 termo.** Para qualquer construcao recursiva `X(k+r) >= q*X(k)+t`, o que compoe e'
 `q^(1/r)`, e otimizar `(q,t)` lexicograficamente pode PIORAR a taxa -- aqui
 piorou, e o autor nao percebeu porque comparou dentro de cada `r`, nao entre `r`.
+
+### CORRECAO na L96
+Escrevi no rascunho que "todos os q otimos sao 3*primo". **FALSO.** Verificado:
+```
+q = 3, 9, 33, 111, 380, 1160, 4095
+q % 3 = 0,0,0,0, 2, 2, 0     -> 380 e 1160 NAO sao divisiveis por 3
+```
+O padrao verdadeiro e' mais fraco: `q(n) ~ 3*q(n-1)` com correcao
+(`33=3*9+6`, `111=3*33+12`, `380=3*111+47`, `1160=3*380+20`). A razao por cor
+converge para um valor logo acima de 3, e e' isso que `q^(1/r)` mede.
+Registro a correcao porque afirmacao errada em doc de pesquisa e' pior que
+ausencia de afirmacao.
+
+---
+
+## L97. QUATRO ACHADOS DUROS nos templates publicados: t=m-1 confirmado, os tres sao ASSIMETRICOS, a Tabela 6 do PDF esta' QUEBRADA, e o recorde de taxa nao e' o que eu pensava
+
+Transcrevi as Tabelas 5, 6 e 7 de arXiv:2112.03175v2 (os tres S-templates
+publicados) e verifiquei cada um com o verificador exato
+(`schur/templates_publicados.py`). Quatro coisas sairam.
+
+### (1) t = m-1 nos TRES templates, e isso expoe o n=7
+```
+Tabela 5  n=4 p=33    tamanhos [9,6,8,10]     m=7    t=6     -> (33, 6)
+Tabela 6  n=5 p=111   tamanhos [18,18,18,13,44]  m=44   t=43    -> (111, 43)
+Tabela 7  n=6 p=380   tamanhos [44,60,42,46,50,138] m=149 t=148  -> (380, 148)
+```
+`t = m-1` nos TRES. E as desigualdades publicadas sao `33S+6`, `111S+43`,
+`380S+148` -- exatamente `(q, m-1)`. Confirmado: **`t` nao e' um parametro livre,
+e' o menor elemento da cor especial menos 1.**
+
+O `n=7` publicado e' `(1160, 536)` -> implicaria `m = 537`, mas `537/1160 = 0,463`
+contra `m/q` estavel em ~0,39 nos outros dois. **O `n=7` nao segue o padrao --
+e e' justamente o que os autores dizem "can definitely be improved by a wide
+margin".** Ou seja: o suspeito e' o mesmo lado que eles admitem fraco.
+
+### (2) Os tres templates publicados sao ASSIMETRICOS
+```
+Tabela 5: simetrico? NAO  (1 e 33 em cores diferentes: 0 vs 3)
+Tabela 6: simetrico? NAO  (1 e 111 em cores diferentes: 0 vs 4)
+Tabela 7: simetrico? NAO  (1 e 380 em cores diferentes: 0 vs 5)
+```
+Isso e' importante e complica a leitura ingenua: o paper diz que para `>5 cores`
+so' buscou templates SIMETRICOS, mas os objetos que ele publica **nao sao
+simetricos**. A resolucao e' que a Definicao 2.8 deles exige simetria da particao
+*derivada* (aplicando a extensao com particao de comprimento 1), nao da tabela
+crua. Registro isto como **ambiguidade nao resolvida** -- nao afirmo que a
+restricao e' inofensiva nem que e' fatal. O que e' FATO: os templates publicados
+nao satisfazem a minha leitura direta da Definicao 2.8.
+
+### (3) A Tabela 6 do PDF esta' INCOMPLETA (erro no artigo)
+Ao transcrever e verificar, o inteiro **49 nao aparece em nenhuma das 5 classes**:
+```
+faltando em T6: [49]      repetidos: []
+49 na cor 0 -> VALIDO
+49 na cor 3 -> VALIDO     <- DUAS classes produzem template valido
+```
+**Duas** atribuicoes distintas dao templates validos. Logo a tabela impressa nao
+determina o template: falta um elemento e ele e' ambiguo. O script completa
+automaticamente **apenas quando exatamente uma cor valida**; aqui reporta
+ambiguo e nao inventa. Este e' um erro verificavel em artigo publicado, achado
+por verificador exato -- o tipo de coisa que o contrato de pesquisa premia.
+
+### (4) CORRECAO do meu proprio numero: o recorde de taxa e' 3,28123, nao 3,28063
+```
+r=5  q= 380  ->  380^(1/5)   = 3,28063   (Ageron, citado como o recorde)
+r=7  q=4095  ->  4095^(1/7)  = 3,28123   <- MAIOR
+```
+O template de 7 deslocamentos (`S(k+7) >= 4095*S(k) + 1750`, achado por
+Claude/Anthropic em nov/2026) ja' superou o `380^(1/5)` que o Ageron cita como
+Corolario 2.9. **A taxa publicada de 3,28 esta' desatualizada.**
+
+Consequencia pratica, recalculada:
+```
+para bater 3,28123:  r=4 precisa q>=116 (atual 111)   +4,5%
+                     r=5 precisa q>=381 (atual 380)   +0,3%   <<< MAIS BARATO
+                     r=6 precisa q>=1249 (atual 1160) +7,7%
+```
+O alvo de menor esforco e' **n=6 cores com q=381**: 2.286 variaveis, 443k
+clausulas. Um SAT.
+
+### Regularidade empirica [HEURISTICA, nao provada]
+`m/q` estabiliza perto de 0,39 nos dois niveis altos:
+```
+m/q = 7/33 = 0,212 | 44/111 = 0,396 | 149/380 = 0,392
+```
+Se vale para `n=7`, entao `t ~ 0,39*1160 - 1 ~ 450`, nao 536. Sugere que o
+`(1160, 536)` tem `t` grande demais -- consistente com a admissao dos autores.
+**Nao e' lei**; e' uma pista para onde procurar.
+
+### Regra
+**Transcreva o objeto publicado e verifique-o antes de usar qualquer numero
+dele.** Nesta sessao isso rendeu: uma tabela incompleta no PDF, a confirmacao de
+`t=m-1`, a assimetria dos tres templates, e a correcao de que o recorde de taxa
+nao e' o que o paper cita. Nenhum desses fatos aparece lendo o abstract.
