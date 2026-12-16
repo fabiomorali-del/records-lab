@@ -5406,3 +5406,67 @@ licao existe para que a L90 nao vire, em uma sessao futura, a afirmacao de que o
 conectoma do C. elegans esta' abaixo do otimo.
 
 (Resultado do holdout na L91.)
+
+---
+
+## L91. O ganho da busca era OVERFITTING PURO: +0,1107 no treino vira -0,0097 no teste (encolhimento de 109% do ganho)
+
+A L90 levantou a suspeita e prometeu o teste. Este e' o resultado, e ele fecha a
+questao de forma limpa.
+
+### Desenho
+5 splits estratificados (50% treino / 50% teste, preservando a proporcao de
+positivos). Em cada split: evolui um grafo ALEATORIO de mesmo grau maximizando
+AUC **so no treino** (40.000 trocas), depois mede no teste. Compara contra o
+conectoma real -- que nunca viu rotulo nenhum -- no **mesmo** conjunto de teste.
+
+### Os 5 splits
+```
+split   treino                      TESTE
+        evoluido   real     gap     evoluido   real     delta
+0       0,5987   0,4994  +0,0993    0,4832   0,4840   -0,0008
+1       0,6082   0,4949  +0,1133    0,5174   0,5366   -0,0192
+2       0,6127   0,4678  +0,1449    0,4916   0,4987   -0,0071
+3       0,5990   0,5045  +0,0945    0,4878   0,5025   -0,0147
+4       0,6244   0,5229  +0,1015    0,5055   0,5123   -0,0067
+```
+
+```
+vantagem do evoluido no TREINO : +0,1107
+vantagem do evoluido no TESTE  : -0,0097 +- 0,0073
+encolhimento treino->teste     : 0,1204 = 109% do ganho
+```
+
+### O veredito
+**Overfitting puro, e nao um pouco: 109%.** A vantagem de +0,1107 no treino nao
+so' desaparece no teste -- ela **inverte de sinal**. O grafo evoluido fica
+0,0097 PIOR que o conectoma real em dados que ele nao viu.
+
+Os 5 splits concordam (4 negativos, 1 empate em -0,0008, nenhum positivo). Com
+desvio-padrao 0,0073 e media -0,0097, o intervalo e' aproximadamente
+[-0,0107, -0,0018]: **exclui zero pela esquerda**. Nao e' ruido.
+
+### O que isso significa
+1. **Os +0,0347 de "vitoria" da L90 eram decoracao.** Com 80.000 trocas, a busca
+   aprendeu quais pares especificos respondem -- informacao que o conectoma real
+   nao possui e nao poderia possuir.
+2. **O conectoma real generaliza melhor que um grafo ajustado aos rotulos.**
+   Isso e' notavel: a estrutura biologica, formada sem acesso a este dataset,
+   supera um otimizador que viu as respostas.
+3. **A L88 estava certa por acidente, a L89 errada por excesso de rigor, e a L90
+   certa em levantar a suspeita.** A conclusao verdadeira e' a da L88: o
+   conectoma real e' um ponto muito bom -- mas a razao correta nao e' "a busca
+   nao consegue melhorar" (a busca melhora no treino), e' **"a busca so'
+   melhora decorando"**.
+
+### A regra final desta linha
+**Todo otimizador que ve os rotulos precisa ser avaliado em holdout, sempre,
+mesmo quando o ganho parece grande -- especialmente quando parece grande.** Um
+ganho de +0,11 no treino que vira -0,01 no teste e' a assinatura de que a
+"descoberta" era a propria metrica. E o encolhimento (109%) e' mais informativo
+que o ganho: ele mede quanto do resultado era ruido ajustado.
+
+Ha' uma simetria desagradavel aqui: eu passei a sessao inteira criticando o
+paper por nao testar otimalidade, e a primeira coisa que minha propria busca
+fez foi decorar. A verificacao nao protege contra vies do pesquisador -- so'
+contra erro de calculo.
