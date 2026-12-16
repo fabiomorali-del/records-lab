@@ -4378,3 +4378,98 @@ problema continuo diretamente.
 construcao discreta pequena (N=51), o proximo passo nao e' aumentar o
 parametro nem aumentar N: e' escrever o problema continuo e atacar a classe de
 funcoes, nao o parametro.
+
+---
+
+## L85. MEDIDO COM GABARITO REAL: caminhos de 2 passos predizem propagacao de sinal entre neuronios SEM sinapse direta (AUC 0,6438 vs 0,5766 direto; 0,6033 dentro do estrato sem conexao)
+
+Primeiro resultado desta sessao com **gabarito externo medido**, nao construcao
+minha. Fecha a L84 com o teste que faltava.
+
+### Dados
+- **Atividade (gabarito)**: Randi et al. 2023, *Neural signal propagation atlas
+  of C. elegans*, Nature 623:406-414. Obtido via pacote `wormneuroatlas`
+  (PyPI, do proprio primeiro autor) -> `data/funatlas.h5` (18 MB, local).
+  `wt/dFF` 300x300 = resposta medida; `wt/q` = q-valor FDR; `wt/occ1` = n obs.
+- **Estrutura**: Cook et al. 2019 / OpenWorm c302 `herm_full_edgelist.csv`.
+- **Casamento**: 4.641 arestas (2.949 quimicas + 1.693 eletricas) sobre os 300
+  neuronios do atlas.
+- **Custo total**: ~5 s de CPU. Nenhuma GPU.
+
+### O placar (25.172 pares com observacao, 1.000 positivos = 4,0%)
+```
+preditor                          AUC      veredito
+A^1  conexao direta ........... 0,5766     fraco
+A^2  caminhos de 2 passos ..... 0,6438     prediz
+grau (heuristica inicial) ..... 0,5537     fraco
+CONTROLE rotulos embaralhados . 0,5042     moeda (metrica nao infla)
+
+A^2 - A^1 = +0,0672
+A^2 bootstrap 95% = [0,6269 ; 0,6611]      nao cruza 0,5 nem 0,5766
+```
+
+### O controle que decide (T1): o ganho NAO e' proxy de A^1
+Se A^2 so' fosse "tem sinapse direta", a AUC dentro do estrato A^1=0 seria 0,5.
+```
+estrato                         n       positivos   AUC(A^2)
+A^1 = 0 (SEM sinapse direta)   23.160    773 (3,3%)   0,6033   PREDIZ
+A^1 = 1 (COM sinapse direta)    2.012    227 (11,3%)  0,5472   fraco
+```
+**O sinal esta' no estrato SEM conexao direta.** Isso reproduz exatamente a
+afirmacao de Sale & Richardson 2026 -- "muitos neuronios respondem apesar de nao
+receberem sinapse direta da celula estimulada" -- contra a atividade medida, sem
+ajustar um unico parametro.
+
+### Monotonicidade (T4): resposta e' dose-dependente em A^2
+```
+A^2 = 0      12.983 pares   305 positivos    2,35%
+A^2 = 1       4.083 pares   155 positivos    3,80%
+A^2 = 2-3     4.395 pares   217 positivos    4,94%
+A^2 = 4-7     2.915 pares   250 positivos    8,58%
+A^2 = 8-15      750 pares    66 positivos    8,80%
+A^2 = 16+        46 pares     7 positivos   15,22%
+```
+Crescimento monotono de 6,5x entre A^2=0 e A^2>=16. Nao e' um degrau binario --
+e' contagem, como o preditor prediz.
+
+### Controles de grau (T5): A^2 nao e' so' "neuronio famoso"
+```
+grau de saida do estimulado ...... AUC 0,5051   moeda
+grau de entrada do observado ..... AUC 0,5095   moeda
+A^2 .............................. AUC 0,6438
+```
+Um neuronio com muitas conexoes nao e' mais provavel de propagar para qualquer
+alvo. E' a **composicao** do caminho que importa.
+
+### Via quimica vs eletrica (T3)
+```
+A^2 quimico ...................... 0,6101
+A^2 eletrico (gap junctions) ..... 0,5801
+restrito a A^1=0:
+  quimico ........................ 0,5706
+  eletrico ....................... 0,5505
+```
+Ambas contribuem; a quimica carrega mais. Nao ha' uma via unica.
+
+### O que NAO fiz, e e' importante
+- **Nao ajustei nenhum parametro.** Sem fit, sem treino. So' contei caminhos.
+- Nao usei o `unc31` (mutante) nem o `wildcp` (conectoma completo) -- so' o `wt`.
+- Nao testei coarsening (classes de celulas), que e' a segunda metade do paper.
+- A AUC de 0,64 e' modesta em termos absolutos: predizer *quais* pares respondem
+  continua sendo dificil. O ganho sobre o baseline e' o achado, nao o valor.
+
+### Regra (a que eu levo desta)
+**Um preditor barato pode superar a intuiçao obvia -- teste contra o gabarito
+antes de teorizar.** "Neuronio conectado propaga sinal" parecia obvio e da'
+AUC 0,5766. Contar caminhos de 2 passos, que ninguem chamaria de mecanismo,
+da' 0,6438. E o ganho esta' justamente onde a intuicao falha: nos pares sem
+conexao alguma.
+
+Custo de achar isso: 5 s de CPU e um download de 18 MB. Custo de nao testar:
+a L84 teria ficado como "impossivel" quando a versao falsificavel era barata.
+
+### A ligacao com a linha anterior (nao e' coincidencia)
+A condicao "sem 2x2 de 1s" dos cap sets / Zarankiewicz (L78/L79) e'
+**literalmente** "A^2 sem entrada >= 2". O preditor que funciona no cerebro real
+mede a mesma quantidade que eu estava extremizando em problemas combinatorios.
+As duas linhas se encontraram por baixo.
