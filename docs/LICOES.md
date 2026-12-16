@@ -7669,3 +7669,61 @@ codificacao contra uma solucao publicada prova soundness, mas **nao prova
 achabilidade**. Antes de investir numa busca, meca o custo num caso com solucao
 conhecida do mesmo tamanho -- se nao achar, a densidade e' o obstaculo e nenhuma
 quantidade de CPU resolve.
+
+---
+
+## L108. O QUE 380 NAO E': a busca de Ageron em n=6 NUNCA esgotou o espaco -- e minha L97 estava errada por ler a definicao de simetria errada
+
+### Verbatim do paper (linhas 599-604 do ageron2021.txt)
+> "We produced S-templates using the **lingeling SAT solver**. We sought templates
+> providing us with the largest value of (a,b) (in the lexicographic order). **In
+> order to reduce the search space when the number of colors exceeded five we only
+> looked for symmetric S-templates**, we assumed that the special color was the last
+> color to appear and we constrained the m_c's out of being too small."
+
+E na discussao (linhas 636-642):
+> "**(5) cannot be further improved by only searching for symmetric S-templates**
+> whose special color is the last in the order of apparition (and with a
+> multiplicative factor less than or equal to 118). ... Although we could not find a
+> better S-template with seven colors, **inequality (7) can definitely be improved by
+> a wide margin**."
+
+**Consequencia dura:** `q=380` em n=6 nao e' um maximo provado. E' o melhor em
+**templates simetricos, com cor especial por ultimo e com m_c limitado**. O
+espaco dos **nao-simetricos** em n=6 nunca foi varrido. E basta `q=381`
+(+0,26%) para bater o recorde de taxa.
+
+### Correcao da L97 (erro meu)
+A L97 afirmou "os tres templates publicados sao assimetricos (1 e p em cores
+diferentes)". **Esse teste estava errado.** A Def 2.8 do paper diz:
+
+> "A sum-free partition A1..An of [[1,p]] is said to be symmetric if for all x,
+> x and p+1-x belong to the same subset. **An S-template with n colors is said to
+> be symmetric if the sum-free n-partition DERIVED from this template by applying
+> the extension procedure of Theorem 2.3 with a sum-free partition with length one
+> is symmetric.**"
+
+Ou seja: a simetria e' do **particionamento estendido** (em `[[1, p+t]]`, n+1
+cores), **nao do template em `[[1,p]]`**. Eu apliquei a definicao do primeiro
+paragrafo (particionamento) ao objeto do segundo (template). A conclusao "sao
+assimetricos" nao foi medida -- foi um erro de leitura de definicao. **Retirada.**
+Nao sei se os tres templates sao ou nao simetricos no sentido da Def 2.8, porque
+nao implementei o procedimento de extensao do Teorema 2.3.
+
+### O que isso preserva e o que derruba
+- **Preserva:** a tabela de taxas, `t = m-1`, a incompletude da Tabela 6, e o
+  fato de `4095^(1/7) = 3,28123` ser o recorde.
+- **Derruba:** qualquer inferencia que eu tenha tirado de "sao assimetricos".
+  Em particular, a ideia de que "Ageron so' refutou q>380 entre simetricos,
+  logo ha' espaco do lado assimetrico por causa da assimetria medida" -- a
+  premissa factual nao existia.
+- **Reforca, por outro caminho:** o espaco do lado nao-simetrico em n=6 E'
+  inexplorado -- nao porque medi a assimetria dos templates, mas porque o paper
+  **declara** que restringiu a busca a simetricos.
+
+### Regra
+**Antes de usar uma definicao, leia os DOIS paragrafos dela.** A Def 2.8 tem
+duas frases: a primeira define simetria para particionamento, a segunda redefine
+para template como propriedade do objeto estendido. Eu peguei a primeira e
+apliquei ao objeto da segunda. Um erro de 3 linhas de leitura produziu uma
+"descoberta" (L97) que ficou semanas no registro como fato.

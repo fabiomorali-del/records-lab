@@ -1,0 +1,18 @@
+<frozen site>:101: RuntimeWarning: Unexpected value in sys.prefix, expected /home/fabio/records-lab/.venv, got /home/fabio/records-lab/schur/../.venv
+<frozen site>:101: RuntimeWarning: Unexpected value in sys.exec_prefix, expected /home/fabio/records-lab/.venv, got /home/fabio/records-lab/schur/../.venv
+schur-9: prefixos-template (cor de p especial, k=cores usadas):
+  p=     2 k=2 gamma=2.000000  
+  p=     3 k=3 gamma=1.732051  
+  p=     4 k=4 gamma=1.587401  
+  p=     5 k=4 gamma=1.709976  
+  p=     6 k=4 gamma=1.817121  
+  p=     7 k=4 gamma=1.912931  
+  p=     8 k=4 gamma=2.000000  
+  p=    14 k=5 gamma=1.934336  
+  p=   188 k=6 gamma=2.849913  
+  p=   537 k=7 gamma=2.850990  
+  p=  1591 k=8 gamma=2.866695  
+  p=  1759 k=8 gamma=2.908100  
+  p=  1762 k=8 gamma=2.908808  
+  p=  1764 k=8 gamma=2.909280  
+MELHOR: (1764, 8, 2.909279934060797)

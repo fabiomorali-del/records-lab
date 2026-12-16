@@ -1,1 +1,9 @@
 schur-9: buscando TODO prefixo valido (passo 1, filtro pela cor de p)
+total validos: 0
+nenhum prefixo e' template; medindo onde quebra:
+  p=1000: False p sem cor especial
+  p=13366: False p sem cor especial
+  p=13367: False p sem cor especial
+  p=13437: False p sem cor especial
+  p=14000: False p sem cor especial
+FIM
