@@ -3182,3 +3182,60 @@ construcao geral e o otimo local e' linear.
    `timeout` no shell ou subprocesso com kill.
 
 Regra: orcamento de solver so' vale se for imposto FORA do processo do solver.
+
+## L170. A RAMPA de L169 NAO ajuda: +0.0003 vs controle. Quarto mecanismo
+## refutado -- e o padrao e' o achado, nao o fracasso
+
+L169 mediu um w otimo com perfil de alturas quase-rampa assimetrica e eu propus:
+"copie a forma". Testado com controle obrigatorio (mesmo orcamento, mesmas
+sementes, determinístico por sweeps).
+
+n=51, D=1000, 80k sweeps, 3 sementes:
+
+    CONTROLE h=1/2 : 0.392294  0.394266  0.394297   -> 0.392294
+    rampa_cont     : 0.393079  0.392772  0.413210   -> 0.392772
+    rampa_bloco    : 0.410624  0.393845  0.392598   -> 0.392598
+
+    melhor rampa 0.392598 vs controle 0.392294  ->  rampa e' PIOR por +0.000304
+    vs band-limited (L156) 0.384310             ->  +0.008287
+
+**A rampa nao ajuda.** E note a dispersao: 0.3926..0.4132 (amplitude 0.0206)
+contra 0.3923..0.3943 do controle (0.0020). A rampa nem sequer reduz a variancia
+-- ela so' muda de onde parte, e o atrator de ~0.392 e' o mesmo (L155).
+
+**O PADRAO -- e agora sao QUATRO mecanismos refutados com o mesmo numero:**
+
+    mecanismo                          resultado     licao
+    familia inicial (8 familias)       0.391-0.396   L155
+    objetivo sum O_k^2                 0.4129        L168
+    degraus largura variavel           0.38599       L169
+    rampa de alturas (a forma de L169) 0.3926        L170
+    ------------------------------------------------------------
+    band-limited (12 params)           0.38431       L156   <- UNICO que desceu
+
+Quatro abordagens estruturais diferentes convergem para 0.392, e uma unica
+(band-limited, cossenos) chega a 0.3843. Isso nao e' azar: **a convergencia para
+0.392 a partir de objetos nao relacionados e' propriedade do ESPACO DE PARAMETROS
+com swap de par, nao do ponto de partida.** O band-limited escapa porque NAO
+otimiza w -- otimiza 12 coeficientes de Fourier, e o swap nao existe la'.
+
+**A explicacao que sobrevive a todas as quatro:** o movimento "transfere d de
+w_i para w_j" preserva a soma e, por L160, tem gradiente nulo no maximo. Todo
+metodo que usa esse movimento herda o atrator. O band-limited usa um movimento
+diferente (perturbar a_j, que muda TODAS as celulas simultaneamente e muda
+C_k de forma controlada) -- e por isso escapa.
+
+**CONSEQUENCIA DIRETA PARA L164:** "amostrar funcoes de autocorrelacao" nao
+pode ser implementado como inicializacao + swap. Tem de ser um movimento que
+atue nos COEFICIENTES (Fourier, ou diretamente em C_k), nao nas celulas. A rampa
+era inicializacao + swap -- e caiu no atrator, como previsto.
+
+**Regra:** quando N abordagens com inicializacoes diferentes convergem para o
+mesmo valor, o atrator e' do MOVIMENTO, nao do ponto de partida. Trocar a
+inicializacao nao muda nada; trocar o movimento muda. Diagnosticar isso custa
+uma tabela de 5 linhas -- e eu gastei L155, L168, L169, L170 para descobrir o
+que a tabela mostra.
+
+**Custo acumulado desta linha (L168-L170):** ~16 min CPU (0,27 core-h).
+Arquivos versionados: `verified/overlap_l2.py`, `verified/overlap_degraus.py`,
+`verified/overlap_rampa.py`.
