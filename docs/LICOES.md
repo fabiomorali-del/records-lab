@@ -3344,3 +3344,89 @@ porque a causa era um bug de shape.
 seja lido como resultado negativo. Um controle que compara duas saidas do MESMO
 codigo (auto-referente, ver L161) nao faz isso. O C-B compara com uma fonte
 externa de valor conhecido -- e' o formato certo.
+
+## L171. A IDENTIDADE QUE TIRA C5 DO ESPACO CONTINUO: O_k = (1-k/N)(1-R_k)/2 com s = 2h-1
+
+Com s_i = 2h_i - 1 (s in [-1,1], media ~0 pela condicao de massa sum h = N/2):
+
+      O_k = (1 - k/N) * (1 - R_k) / 2,      R_k = E[s_i s_{i+k}]
+
+Equivalente e mais interpretavel:  **O_k = (1 - k/N) * d_k**, onde d_k e' a
+FRACAO de posicoes em que s difere de si mesmo deslocado de k. Isto e', C5 e'
+um problema de autocorrelacao de sequencia balanceada -- nao de "funcoes
+degrau em [0,1]".
+
+VERIFICADO (identidade, nao aproximacao): diferenca < 8e-7 em k=2,10,21,30,45
+do Haugland, e essa diferenca e' exatamente a quantizacao 1/D^2.
+
+CONSEQUENCIAS
+  (a) O platô plano do otimo exige R_k LINEAR em k (e d_k linear), nao
+      constante. Medido no Haugland k=2..21: R_k vai de +0.20705 a -0.29515
+      em passos de ~0.026 -- linear com residuo de 0.0339.
+  (b) Um unico cosseno da' R_k = cos(theta*pi*k/N), que e' PLANO no inicio e
+      depois cai. Foi exatamente essa a familia que funcionou (L172).
+  (c) A restricao de Cauchy-Schwarz do L167 fica transparente: R_k <= R_0 = 1,
+      com igualdade so' para s constante -- e s constante nao e' balanceado.
+
+## L172. PRIMEIRA CONSTRUCAO NOSSA COM LIMITE CONTINUO CONVERGENTE: 0.3923736
+
+  h_i = 1/2 + (0.66/2) * cos(pi * 2.0 * (i + 1/2) / N)
+
+Medido com o verificador racional exato, SEM ajuste por N:
+
+    N      D=1e5        D=1e7
+    101    0.392383331  0.392383055
+    201    0.392369792  0.392369539
+    401    0.392373700  0.392373716
+    801    0.392373792  0.392373515
+   1601    0.392373641  0.392373459
+
+Limite ~ 0.3923736, estavel na 6a casa em SEIS tamanhos e dois D. O lag ativo
+esta' sempre em k*/N = 0.256 (+-0.003) -- proporcao CONSTANTE, assinatura de um
+limite continuo (nao de efeito de discretizacao).
+
+PLACAR DA LINHA
+  piso iid/constante ................. 0.5000
+  variancia x suavidade (L165) ....... 0.4809
+  **cosseno unico (esta) ............. 0.3923736**
+  Haugland N=51 (pico isolado) ....... 0.380926853
+  recorde publicado .................. 0.380855628
+  gap ao recorde ..................... +0.0115 (3.0% relativo)
+
+**Regra:** familia com lag ativo em k*/N constante E' candidata a limite
+continuo. Se k*/N varia com N, e' efeito de discretizacao e o numero nao
+generaliza (foi o erro do prior art "frozen", L163).
+
+## L173. Adicionar modos de Fourier PIORA -- o unico modo e' otimo nesta familia
+
+Grade em K=2 e K=3 (N=201, D=1e6), medido com o verificador exato:
+  K=2 (a1 em 0.5..0.9, a2 em -0.5..0.3): melhor 0.4701, TODOS piores que K=1
+  K=3: melhor 0.4995
+  K=1: 0.3944
+
+Mais modos nao refinam: DESTROEM. Explicacao pelo L171: modos de ordem alta
+introduzem componentes de R_k de alta frequencia, e o maximo sobre k passa a
+ser dominado por essas oscilacoes em vez da tendencia linear.
+
+**Regra:** quando o objetivo e' maximo de uma familia de correlacoes, o otimo
+mora em correlacao de BAIXA frequencia e essencialmente UM modo. Familias ricas
+(series truncadas, ruido filtrado, soma de blocos) falham nao por falta de
+expressividade, mas porque expressividade adicional e' gasta em oscilacao de
+alta frequencia, que o maximo pune.
+
+## L174. O regime do otimo muda com A -- e o maximo SALTA de k=0 para k~N/4
+
+Medido (N=401, D=1e6, theta=2.0):
+    A=0.62: bound=0.4039, lag*=0        (maximo em k=0)
+    A=0.64: bound=0.3976, lag*=0
+    A=0.65: bound=0.3944, lag*=0
+    A=0.66: bound=0.3924, lag*=103      <- SALTA para 0.257N
+    A=0.68: bound=0.3938, lag*=108
+
+O otimo de A=0.66 e' melhor porque TROCA o lag ativo. Otimizar A com o lag
+fixo em 0 acharia 0.3944 e pararia; o ganho real (0.3924) esta' do outro lado
+de uma troca de regime.
+
+**Regra:** em minimax sobre muitos indices, o parametro otimo frequentemente
+esta' onde o ARGMAX TROCA. Antes de afirmar que uma familia saturou, varra o
+parametro atraves do ponto de troca e registre o argmax junto com o valor.
