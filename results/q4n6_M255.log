@@ -1,1 +1,4 @@
 K_4(6,1) M=255  mundo=4096 bola=19 esfera=216  14p x 900.0s
+  descobertas: [308, 313, 321, 325, 328, 329, 329, 330, 334, 334, 334, 335, 338, 338]
+nao fechou em M=255; melhor descobertas=308
+EXIT=1
