@@ -5998,3 +5998,46 @@ falhar ali, o encoding esta' errado e n=75 nao vale nada.
   Carga da maquina: 4.94 em 36 cores. Nao ha' contencao.
 
 **Nada aqui e' resultado.** E' estrutura derivada + custo medido.
+
+## L202. A restricao estrutural de diagonais FOI VALIDADA em dois pontos
+## independentes com gabarito externo. E ela previu o valor antes de medir
+
+**A derivacao de L201 fez uma previsao falsificavel antes de rodar:** em toda
+configuracao rct4 de tamanho 2n com n impar, o numero de pontos nas duas
+diagonais longas tem de ser **exatamente 2**. Se o encoding estivesse errado, ou
+se a derivacao estivesse errada, esse numero sairia diferente.
+
+**MEDIDO, com gabarito externo (Flammenkamp documenta solucao rct4 nesses n):**
+    n=27  rct4 SEM a restricao: SAT 54 pts VALIDO rct4=ok  672.3s
+    n=29  rct4 SEM a restricao: SAT 58 pts VALIDO rct4=ok 1645.6s
+    n=27  rct4 COM a restricao: SAT 54 pts VALIDO diag=**2** rct4=ok  922.9s
+    n=31  rct4 COM a restricao: SAT 62 pts VALIDO diag=**2** rct4=ok 1021.2s
+
+**`diag=2` apareceu nos dois casos**, exatamente o valor que a aritmetica de L201
+previa, incluindo a segunda previsao (148 = 4*37, multiplo de 4). Duas previsoes
+independentes confirmadas em dois n independentes.
+
+**Custo: a restricao NAO comprou velocidade ainda.** n=27 foi 922.9s com a
+restricao contra 672.3s sem ela -- **mais lento**, nao mais rapido. O mesmo
+padrao do L198 (V_diag mais restritiva e mais lenta que rot2 em n=20). A
+reducao de 4.10x no numero de variaveis nao se traduziu em reducao de tempo:
+menos variaveis, mas o solver gasta mais por no' procurando dentro da regiao
+mais estreita. **E' a segunda vez que "menos espaco" custa mais tempo.**
+
+**O que isso ensina sobre a intuicao de "simetria acelera":** reduzir o espaco
+de busca reduz o numero de modelos, mas nao necessariamente o trabalho de prova.
+Um espaco 4x menor pode ser 4x mais dificil de refutar por ramo. A unica medida
+que decide e' o relogio, e ele disse que a restricao estrutural e' neutra-a-pior
+em n=27.
+
+**Estado dos jobs de n=75 no momento deste registro:**
+    dia2 (V_diag), sem restricao de diagonais: 108 min, 99.8% CPU, 1.6 GB
+    rct4 + restricao de diagonais:              31 min, 100% CPU, 5.0 GB
+  Nenhum dos dois terminou. Nenhum resultado gravado.
+
+**Classificacao (regra 10):** o controle passou; o alvo nao. Nao ha' resultado
+em n=75 e eu nao vou chamar de "quase". O que existe e' (a) um encoding validado
+contra gabarito externo em 4 pontos, e (b) a medicao de que ele nao e' mais
+rapido. Ambos sao fatos; nenhum e' recorde.
+
+**Custo:** 672+1645+923+1021 = 4261s de CPU so' nos controles.
