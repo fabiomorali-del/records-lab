@@ -5532,3 +5532,46 @@ formula tivesse divergido la', a L91 teria passado por todos os meus controles e
 sido publicada com `AUC` corrompido, porque nenhum dos 5 splits teria reclamado.
 
 Verificador ausente nao da' erro: da' numero. E numero passa.
+
+## L199. n=75 rodando: 9,28M clausulas / 3,9M vars, 5,6 GB, 99% CPU.
+## E o registro de que "processo em background" morreu 2x por causa do shell
+
+**O CNF de n=75 com V_diag, medido:**
+    retas ricas: 1.336.828          (88-120s so' para enumerar)
+    clausulas:   9.282.631
+    variaveis:   3.904.699
+    construcao:  126-148s
+    solver:      99% CPU, RSS 5,6 GB, rodando
+
+Compare com n=30 (34270 retas, 298964 clausulas). O salto 30->75 multiplica as
+retas por **39x** e as clausulas por **31x**. A extrapolacao "40x por passo de 5"
+do conselheiro (L198) estava otimista: aqui e' 31-39x para um passo de 45.
+
+**DOIS falsos diagnosticos que eu quase registrei como fato:**
+  1. Achei que tinha sido OOM (o `earlyoom` roda com `--prefer python3`).
+     **Medido: 62 GB de RAM, 48 GB livres, zero "Out of memory" no journal.**
+     Nao era OOM.
+  2. Achei que o solver tinha travado (0% CPU, RSS 5,6 MB).
+     **Medido: o PID que eu olhava era o `timeout`, em `do_wait`. O Python filho
+     tinha morrido e deixado o `timeout` orfao em `sigsuspend`.**
+  O processo real, quando lancado com `setsid nohup` (desacoplado do shell da
+  sessao), roda a 99% CPU e 5,6 GB.
+
+**Causa real das duas mortes:** o job em background foi lancado preso ao shell da
+sessao; quando a sessao liberou o processo, o Python recebeu SIGHUP e morreu sem
+deixar exit code (por isso `grep -c "exit=" = 0`). **`setsid` desacopla e resolve.**
+Nao era memoria, nao era o solver, nao era o CNF.
+
+**Regra:** antes de diagnosticar "OOM" ou "travou", olhe o PID CERTO. `ps` de um
+wrapper (`timeout`, `bash -c`, `systemd-run`) mostra o wrapper, nao o filho: o
+wrapper em `do_wait`/`sigsuspend` com CPU 0 e' o sinal de que o filho morreu, nao
+de que o trabalho esta' parado. Use `pgrep -P <pid>` e `ps -o stat,wchan` antes de
+concluir qualquer coisa sobre o estado do calculo.
+
+**Estado honesto:** n=75 esta' resolvendo. Nao ha' resultado. Se der SAT, o
+verificador independente decide e eu gravo; se der UNSAT, e' fato sobre a classe
+V_diag (como o n=17 em L198), nao sobre o problema; se nao terminar, o diagnostico
+de expoente de L197 fica confirmado com um numero a mais.
+
+**Custo ate aqui:** ~45 min de CPU so' nesta tentativa (2 construcoes de CNF
+desperdicadas por causa das mortes).
