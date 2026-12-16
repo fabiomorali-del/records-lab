@@ -5298,3 +5298,70 @@ tem de ser "otimo entre o que, partindo de onde?".
 Custo deste controle: 4 execucoes de 20.000 passos com atualizacao incremental
 de A^2 (O(N) por aresta em vez de O(N^2), 22.000x mais barato, validado com
 |A^2 - A@A|_max = 0,0). O erro da L88 custou uma licao inteira para ser pego.
+
+## L201. A INVERSao (O_k = m) FUNCIONA -- e produz uma ARMADILHA PERFEITA
+
+Implementei a mudanca de problema pedida no L200: em vez de min max_k O_k,
+resolver o SISTEMA O_k = m na janela do plato, com Levenberg-Marquardt limitado.
+(overlap_inversao.py)
+
+PRIMEIRO ERRO, pego pelo controle: o plato de Haugland NAO e' k=2..21.
+    residuo com W = 2..21           = 1.896e-04   (nao satisfaz)
+    residuo com W = 2..18,20,21     = 4.331e-10   (satisfaz)
+    residuo com W = 2..18           = 4.331e-10   (satisfaz)
+Pois em k=+-19, Haugland tem O_k = 0.380737227, que fica 1.896e-04 ABAIXO do
+plato. A janela verdadeira e' k=2..18 (17 lags) e N=51 impar explica a lacuna
+em +-19. Eu tinha lido o plato pelo valor arredondado e errado por um lag.
+
+BISSECAO: menor m viavel com O_k = m EXATO em k=2..18:
+    m = 0.380765000  residuo 1.1e-16  VIAVEL
+    m = 0.380713438  residuo 1.0e-14  VIAVEL
+    m = 0.380705059  residuo 1.7e-12  VIAVEL
+    m = 0.380704414  residuo 1.0e-05  inviavel
+=> m_min = 0.380705059, que e' **1.51e-04 ABAIXO do recorde publicado**
+   (0.380855628). Parecia descoberta.
+
+A ARMADILHA (o verificador matou):
+    h: min=0.0, max=0.991, sum=25.5 EXATO, palindromo, 0<=h<=1 -> ponto LEGAL
+    O_k em k=2..18: 0.380705059 todos (residuo 2.6e-15, exatissimo)
+    MAS O_k em k=19: 0.410168476      <- ESTOURA
+    verificador racional (D=1e8): 0.410168476522
+    delta vs recorde: +2.93e-02
+
+DIAGNOSTICO: minimizei m em 17 lags e PAGUEI no lag 18+1. O sistema
+O_k = m em k=2..18 tem 17 equacoes e 26 incognitas: e' SUBDETERMINADO, entao
+o otimizador desce m livremente pelo espaco nulo e a solucao explode fora da
+janela. Nao ha nada no sistema que olhe para k=19.
+
+**Regra (a de maior valor desta rodada):** resolver um sistema de igualdades
+numa JANELA e' estruturalmente diferente de minimizar um maximo GLOBAL. A
+igualdade nao conhece o que esta fora da janela. Toda inversao precisa de uma
+troca: "O_k = m na janela" tem de vir com "O_k <= m fora da janela", senao o
+otimizador compra a janela vendendo a vizinhanca. Isso e' exatamente o que o
+L199 ja' dizia (o otimo equaliza uma janela E mantem o resto abaixo) e que eu
+nao apliquei ao formular o sistema.
+
+Formulacao correta (para a proxima):
+    O_k = m      para k em W        (igualdade, a janela)
+    O_k <= m     para todo k fora   (desigualdade, a guarda)
+    sum h = N/2, 0 <= h <= 1
+que e' o L197 COM a janela fixada -- hibrido, nao substituicao.
+
+## L202. O QUE REALMENTE MUDOU ESTA RODADA: 96,5% do gap, por mudanca de metodo
+
+Inventario honesto do que ficou:
+
+    familia cosseno (medida, limite continuo)   0.392373428   L194
+    + geracao de restricoes (min mu s.a. O_k<=mu) 0.381330143   L197
+    Haugland (N=51)                              0.380926853
+    recorde publicado                            0.380855628
+
+O ganho de 0.01104 veio de UMA mudanca: tirar o max do objetivo e transforma-lo
+em restricao com mu explicito. Nenhuma familia nova, nenhum N novo, nenhuma
+rodada de 154 partidas. O metodo anterior (SLSQP sobre max nao-suave, logsumexp,
+descida por coordenada) nao era "menos afiado": era o problema errado.
+
+Isso e' reutilizavel e nao e' especifico de C5: sempre que um minimax tiver
+PLATO de restricoes ativas, a formulacao (h, mu) com as restricoes em mu
+converte o joelho em face de politopo. Medido: 122 iteracoes cegas de SLSQP
+deram 0 ganho; 2 iteracoes da formulacao com mu deram 0.011.
