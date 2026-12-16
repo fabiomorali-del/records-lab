@@ -3294,3 +3294,53 @@ exata no ponto de partida. Sem esse controle, "mudei o movimento e melhorou"
 pode ser so' "mudei o ponto de partida por acidente".
 
 **Custo:** ~2,5 min CPU. Arquivo: `verified/overlap_movimento.py` (versionado).
+
+## L168. O ARRANJO DE HAUGLAND E' UM PICO ISOLADO: 400 permutacoes palindromicas do MESMO multiset ficam em 0.475..0.620
+
+Medido (N=51, D=1e5, verificador racional):
+  Haugland original .................. 0.380926853
+  400 permutacoes da metade (simetria
+  preservada, multiset identico) ..... min 0.475157 / mediana 0.558971 / max 0.620260
+  valores distintos no multiset ...... 21 (0 aparece 10x, D aparece 3x)
+
+Gap de 0.094 com exatamente o mesmo material. Nao e' "a distribuicao carrega o
+resultado" nem "a simetria carrega" -- e' a ORDEM especifica.
+
+CONSEQUENCIA DURA PARA A ARQUITETURA (e para o enquadramento "espaco grande"):
+  espaco de construcoes GRANDE nao implica SOLUCOES BOAS DENSAS. Aqui o conjunto
+  de arranjos que da 0.38 e' um pico isolado num espaco enorme. Busca evolutiva,
+  recozimento e mutacao dependem de vizinhanca com gradiente; num pico isolado
+  nao ha gradiente a seguir, e o metodo reporta "otimo local estrito" (L160)
+  corretamente -- o problema e' que NAO EXISTE caminho, nao que faltou orcamento.
+
+**Regra:** antes de investir em busca, meca a DENSIDADE de bons arranjos na
+vizinhanca (permute o multiset do melhor conhecido, 100-400 tentativas). Se o
+melhor permutado esta' a 20%+ do original, o alvo e' pico isolado: busca local
+esta' estruturalmente condenada e o trabalho e' CONSTRUCAO DIRETA, nao busca.
+
+## L169. Inverter a autocorrelacao por FFT NAO reconstroi a construcao -- a fase carrega a estrutura
+
+Controle C-B, medido: peguei o C_k EXATO de uma construcao de bound 0.4950,
+inverti (|H| = sqrt(FFT(R)), fase zero) e remedi: 0.5000. Distorcao +0.005 ja'
+num caso trivial. Com fase aleatoria, pior.
+
+Mecanismo: autocorrelacao e' |H|^2, que perde a fase. O objetivo max_k O_k NAO e'
+funcao do espectro de potencia apenas -- depende do alinhamento. Duas funcoes com
+o mesmo C_k e fases diferentes tem bounds diferentes.
+
+**Regra:** quando o objetivo e' maximo de uma familia de correlacoes, o espectro
+de potencia e' um invariante INSUFICIENTE. Trabalhar em |H|^2 e' trabalhar num
+quociente que apaga justamente a variavel que decide.
+
+## L170. Controle que falha com nan salvou a rodada antes de qualquer numero ser reivindicado
+
+O controle C-B devolveu nan na primeira execucao (fft de 2N-1 pontos contra fase
+de N; e antes disso, convencao linear vs ciclica). Se ele tivesse sido omitido,
+o gerador por perfil teria rodado, produzido numeros plausiveis (>0.48) e eu
+teria registrado "perfil dirigido nao bate a familia cega" -- conclusao FALSA,
+porque a causa era um bug de shape.
+
+**Regra:** o controle nao serve so' para calibrar; serve para impedir que um bug
+seja lido como resultado negativo. Um controle que compara duas saidas do MESMO
+codigo (auto-referente, ver L161) nao faz isso. O C-B compara com uma fonte
+externa de valor conhecido -- e' o formato certo.
