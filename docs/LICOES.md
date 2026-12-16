@@ -6409,3 +6409,36 @@ pontos em n=75. O unico jeito de fechar e' esperar ou provar UNSAT. Nao ha'
 atalho que eu nao tenha medido.
 
 **Custo:** 7 cores x 1h02 = ~7.2 core-hours + 32 GB.
+
+## L212. n=75: 1h40 nos 7 solvers. O numero que a proxima sessao precisa ler
+## primeiro, e a conta que transforma isso em decisao
+
+**Estado factual:** 7 solvers no mesmo CNF rct4+restricao de n=75, **1h40
+(6000 s)** de parede, todos a 100% CPU, RAM 45/62 GB, **zero vereditos**.
+
+**A conta, explicita (e e' o que decide o proximo passo):**
+  L204 mediu no Cadical195, celulas+restricao: n=31 em 1021 s, curva ~1.2x por
+  passo de 2 em n. De 31 a 75 sao 22 passos => 1021 * 1.2^22 ~ 81000 s ~ 22 h.
+  L209 mediu glucose4 9.2x mais rapido que Cadical195 em n=27.
+  Se a razao se mantem: 81000 / 9.2 ~ **8800 s ~ 2.4 h** para glucose4 em n=75.
+
+  **Ja' passaram 6000 s (1h40).** Faltam ~2800 s (47 min) para a previsao de
+  2.4 h ser atingida. Se aos 8800 s nenhum solver deu veredito, a hipotese
+  "glucose4 bate por 9.2x tambem em n=75" cai, e com ela a extrapolacao de 2.4 h.
+
+**Por que estou registrando isto AGORA e nao quando terminar:** duas vezes nesta
+sessao eu declarei tendencia com um ponto e me corrigi depois (L202 "neutra-a-pior"
+com n=27; L203 cruzamento com n=31). A forma de nao repetir o erro e' escrever a
+PREVISAO E O PRAZO antes do resultado, para que a previsao seja falsificavel. Se
+em 8800 s nao houver veredito, o registro de hoje vira evidencia contra a minha
+propria extrapolacao -- e isso e' mais util que qualquer numero que eu invente.
+
+**Previsao falsificavel, datada:**
+  P1. Em t = 8800 s de parede do portfolio, algum solver devolve SAT com 150
+      pontos VALIDOS ou UNSAT provado. Se nenhum, P1 cai.
+  P2. Se P1 cair, a razao de 9.2x entre glucose4 e Cadical195 NAO se transfere de
+      n=27 para n=75 (heuristicas tem perfis por tamanho).
+  P3. Se algum solver der UNSAT, e' fato sobre rct4 e NAO sobre o problema: 150
+      pontos podem existir fora de rct4, e o gap 148-150 continua aberto.
+
+**Custo ate aqui:** 7 cores x 1h40 = ~11.7 core-hours + 32 GB.
