@@ -5957,3 +5957,44 @@ defeituosa no ledger, e uma "descoberta" (L198) que era linha de tabela.
 
 **Custo:** 672s para o controle n=27. Fonte: `odd_results.html` e
 `table_min_defect` (Flammenkamp, atualizado 2026-05-03).
+
+## L201. Estrutura rct4 em n=75 derivada: 37 orbitas de tamanho 4 + 2 pontos.
+## 1371 variaveis contra 5625 (4.10x). O ganho vem da combinacao, nao da simetria
+
+**Derivacao (aritmetica exata, nao heuristica):** em n impar, os pontos de uma
+configuracao rct4 FORA das duas diagonais longas vem em orbitas rot4 de tamanho
+4. Se |S| = 2n = 150:
+
+    b = pontos nas diagonais = 150 mod 4 = 2
+
+e como cada diagonal longa e' reta rica (at most 2 pontos), b <= 4, logo **b = 2**.
+Portanto 148 pontos em **37 orbitas de tamanho 4** fora das diagonais.
+
+    celulas totais na grade:            5625
+    pontos nas 2 diagonais longas:       149   (2n-1)
+    pontos fora das diagonais:          5476
+    orbitas rot4 fora das diagonais:    1369
+    variaveis de decisao:               1371   (1369 orbitas + 2 pontos)
+    reducao:                            4.10x
+
+**Por que isto e' mais que "aplicar simetria":** a restricao `exatamente 2 pontos
+nas diagonais` NAO e' consequencia da simetria rct4 sozinha. Ela vem da
+COMBINACAO simetria x cardinalidade (2n mod 4). O solver nao deduz isso
+rapidamente porque exige raciocinio global de contagem. Forcar `CardEnc.equals(
+diagonais, 2)` injeta a informacao derivada diretamente no CNF.
+
+**ESCOPO (regra 21), declarado no cabecalho do arquivo:** procurar em rct4 e'
+procurar SUBCONJUNTO. Encontrar 150 => limite inferior valido, e como 150 e' o
+upper bound, fecha o valor. NAO encontrar => inconclusivo sobre o espaco total.
+
+**Controle obrigatorio:** `verified/no3_rct4_diag.py` roda n=27 e n=31, onde
+Flammenkamp documenta solucao rct4. Se o encoding com a restricao de diagonais
+falhar ali, o encoding esta' errado e n=75 nao vale nada.
+
+**Estado dos jobs no momento deste registro:**
+    n=75 dia2 (V_diag):  69 min a 99.7% CPU, 1.6 GB, sem resultado
+    n=27/29/31/35 rct4:  n=27 SAT 54 pts VALIDO 672s; n=29 em andamento
+    n=27/31 rct4+diag:   em andamento
+  Carga da maquina: 4.94 em 36 cores. Nao ha' contencao.
+
+**Nada aqui e' resultado.** E' estrutura derivada + custo medido.
