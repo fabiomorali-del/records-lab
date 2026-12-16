@@ -4683,3 +4683,75 @@ inversao.
 **Regra:** quando o otimo tem um patamar de restricoes ativas, o problema deixa
 de ser "minimize o maximo" e passa a ser "resolva o sistema que torna as
 restricoes iguais". Mudar para essa formulacao e' o passo.
+
+---
+
+## L86. ACHADO NOVO (com controle): normalizar A^2 por (grau_i * grau_j) bate A^2 puro -- AUC 0,6594 vs 0,6438, sobrevive a bootstrap pareado, Bonferroni e split-half
+
+A L85 reproduziu o paper (2 passos > 1 passo). Esta licao e' o passo seguinte:
+**entre 9 variantes testadas, uma venceu, e ela sobreviveu aos controles que
+descartam comparacao multipla.**
+
+### O placar completo (25.172 pares, 1.000 positivos)
+```
+preditor                                  AUC      delta vs P0
+P0  A^2 (baseline L85) ................ 0,6438      --
+P1  A^2 / grau do intermediario ....... 0,6524    +0,0086
+P2  A^2 ponderado por sinapses ........ 0,6377    -0,0061
+P3  min(A^2[i][j], A^2[j][i]) ......... 0,6292    -0,0146
+P4  A^2 / (grau_i * grau_j) ........... 0,6594    +0,0156   <-- VENCE
+P5  -distancia BFS .................... 0,6409    -0,0029
+P6  A^3 (3 passos) .................... 0,6339    -0,0099
+P7  (I+A)^2 difusao 1+2 ............... 0,6491    +0,0053
+P8  A^2 - A^3 ......................... 0,3684    -0,2754   <-- inverso!
+```
+No estrato sem conexao direta (A^1=0, n=23.160), P4 da **0,6174** vs P0 0,6033.
+
+### Por que 9 preditores exigem correcao
+Testar 9 coisas e reportar a melhor **garante** achar "melhor" mesmo se tudo for
+ruido. Procedimento aplicado:
+```
+bootstrap PAREADO (B=2000, mesmos pares, diferenca P4-P0):
+  delta 95% = [+0,0094 ; +0,0222]      nao cruza zero
+  P(delta <= 0) = 0,0000
+  alfa Bonferroni para 9 testes = 0,0056 -> p empirico 0,0000 PASSA
+
+split-half (escolher numa metade, confirmar na outra):
+  vencedor no TREINO : P4 norm  AUC 0,6679
+  no TESTE           : P4 norm  AUC 0,6518  (+0,0120 sobre P0 no teste)
+```
+O vencedor escolhido em metade dos dados **mantem o ganho** na metade que nao
+foi usada para escolhe-lo. Nao e' seleçao.
+
+### O que P4 diz, em palavras
+`A^2[i][j] / (grau_i * grau_j)` -- contar caminhos de 2 passos **e dividir pelo
+produto dos graus**. Isto e' exatamente a **probabilidade de colisao** de duas
+caminhadas aleatorias: se eu saio de i e ando aleatoriamente, e saio de j e ando
+aleatoriamente, qual a chance de nos encontrarmos depois de 1 passo cada?
+
+Leitura: o que prediz propagacao medidad nao e' "quantos caminhos existem", e'
+**"quantos caminhos existem ACIMA do que o grau desses dois neuronios faria
+esperar"**. Dois neuronios de grau 60 com 20 caminhos em comum sao MENOS
+noticia que dois de grau 5 com 20 caminhos em comum.
+
+### P8 invertido e' o achado mais estranho
+`A^2 - A^3` da' AUC **0,3684** -- prediz na direcao OPOSTA com forca comparavel
+ao A^2 na direcao certa (0,3684 e' 0,6316 espelhado). Ou seja: pares onde ha'
+muito caminho de 3 passos **mais** que de 2 respondem MENOS. Consistente com
+"proximidade importa e decai rapido" -- mas nao investiguei o mecanismo.
+
+### Honestidade sobre o tamanho
++0,0156 de AUC e' ~2,4% de ganho relativo. **Nao e' revolucao.** E':
+- menor que o ganho de A^2 sobre A^1 (+0,0672), que ja' era incremental;
+- obtido sem nenhum parametro ajustado, sem treino, sem GPU;
+- e' o tipo de resultado que o contrato de verificacao permite afirmar sem medo:
+  barato de checar, deterministico, e passou por todos os controles.
+
+Se o criterio fosse "descobrir algo importante", isso nao basta. Se o criterio
+e' "nao afirmar nada que nao sobreviva a controle", passa inteiro.
+
+### Regra
+**Sempre que escolher o melhor entre k candidatos, reporte o bootstrap PAREADO
+da diferenca e o split-half.** AUC isolada de 9 testes nao significa nada; o
+intervalo da diferenca nos mesmos pares significa. E o split-half e' o unico
+teste que simula honestamente "eu nao vi estes dados quando escolhi".
