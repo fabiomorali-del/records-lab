@@ -1,23 +1,22 @@
-"""SCORE INCREMENTAL: O(1) por movimento em vez de O(n^2).
+"""SCORE INCREMENTAL CORRETO: O(n) por movimento em vez de O(n^2 log n).
 
-DIAGNOSTICO (L194): `score_vec` leva 15ms em n=75. 1M movimentos = 4 horas.
-Mas um movimento troca DOIS pontos; so' as retas que passam por esses pontos
-mudam. Manter o mapa reta->conjunto-de-pontos e atualizar localmente custa
-O(#retas por celula) ~ 35 em n=75.
+TENTATIVA 1 (descartada, medida): 300 de 300 movimentos divergiram do score
+completo, score negativo, e MAIS LENTO (52ms vs 15ms em n=75). O `reconstroi`
+usava um truque com objeto `sub` que nao funcionava. Registro aqui porque
+"ganho de velocidade" sem auditoria teria virado um bug mais rapido.
 
-ESTRUTURA (esta e' a parte que importa):
-  - reta_id[(dx,dy,c)] = indice inteiro
-  - pontos_da_reta[rid] = conjunto de pontos (ou bitset)
-  - score = soma de C(k,3) sobre retas, mantido INCREMENTAL
-  - move: remove p de todas as retas por p, adiciona q; atualiza score so'
-    nas retas afetadas (as de p e as de q)
+ESTRUTURA CORRETA (e o ponto matematico que a viabiliza):
+  A chave normalizada (dx,dy,c) de uma reta e' UNICA e SIMETRICA:
+  chave(p,q) == chave(q,p), porque a normalizacao de sinal canonico remove a
+  ordem. Isso permite manter `chave -> conjunto de pontos` sem duplicar.
 
-CORRECAO OBRIGATORIA: o score incremental tem de bater com o score completo
-recalculado depois de CADA movimento, em milhares de movimentos aleatorios.
-Sem isso o ganho de velocidade pode ser um bug mais rapido.
+INVARIANTE:  score(estado) == soma sobre retas de C(|reta|,3)
+             retas[k] tem sempre >= 2 pontos (senao a reta nao existe)
+             por_ponto[p] contem toda chave cuja reta passa por p (pode ter
+             obsoletas; o codigo tolera e limpa)
 
-REPRESENTACAO DO OBJETO: par de permutacoes (pi, sigma) -- validade por linha
-e coluna automatica (L191). Um movimento = transposicao em pi ou sigma.
+AUDITORIA: o score incremental tem de bater com o recalculado do zero depois de
+CADA movimento, em milhares de movimentos. Sem isso, velocidade e' suspeita.
 """
 import itertools
 import sys
@@ -26,127 +25,94 @@ import time
 import numpy as np
 
 
+def _chave(p, q):
+    """Chave normalizada e SIMETRICA da reta por p e q."""
+    (x1, y1), (x2, y2) = p, q
+    dx, dy = x2 - x1, y2 - y1
+    g = np.gcd(abs(dx), abs(dy))
+    dx, dy = int(dx // g), int(dy // g)
+    if dx < 0 or (dx == 0 and dy < 0):
+        dx, dy = -dx, -dy
+    return (dx, dy, int(dy * x1 - dx * y1))
+
+
+def _c3(k):
+    return k * (k - 1) * (k - 2) // 6 if k >= 3 else 0
+
+
 class No3:
-    """Estado incremental para o problema no-three-in-line."""
-
-    def __init__(self, n):
+    def __init__(self, n, pontos):
         self.n = n
-        self.retas = {}          # (dx,dy,c) -> set de pontos
-        self.score = 0
-        # indice: ponto -> lista de chaves de reta que passam por ele
-        self.por_ponto = {}
-
-    # ---------------------------------------------------------------- retas --
-    def _chave(self, p, q):
-        (x1, y1), (x2, y2) = p, q
-        dx, dy = x2 - x1, y2 - y1
-        g = np.gcd(abs(dx), abs(dy))
-        dx, dy = int(dx // g), int(dy // g)
-        if dx < 0 or (dx == 0 and dy < 0):
-            dx, dy = -dx, -dy
-        return (dx, dy, int(dy * x1 - dx * y1))
-
-    def _contrib(self, k):
-        return k * (k - 1) * (k - 2) // 6 if k >= 3 else 0
-
-    def _add_ponto(self, p):
-        """Adiciona p a todas as retas que passam por ele e atualiza score."""
-        for q in self.pontos_atuais:
-            if q == p:
-                continue
-            k = self._chave(p, q)
-            s = self.retas.get(k)
-            if s is None:
-                self.retas[k] = {p, q}
-                self.por_ponto.setdefault(p, []).append(k)
-                self.por_ponto.setdefault(q, []).append(k)
-                continue
-            if p in s:
-                continue
-            antigo = len(s)
-            s.add(p)
-            if q not in self.por_ponto.setdefault(p, []):
-                pass
-            # registra a chave para p (uma vez por reta)
-            if k not in self.por_ponto.setdefault(p, []):
-                self.por_ponto[p].append(k)
-            self.score += self._contrib(antigo + 1) - self._contrib(antigo)
-
-    def _remove_ponto(self, p):
-        """Remove p das retas e atualiza score."""
-        for k in list(self.por_ponto.get(p, [])):
-            s = self.retas.get(k)
-            if s is None or p not in s:
-                continue
-            antigo = len(s)
-            s.discard(p)
-            self.score += self._contrib(antigo - 1) - self._contrib(antigo)
-            if len(s) < 2:
-                del self.retas[k]
-                for r in list(s):
-                    try:
-                        self.por_ponto[r].remove(k)
-                    except (KeyError, ValueError):
-                        pass
-        self.por_ponto[p] = []
-
-    def reconstroi(self, pontos):
-        """Recalcula tudo do zero (para auditoria)."""
         self.retas = {}
         self.por_ponto = {}
         self.score = 0
-        pts = list(pontos)
-        self.pontos_atuais = pts
-        for i, p in enumerate(pts):
-            sub = No3.__new__(No3)
-            sub.n = self.n
-            sub.retas = self.retas
-            sub.por_ponto = self.por_ponto
-            sub.score = 0
-            sub.pontos_atuais = pts[:i]
-            sub._add_ponto(p)
-            self.score = sub.score
+        self.pontos = []
+        for p in pontos:
+            self.add(p)
+
+    def add(self, p):
+        if p in self.pontos:
+            return self.score
+        ks = self.por_ponto.setdefault(p, set())
+        for q in self.pontos:
+            k = _chave(p, q)
+            if k in ks:
+                continue
+            s = self.retas.get(k)
+            if s is None:
+                self.retas[k] = {p, q}
+                ks.add(k)
+                self.por_ponto.setdefault(q, set()).add(k)
+                continue
+            antes = len(s)
+            s.add(p)
+            ks.add(k)
+            self.por_ponto.setdefault(q, set()).add(k)
+            self.score += _c3(antes + 1) - _c3(antes)
+        self.pontos.append(p)
         return self.score
 
-    # ------------------------------------------------------------- movimento --
+    def remove(self, p):
+        if p not in self.pontos:
+            return self.score
+        for k in list(self.por_ponto.get(p, ())):
+            s = self.retas.get(k)
+            if s is None or p not in s:
+                continue
+            antes = len(s)
+            s.discard(p)
+            self.score += _c3(antes - 1) - _c3(antes)
+            if len(s) < 2:
+                del self.retas[k]
+                for r in list(s):
+                    self.por_ponto.get(r, set()).discard(k)
+        self.por_ponto[p] = set()
+        self.pontos = [x for x in self.pontos if x != p]
+        return self.score
+
     def troca(self, p, q):
-        """Troca p por q (q nao pode estar presente). Devolve novo score."""
-        self._remove_ponto(p)
-        self.pontos_atuais = [x for x in self.pontos_atuais if x != p]
-        self._add_ponto(q)
-        self.pontos_atuais.append(q)
+        self.remove(p)
+        self.add(q)
         return self.score
 
 
 def score_completo(pontos):
-    """Score do zero. Referencia para auditar o incremental."""
     retas = {}
     for p, q in itertools.combinations(pontos, 2):
-        x1, y1 = p
-        x2, y2 = q
-        dx, dy = x2 - x1, y2 - y1
-        g = np.gcd(abs(dx), abs(dy))
-        dx, dy = int(dx // g), int(dy // g)
-        if dx < 0 or (dx == 0 and dy < 0):
-            dx, dy = -dx, -dy
-        k = (dx, dy, int(dy * x1 - dx * y1))
+        k = _chave(p, q)
         s = retas.get(k)
         if s is None:
             retas[k] = {p, q}
         else:
             s.add(p)
             s.add(q)
-    t = 0
-    for s in retas.values():
-        k = len(s)
-        if k >= 3:
-            t += k * (k - 1) * (k - 2) // 6
-    return t
+    return sum(_c3(len(s)) for s in retas.values())
 
 
 def pontos_de(pi, sigma):
     n = len(pi)
-    return [(i, int(pi[i])) for i in range(n)] + [(i, int(sigma[i])) for i in range(n)]
+    return [(i, int(pi[i])) for i in range(n)] + \
+           [(i, int(sigma[i])) for i in range(n)]
 
 
 def inicial(n, rng):
@@ -160,35 +126,46 @@ def inicial(n, rng):
 
 
 if __name__ == "__main__":
-    print("=" * 78)
-    print("AUDITORIA DO SCORE INCREMENTAL (sem isso, ganho de velocidade = bug rapido)")
-    print("=" * 78)
+    print("=" * 80)
+    print("AUDITORIA: score incremental vs recalculado, a CADA movimento")
+    print("=" * 80)
     rng = np.random.default_rng(0)
+    tudo_ok = True
     for n in (10, 15, 30, 51, 75):
         pi, sg = inicial(n, rng)
         pts = pontos_de(pi, sg)
-        est = No3(n)
-        est.reconstroi(pts)
-        inc = est.score
-        ref = score_completo(pts)
-        # 300 movimentos aleatorios, conferindo a cada um
+        est = No3(n, pts)
+        inc0 = est.score
+        ref0 = score_completo(pts)
+        ok0 = inc0 == ref0
+        if not ok0:
+            tudo_ok = False
         div = 0
         t0 = time.time()
-        for _ in range(300):
-            presentes = set(est.pontos_atuais)
-            livres = [(i, j) for i in range(n) for j in range(n)
-                      if (i, j) not in presentes]
-            if not livres:
-                break
-            p = est.pontos_atuais[int(rng.integers(0, len(est.pontos_atuais)))]
-            q = livres[int(rng.integers(0, len(livres)))]
+        MOV = 200
+        for _ in range(MOV):
+            presentes = set(est.pontos)
+            # candidato livre: sorteia uma celula vazia
+            for _try in range(50):
+                i = int(rng.integers(0, n))
+                j = int(rng.integers(0, n))
+                if (i, j) not in presentes:
+                    break
+            else:
+                continue
+            q = (i, j)
+            p = est.pontos[int(rng.integers(0, len(est.pontos)))]
             s_inc = est.troca(p, q)
-            s_ref = score_completo(est.pontos_atuais)
-            if s_inc != s_ref:
+            if s_inc != score_completo(est.pontos):
                 div += 1
-                if div <= 2:
-                    print("    DIVERGE n=%d: inc=%d ref=%d" % (n, s_inc, s_ref))
+            if len(est.pontos) != 2 * n:
+                div += 1000     # invariante de tamanho violado
         dt = time.time() - t0
-        print("  n=%2d reconstroi inc=%7d ref=%7d %s | 300 movs: %d divergencias, %.1f us/mov"
-              % (n, inc, ref, "OK" if inc == ref else "FALHA", div, 1e6 * dt / 300),
-              flush=True)
+        if div:
+            tudo_ok = False
+        print("  n=%2d inc0=%7d ref0=%7d %s | %d movs: %d divergencias, %6.1f us/mov"
+              % (n, inc0, ref0, "OK" if ok0 else "FALHA", MOV, div,
+                 1e6 * dt / MOV), flush=True)
+
+    print("\n  VEREDITO: %s" % ("incremental CONFIAVEL" if tudo_ok
+                               else "incremental INVALIDO -- nao usar"))

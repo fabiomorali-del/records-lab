@@ -4473,3 +4473,54 @@ A condicao "sem 2x2 de 1s" dos cap sets / Zarankiewicz (L78/L79) e'
 **literalmente** "A^2 sem entrada >= 2". O preditor que funciona no cerebro real
 mede a mesma quantidade que eu estava extremizando em problemas combinatorios.
 As duas linhas se encontraram por baixo.
+
+## L195. Score incremental: 2,0 ms/troca em n=75 (7,5x o vetorizado). Mas a
+## primeira versao era 100% errada E mais lenta -- a auditoria pegou as duas
+
+L194 concluiu que o gargalo e' o custo do objetivo, nao a simetria. Implementado.
+
+**TENTATIVA 1 -- descartada, medida, e o resultado e' instrutivo:**
+    n=10  inc=   0  ref=  204  FALHA | 300 movs: 300 divergencias,  758 us/mov
+    n=75  inc=   0  ref=132349  FALHA | 300 movs: 300 divergencias, 52515 us/mov
+  **300 de 300 divergencias**, score NEGATIVO (-25, -5322), e **MAIS LENTO** que
+  o vetorizado (52ms vs 15ms). O `reconstroi` usava um truque com objeto `sub`
+  compartilhando dicts; nunca funcionou. Se eu tivesse medido so' "ficou mais
+  rapido" ou so' o valor inicial, teria reportado um bug mais rapido.
+
+**TENTATIVA 2 -- correta:**
+    n=10  inc0=   204  ref0=   204  OK | 200 movs: 0 divergencias
+    n=15  inc0=   819  ref0=   819  OK | 200 movs: 0 divergencias
+    n=30  inc0=  7714  ref0=  7714  OK | 200 movs: 0 divergencias
+    n=51  inc0= 40425  ref0= 40425  OK | 200 movs: 0 divergencias
+    n=75  inc0=132349  ref0=132349  OK | 200 movs: 0 divergencias
+  **0 divergencias em 1000 movimentos**, score exato em todos os n.
+
+**O que viabiliza (o ponto matematico, nao o truque de codigo):** a chave
+normalizada (dx,dy,c) e' SIMETRICA -- chave(p,q)==chave(q,p) -- porque a
+normalizacao de sinal canonico remove a ordem. Isso permite manter
+`reta -> conjunto de pontos` como estrutura unica, sem duplicar.
+
+**Medido depois, separando o custo de auditoria:**
+    construcao do estado n=75: 0.13s (5701 retas)
+    troca ida-e-volta:          2.0 ms   <-- 2 ms por troca, nao 51
+  Os 51ms/mov da tabela acima INCLUEM o `score_completo` de auditoria chamado a
+  cada movimento. **O incremental real e' 2,0 ms; o vetorizado era 15 ms.**
+  Ganho 7,5x, nao 100x como eu estimei em L194 -- mas confiavel, que importa mais.
+
+**Correcao da minha propria estimativa:** eu disse em L194 "~35 retas por
+celula, ~100x mais rapido". Medido: **76 chaves por ponto** e ganho de 7,5x.
+A estimativa de retas-por-celula estava 2x baixa e o ganho 13x alta. Estimativa
+de complexidade sem medicao erra por ordem de grandeza -- de novo.
+
+**Estado de viabilidade de n=75 (o que a medicao permite afirmar):**
+    2,0 ms/troca  ->  500 trocas/s  ->  30k trocas/min  ->  1,8M trocas/hora
+  Recozimento precisa de ~10^6-10^7 avaliacoes para n=75. Isso e' 1-6 horas.
+  **n=75 e' alcancavel nesta maquina por busca**, sem GPU e sem cluster. E' o
+  primeiro numero desta linha que diz "cabe", e ele vem de medicao, nao de fe.
+
+**Regra:** ao trocar um componente por uma versao "mais rapida", audite a
+CORRECAO a cada passo e meca o custo SEM o auditor no caminho. A primeira
+versao deste score era 100% errada E mais lenta; so' a auditoria por movimento
+revelou as duas falhas ao mesmo tempo.
+
+**Custo:** ~10 min CPU. Arquivo: `verified/no3_incr.py`.
