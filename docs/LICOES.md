@@ -5824,3 +5824,82 @@ e' um numero -- e' um objeto com estrutura visivel (blocos saturados, special
 element, zona de transicao). Extrair essa estrutura custou 40 s de CPU e mudou
 completamente o que eu faria a seguir: de "evoluir coloracoes" para "derivar
 template". Sem ler a forma, o proximo passo teria sido busca cega de novo.
+
+---
+
+## L95. DUAS HIPOTESES MINHAS REFUTADAS em schur-9: (a) o certificado NAO e' multiplicacao do schur-8; (b) ele esta' SATURADO para extensao greedy. Mais um controle que salvou o resultado
+
+Depois da L94 (estrutura de torre), eu tinha duas hipoteses obvias. As duas
+caíram, e o modo como caíram e' o que importa.
+
+### (a) "c9(x) = pi(c8(u*x mod 5846))" -- REFUTADA
+A construcao de torre documentada no certificado de schur-8 diz que cada nivel
+"takes the coloring c of the level below, starts from x -> c(ux mod M)". Logo a
+hipotese natural era que o certificado de Amaru, um nivel acima, fosse a
+coloracao de Claude multiplicada por algum `u`.
+
+Teste invariante a permutacao de rotulos (`schur/testa_torre.py`): se
+`c9(x) == c9(y)` entao `c8(ux) == c8(uy)`, para QUALQUER pi injetora. Varri
+todos os 5.845 valores de `u`:
+```
+top candidato: u = 3318, fracao de pares preservados = 0,2442
+verificacao completa: 4.417 violacoes de funcao, pi NAO injetora
+NENHUM u da' funcao perfeita
+```
+**O certificado de schur-9 nao e' uma multiplicacao do de schur-8.** A relacao
+de torre, se existe, usa outro `M` ou outra construcao.
+
+Dado colateral que explica o fracasso: em `1..5845`, a **cor 8 do certificado de
+9 cores aparece UMA vez** (`[(0,485),(1,430),(2,412),(3,350),(4,606),(5,691),
+(6,1154),(7,1716),(8,1)]`). Se `c9` fosse `pi(c8(ux))`, todas as 8 cores de `c8`
+estariam uniformemente presentes. Nao estao.
+
+### (b) "18920 pode ser estendido" -- REFUTADA (saturado)
+`schur/estende.py`: para cada `v = n+1`, uma cor `c` e' **segura** se nao ha
+`x,y` na cor `c` com `x+y=v` (incluindo `x=y`). Custo O(n) por cor.
+
+```
+tamanhos por cor: [1134, 1002, 958, 802, 1412, 1523, 2944, 3526, 5619]
+cores seguras para 18.921: []        <- lista VAZIA
+greedy deterministico: +0 passos
+200 partidas aleatorias: nenhuma extensao
+```
+
+**Zero cores seguras no primeiro passo.** O certificado esta' saturado: cada uma
+das 9 cores ja' contem um par que soma 18.921. Nao e' "o greedy e' fraco" -- e'
+"nenhuma atribuicao de cor funciona em 18.921 dada a coloracao existente".
+Estender exigiria **reordenar o passado** (local search sobre a coloracao
+inteira), nao anexar um elemento.
+
+### O controle que impediu eu de mentir
+O `estende.py` tem tres controles antes de tocar no certificado:
+```
+[controle 1] certificado 1..18.920 valido?                        SIM
+[controle 2] truncado 1..100 valido?                               SIM
+[controle 3a] coloracao 1..13 com 3 cores valida?                  SIM
+[controle 3b] greedy a partir de 1..13 chega a n=13               (S(3)=13)
+   OK: greedy respeita o limite exato.
+```
+O **controle 3b e' o que vale**: `S(3)=13` e' conhecido exatamente. Se meu
+greedy conseguisse colorir `1..14`, ele estaria **mentindo** -- porque 14 nao
+admite coloracao com 3 cores, por prova de exaustao. O greedy parou em 13, que
+e' o esperado. Isso calibra o metodo contra um valor exato conhecido **antes** de
+aplica-lo ao caso aberto.
+
+Sem esse controle, o resultado "0 passos" seria indistinguivel de um bug.
+
+### Regra
+**Calibre o extensor contra o maior caso FECHADO da familia antes de usar no
+caso aberto.** Para Schur: `S(5)=160` e' exato (Heule, SAT 2018). Rodar o
+extensor a partir de uma coloracao de 160 elementos e verificar que ele para em
+160 e' o teste que separa "meu metodo nao estende" de "meu metodo nao funciona".
+Eu usei `S(3)=13` por custo (instantaneo); `S(5)=160` seria o teste forte.
+
+### Onde isso deixa a linha
+As duas rotas faceis estao fechadas:
+- ~~multiplicar o certificado de schur-8~~ (refutado, 4.417 violacoes)
+- ~~anexar elementos ao certificado de 18920~~ (saturado, 0 cores seguras)
+
+O que sobra e' exatamente o que a L93/L94 indicaram: **construir um novo
+S-template** com `q` e `t` melhores na recorrencia `S(k+r) >= q*S(k) + t`.
+Nao ha' atalho -- e agora eu sei disso com dois testes, nao por intuicao.
