@@ -7578,3 +7578,49 @@ solucao*.
 mostra >3.600x de crescimento onde as clausulas cresceram 15x. A extrapolacao
 linear estava errada por 2+ ordens de magnitude, e a medicao intermediaria
 custou 8 minutos para provar isso. **Meça o ponto do meio antes de extrapolar.**
+
+---
+
+## L106. `s.interrupt()` do pysat/Cadical153 NAO interrompe de forma confiavel -- meu "timeout" era ficcao em todos os testes anteriores
+
+### O que aconteceu, medido
+```
+proc do Heule (Schur_160_5.cnf, 800 vars, 33.760 clausulas):
+  impresso: "clausulas: 33760"
+  NAO impresso: "SAT: ..."          <- solve() nunca retornou
+  Timer(800, s.interrupt) disparou; solve() continuou
+  processo morreu apenas pelo `timeout 900` EXTERNO
+
+proc escala n=5 (Timer de 420 s por caso):
+  rodou 16+ min em p=111 sem retornar -- 2,3x o "timeout"
+```
+
+**Conclusao:** `threading.Timer(t, s.interrupt)` **nao e' um timeout**. O
+`interrupt()` do Cadical153 so' tem efeito em pontos de checagem cooperativos que
+o solver pode nao alcancar numa instancia dificil. Meus limites de "420 s",
+"400 s", "200 s" nos testes anteriores eram **ficcao** -- o que de fato limitava
+era o `timeout` externo do shell, e onde nao havia, o processo rodava ate' eu
+matar.
+
+### Consequencia direta para os resultados anteriores
+Todos os `UNSAT/timeout` que reportei por meio de `testa(..., timeout=T)` **nao
+eram timeouts de T segundos**. Nao invalida os SATs (que retornaram de fato) nem
+os UNSATs que retornaram, mas **invalida qualquer leitura de "nao resolveu em T
+segundos"**. A unica leitura valida desses casos e' "o processo foi morto".
+
+Corrigido o registro na L105: o ">475 s" e' legitimo (o processo estava vivo e
+consumindo CPU), mas os limites que eu anunciei como 420 s nao eram respeitados.
+
+### O que fazer em vez disso
+- Limite por **processo externo**: `timeout N` no shell (funciona, kill -TERM) ou
+  `subprocess` com `kill`.
+- Se quiser timeout limpo por instancia, dispare um processo por instancia.
+- `s.interrupt()` serve para parar entre instancias, nao dentro de uma.
+
+### Regra
+**Nunca presuma que a API de timeout de uma biblioteca funciona porque existe.**
+Teste: rode um problema sabidamente dificil com `Timer(5, interrupt)` e verifique
+se retorna em ~5 s. Se nao retornar, o "timeout" e' decorativo -- e todo limite
+que voce reportar a partir dele e' falso. Este e' o quarto instrumento desta
+sessao que mentiu (depois do `custo_local` 3x, do `| tail`, e do `top_id`), e o
+padrao e' sempre o mesmo: **aceitei que algo funcionava sem testar o instrumento**.
