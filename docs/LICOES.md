@@ -4902,3 +4902,49 @@ Triagem por checagem, nao por confianca:
 marcar honestamente "nao sei"; nao serve para numeros. Todo numero vindo dela
 passa por aritmetica exata antes de entrar no ledger. Aqui: 1 aproveitado,
 1 refutado, 1 sem autoridade, 1 aberto.
+
+## L197. Reparo em vizinhanca NAO fecha: SAT devolve "solucao" que viola retas
+## FORA da vizinhanca. Terceira ideia de conselheiro refutada por medicao
+
+**Desenho:** recozimento chega a 2-10 triplas; fixa quase tudo, deixa livre so'
+as linhas das celulas violadas (+-raio), e resolve SAT com at-most-2 apenas nas
+retas violadas.
+
+**MEDIDO (n=10,12,15,20; raio 0,1,2,3):**
+    n=10 viol=1  -> SAT em 0.0s, **verificador INVALIDO** em todos os raios
+    n=12 viol=3  -> SAT, INVALIDO em todos os raios
+    n=15 viol=5  -> SAT, INVALIDO em todos os raios
+    n=20 viol=10 -> SAT, INVALIDO em todos os raios
+  **0 de 16 configuracoes fecharam.** O SAT "resolveu" 16 vezes e nenhuma era
+  solucao.
+
+**POR QUE (mecanismo, e e' o mesmo erro do L196 em forma nova):** ao fixar os
+pontos fora da vizinhanca e restringir at-most-2 so' as retas JA' violadas, eu
+dei ao solver a liberdade de criar retas violadas NOVAS que atravessam a
+vizinhança e os pontos fixos. O SAT as satisfaz porque elas nao estao no CNF.
+**O CNF descreve um problema MAIS FRACO que o original; satisfaze-lo nao e'
+resolver o original.** O verificador independente e' o que impede isso de virar
+"resultado" -- 16 vezes.
+
+**Regra (a mesma, terceira vez):** qualquer reducao que remova restricoes
+precisa que o verificador rode sobre o OBJETO INTEIRO, nao sobre a reducao. E
+"SAT" nunca e' resultado: e' candidato. Nesta linha o verificador rejeitou
+3 bugs de score (L191), 1 score incremental errado (L195), 1 UNSAT falso de
+rct4 (L194) e agora 16 "solucoes" de reparo.
+
+**Onde isto deixa o alvo n=75 -- numeros, nao sensacao:**
+    CNF saturado + rot2 (medido): n=15 2.2s | n=20 91.7s  (~40x por passo)
+    sem simetria:                 n=15 192s  (rot2 da' 87x em n=15)
+    orcamento desta maquina:      ~10^4 s por rodada noturna
+  Extrapolando 40x/passo a partir de n=20: n=25 ~1h, n=30 ~40h, **n=75 fora**.
+  Nem rot2 (2x de reducao de orbitas, medido por Burnside: 2813 de 5625) nem
+  nenhuma classe de D4 (maximo 4x) muda o expoente. **A simetria nao resolve a
+  escala; ela multiplica por uma constante.**
+
+**O que a medicao autoriza dizer:** com SAT + este encoding, n=75 nao e'
+alcancavel nesta maquina. Nao e' "falta orcamento" -- e' o expoente. As tres
+ideias testadas hoje para derrubar o expoente (CEGAR, reparo, simetria) falharam
+ou deram ganho constante. Isso e' um diagnostico fechado por medicao, e e' o
+resultado honesto da rodada.
+
+**Custo:** ~8 min CPU. Arquivo: `verified/no3_reparo.py`.
