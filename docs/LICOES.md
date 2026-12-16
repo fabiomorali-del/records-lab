@@ -6825,3 +6825,48 @@ fracionario da construcao dele nao e' estilo: e' a saida da obstrucao de paridad
 **Consequencia pratica:** nao adianta procurar construcao 0/1 em N=51 -- nao
 existe. A busca em {0,1} so' faz sentido em N = 0 mod 4, e la' o comparativo
 com Haugland exige reavaliar em N=52 (nao 51), porque o bound depende de N.
+
+## L219. SKEW-SYMMETRY (a simetria do LABS) TEM A MESMA OBSTRUCAO DE PARIDADE -- e e' PIOR que palindromica em C5
+
+TRANSPLANTE: tentei trazer a simetria skew do problema irmao LABS
+(s_{N-1-i} = (-1)^i s_i) para C5 como classe de construcao.
+
+PARIDADE EXATA (derivada e conferida):
+    sum s = sum_i [v_i + (-1)^i v_i] = 2 * sum_{i PAR} v_i
+    => skew balanceada (sum s = 0) exige  2 * sum_{i par} v_i = 0
+    => v_i em {0,1} (i.e. s em {-1,+1} 0/1): #(i par) tem de ser PAR
+       #(i par) = ceil(M/2), M = N/2
+    => N=16,24,30,32,40,48,64,72,80,96 SIM ; N=20,36,52 NAO
+
+Medido com busca correta (flips SO' em indices PARES, um +1 por um -1, o que
+preserva a massa EXATAMENTE -- a primeira tentativa nao fazia isso e deu
+0.5 com sum s = -14, um teste INVALIDO que o print de sum s expos):
+    N=24: 0.583333333  (3 ativos: -13,-4,-2)
+    N=32: 0.500000000  (7 ativos)
+    N=40: 0.550000000  (2 ativos)
+    referencia palindromica 0/1 N=52: 0.461538462 ; Haugland: 0.380926853
+
+VEREDITO: skew-symmetric e' PIOR que palindromica em C5 (0.50-0.58 vs 0.46),
+e a razao e' coerente com a literatura: skew e' o que satura a SOMA DE
+QUADRADOS (LABS, where E(s) tem minimo em skew). C5 e' o MINIMAX -- L199/L216:
+o otimo empilha lags ativos num plato e esta' SATURADO. Uma simetria que
+otimiza a soma nao otimiza o maximo, e ainda por cima cranha o espaco de busca
+para N/2 sem ganho.
+
+**Regra:** simetria de um problema irmao nao transplanta por semelhanca de
+enunciado. LABS e C5 sao o mesmo objeto com funcionais diferentes (L2 vs L_inf);
+a simetria que e' otima para L2 (skew) e' ruim para L_inf (palindromica e' a
+natural). Escolher a simetria pelo FUNCIONAL, nao pelo enunciado.
+
+E a paridade foi o filtro que teria poupado o teste: skew 0/1 balanceada so'
+existe em parte dos N (mesma familia do L218, condicao diferente).
+
+## L220. NOTA DE METODO: um teste sem controle de massa e' invalido -- e o print de sum s foi o fiscal
+
+A primeira versao da busca skew manteve sum s = -14 (viola a restricao de
+massa) e devolveu "0.500000000" para TODO reinicio. O numero e' sem sentido:
+caiu na configuracao de bordo (massa concentrada nas pontas). O diagnostico
+foi o print de sum s, nao o bound.
+**Regra:** toda busca em C5 (ou em qualquer problema com igualdade de massa)
+tem de imprimir a violacao da igualdade a cada resultado. Nao confiar em bound
+reportado por busca que nao confere massa.
