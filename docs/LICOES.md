@@ -3757,3 +3757,65 @@ e um armadilha. Para sair, e' preciso semente que ja' esteja do outro lado
 (degrau, indicador parcial, construcao conhecida), nao ruido em torno da media.
 Registrado como limitacao: rho* numerico NAO foi obtido por otimizacao; os
 valores tabelados vem de construcoes dadas.
+
+## L183. SOMA DE RAMOS ALEATORIOS PIORA -- e o mecanismo explica o produto do L180
+
+Medido (grade n x n, N=n^2, verificador racional exato, 220 amostras por r):
+    n=7/N=49: r=1 0.453464 -> r=2 0.466157 -> r=3 0.457596 -> r=4 0.470351
+    n=9/N=81: r=1 0.451173 -> r=2 0.470580 -> r=3 0.465801 -> r=4 0.463948
+
+Nao monotono e sem ganho: a soma NAO bate o posto-1. Mecanismo: com
+h = sum_j lambda_j (f_j (x) g_j),
+    A_t = sum_{j,k} lambda_j lambda_k C_{jk}(t)
+e nas copias ALEATORIAS os termos cruzados j!=k tem sinal arbitrario, somando
+em media POSITIVO -- o que AUMENTA A_t e portanto AUMENTA O_t = 1/2 - A_t. A
+mistura achata a amplitude dos termos diagonais sem compensar.
+
+**Regra:** soma de componentes independentes nao e' "mais expressiva" quando o
+objetivo e' maximo: os termos cruzados entram com sinal nao controlado e o
+efeito tipico e' piorar. Para explorar superposicao, o sinal dos cruzados tem
+que ser ESCOLHIDO, nao sorteado.
+
+## L184. INTERFERENCIA CONTROLADA: melhora em N=101 mas NAO CONVERGE -- e isso e' o veredito
+
+Escolhendo sinais alternados e posicoes regulares (h = 1/2 + c sum_j s_j w(. - p_j),
+s_j em {-1,+1}), a busca achou 0.390124672 em N=101, abaixo do cosseno
+(0.3923736) e confirmado pelo verificador exato (diff 5e-9). Parecia resultado.
+
+Teste de convergencia em N -- o que separa estrutura de ruido de busca:
+    N= 101: 0.394143772   (r=4, kappa=1.5, c=0.287)
+    N= 201: 0.390748253   (r=2, kappa=1.5, c=0.359)
+    N= 401: 0.397082563   (r=4, kappa=1.5, c=0.332)
+
+Nao converge: oscila 0.3907..0.3971 e em N=401 fica ACIMA do cosseno. Contrastar
+com o cosseno, estavel em 0.392373 nas seis resolucoes testadas.
+
+**VEREDITO:** a interferencia controlada nao bate o cosseno. O ganho em N=101
+era ruido de busca em paisagem com muitas configuracoes quase equivalentes.
+Registrado como NEGATIVO.
+
+**Regra (a mais importante desta rodada):** um numero melhor so' e' resultado
+depois de repetido em >= 3 tamanhos SEM ajuste por N. Criterio operacional
+usado e' objetivo: o candidato tem de ficar estavel na 5a/6a casa E o lag ativo
+em PROPORCAO CONSTANTE k*/N. O cosseno passa nos dois (0.392373 +-3e-7,
+k*/N = 0.256 +-0.003). A interferencia falha nos dois. Sem esse teste, eu teria
+publicado 0.390124 como melhoria quando e' flutuacao.
+
+## L185. A comparacao produto vs soma fecha o pedido original
+
+Pedido: "multifatoracao multidimensional de 10 dimensoes".
+Resultado liquido nas duas estruturas:
+  PRODUTO (L180): separa exatamente, max_t C = 1 - prod_j min rho_j, e PIORA
+                  como (rho*)^d -> d=10 da' 0.999023 (praticamente o pior).
+  SOMA (L183/L184): nao separa (termos cruzados), mas nao converge e nao bate
+                  o otimo 1D simples. Aleatoria piora; controlada nao generaliza.
+
+Conclusao: nenhuma das duas estruturas multicomponente melhora C5. A razao e'
+comum e esta' no L171: o objetivo e' maximo de uma familia de correlacoes, e
+QUALQUER operacao que combine componentes (produto, soma, mistura) ou separa e
+degrada, ou introduz cruzados de sinal nao controlado.
+
+**Regra:** quando o objetivo e' maximo de uma familia indexada, a estrutura de
+composicao e' uma desvantagem sistematica. O otimo mora em correlacao de baixa
+frequencia e essencialmente UM modo (L173), o que e' coerente com tudo medido
+nesta linha.
