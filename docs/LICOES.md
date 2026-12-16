@@ -6041,3 +6041,42 @@ contra gabarito externo em 4 pontos, e (b) a medicao de que ele nao e' mais
 rapido. Ambos sao fatos; nenhum e' recorde.
 
 **Custo:** 672+1645+923+1021 = 4261s de CPU so' nos controles.
+
+## L203. CORRECAO de L202: a restricao estrutural nao e' "neutra-a-pior".
+## Ha' CRUZAMENTO entre n=27 e n=31 -- e o cruzamento e' o achado
+
+**Em L202 eu escrevi, olhando n=27 isolado, que a restricao de diagonais era
+"neutra-a-pior". Com os dados de n=31 completos isso esta' ERRADO:**
+
+    n   sem restricao   com restricao   razao (com/sem)
+    27      672.3 s        922.9 s        1.37x PIOR
+    29     1645.6 s        (a medir)        --
+    31     3851.4 s       1021.2 s        3.77x MELHOR
+
+**As duas curvas se CRUZAM entre n=27 e n=31.** O custo sem restricao explode
+(672 -> 1645 -> 3851, fator 2.3x por passo de 2 em n) enquanto o custo com
+restricao cresce devagar (923 -> 1021, fator ~1.1x). A restricao nao e' uma
+constante de velocidade: e' uma mudanca de EXPONENTE.
+
+**Por que eu tinha errado:** medi um ponto e conclui uma tendencia. O erro de
+metodo foi o mesmo do conselheiro em L198 (extrapolar de poucos pontos), so' que
+na direcao oposta -- ele extrapolou para cima, eu generalizei para baixo. A regra
+e' a mesma: **uma razao medida em um n nao e' propriedade da restricao; e'
+propriedade do par (n, restricao).** Precisa de pelo menos 3 pontos e, se as
+curvas cruzam, 4.
+
+**A leitura mecanica do cruzamento:** a restricao `exatamente 2 pontos nas
+diagonais` remove uma simetria residual que o solver teria de descobrir sozinho
+por contagem. Em n pequeno o custo de descobrir e' baixo e a restricao so' poda;
+em n grande o custo de descobrir cresce exponencialmente e a restricao o elimina.
+Isso e' HIPOTESE (nao medi o tempo que o solver gasta provando a contagem), mas
+e' consistente com o sinal e a magnitude das duas curvas.
+
+**Status honesto no momento do registro:** n=75 rodando com as duas classes.
+    dia2 (sem a restricao): 140 min, 99.8% CPU, 1.5 GB
+    rct4 (com a restricao):  63 min, 100% CPU, 5.0 GB
+  Nenhum terminou. Nenhum resultado. O que mudou e' a expectativa FUNDAMENTADA:
+  se a curva de rct4+restricao continua em ~1.1x por passo, ela e' a unica com
+  chance de chegar em n=75; dia2 sem restricao esta' na curva 2.3x.
+
+**Custo:** controles 672+1645+3851+923+1021 = 8112s de CPU.
