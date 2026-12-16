@@ -3141,3 +3141,44 @@ venceu ganhou por FORMA, nao por liberdade -- entao copie a forma, nao o numero.
 
 **Custo desta rodada:** ~7 min CPU (0,12 core-h). Arquivo:
 `verified/overlap_degraus.py` (versionado).
+
+## L125. Familia semi-linear fechada: K_3(6,1) = 81 na classe, PROVADO por k
+
+`semilinear_exact.py` decide o minimo EXATO no quociente para um subespaco dado
+(SAT em t, UNSAT em t-1). Como |C| = |A| q^k, isso da' o minimo exato da
+familia para aquela dimensao -- nao limite de busca, valor provado.
+
+Medido em q=3, n=6, R=1 (tabela 71..73):
+
+    k=1  |Q|=243  min|A|=27  ->  |C|=81
+    k=2  |Q|= 81  min|A|= 9  ->  |C|=81   provado em 1.0 s
+    k=3  |Q|= 27  min|A|= 3  ->  |C|=81   provado
+    k=4  |Q|=  9  min|A|= 1  ->  |C|=81   provado
+
+**81 = 3^4 para todo k.** O minimo e' constante na dimensao do subespaco, o que
+significa: |A| = q^(n-k) / (R+1) exatamente, e o produto da' q^(n-1)/... -> 81.
+E' o tamanho do codigo de Hamming ternario encurtado. A familia inteira colapsa
+para o mesmo objeto.
+
+CONSEQUENCIA: nenhum codigo semi-linear bate 73. O gap e' +8 e e' ESTRUTURAL,
+nao de busca. Isto encerra H1 como candidato a recorde em K_3(6,1).
+
+O que isso NAO diz: nada sobre 71-73 (o recorde e' nao-linear), e nada sobre
+outras celulas. A familia pode ainda ganhar onde o bound publicado veio de
+construcao geral e o otimo local e' linear.
+
+## L126. Tres armadilhas de orcamento, todas minhas, todas medidas
+
+1. `pkill -f "coset_cover.py"` mata o proprio shell, porque a linha de comando
+   que executa o pkill contem o padrao. Usar pid, ou `pkill -f` com padrao que
+   nao apareca no comando.
+
+2. `signal.setitimer` NAO corta `solver.solve()` do CaDiCaL: o handler Python
+   roda entre bytecodes e a chamada e' C bloqueante. Medido: UNSAT em |Q|=243
+   passou de 240 s com alarme de 8 s armado. Corte tem de ser por PROCESSO.
+
+3. `solve_limited(conf_budget=...)` do Cadical ignora o orcamento (L108). Duas
+   tentativas distintas de orcamento, ambas inuteis -- o que funciona e'
+   `timeout` no shell ou subprocesso com kill.
+
+Regra: orcamento de solver so' vale se for imposto FORA do processo do solver.

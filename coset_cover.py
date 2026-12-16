@@ -57,8 +57,13 @@ def _alarm(a, b):
 
 
 def solve_fuse(clauses, seconds):
-    """Corte duro. `solve_limited(conf_budget=...)` do Cadical ignora o
-    orcamento (licao L108), entao o corte tem que ser por sinal."""
+    """Tentativa de corte por SIGALRM.
+
+    NAO FUNCIONA: o handler Python so' roda entre bytecodes, e s.solve() do
+    CaDiCaL e' uma chamada C bloqueante. Medido: um UNSAT em |Q|=243 passou de
+    240 s com o alarme armado. O corte real tem de ser por PROCESSO (timeout /
+    subprocesso), nao por sinal. Mantido aqui so' para nao esconder a tentativa.
+    """
     old = signal.signal(signal.SIGALRM, _alarm)
     signal.setitimer(signal.ITIMER_REAL, max(0.05, seconds))
     s = Cadical195(bootstrap_with=clauses)
@@ -174,6 +179,43 @@ class Quotient:
             unc &= ~self.masks[i]
         return A
 
+    def lns(self, rng, iters=200, kick=3):
+        """LNS no quociente. Numpy puro: nao depende de solver, entao nao ha'
+        chamada C bloqueante e o orcamento e' realmente respeitado."""
+        A = self.greedy(rng)
+        if A is None:
+            return None
+        best = list(A)
+        for _ in range(iters):
+            k = int(rng.integers(1, kick + 1))
+            drop = set(int(x) for x in rng.choice(len(A), min(k, len(A)),
+                                                  replace=False))
+            base = [A[i] for i in range(len(A)) if i not in drop]
+            cov = np.zeros(self.nQ, dtype=bool)
+            for i in base:
+                cov |= self.masks[i]
+            unc = ~cov
+            cand = list(base)
+            ok = True
+            while unc.any():
+                gain = (self.masks & unc[None, :]).sum(axis=1).astype(np.float64)
+                if gain.max() <= 0:
+                    ok = False
+                    break
+                gain = gain * (1.0 + 0.30 * rng.random(self.nQ))
+                if cand:
+                    gain[np.array(cand)] = -1e9
+                i = int(np.argmax(gain))
+                cand.append(i)
+                unc &= ~self.masks[i]
+            if not ok:
+                continue
+            if len(cand) < len(best):
+                best = list(cand)
+            if len(cand) <= len(best):
+                A = list(cand)
+        return best
+
     def sat(self, t, budget=10.0):
         pool = IDPool()
         y = [pool.id() for _ in range(self.nQ)]
@@ -233,7 +275,7 @@ def verify_pure(codes, q, n, R):
 # ------------------------------------------------------------------ sweep
 
 def sweep(q, n, R, sample=3000, seed=0, top=3, drop=2, quiet=False,
-          use_sat=True, budget=6.0):
+          use_sat=True, budget=6.0, lns_iters=200):
     rng = np.random.default_rng(seed)
     best = None
     stats = []
@@ -262,7 +304,7 @@ def sweep(q, n, R, sample=3000, seed=0, top=3, drop=2, quiet=False,
             Q = Quotient(q, n, R, k, tails)
             if not Q.ok:
                 continue
-            A = Q.greedy(rng)
+            A = Q.lns(rng, iters=lns_iters)
             if A is None:
                 continue
             cands.append((len(A), tails, A, Q))
@@ -312,6 +354,7 @@ def main():
     ap.add_argument("--top", type=int, default=3)
     ap.add_argument("--drop", type=int, default=2)
     ap.add_argument("--no-sat", action="store_true")
+    ap.add_argument("--lns", type=int, default=200)
     ap.add_argument("--budget", type=float, default=6.0)
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
@@ -319,7 +362,8 @@ def main():
     print(f"K_{a.q}({a.n},{a.R})  tabela: {lo}..{hi}", flush=True)
     t0 = time.time()
     best, stats = sweep(a.q, a.n, a.R, a.sample, top=a.top, drop=a.drop,
-                        use_sat=not a.no_sat, budget=a.budget)
+                        use_sat=not a.no_sat, budget=a.budget,
+                        lns_iters=a.lns)
     print(f"tempo total {time.time()-t0:.1f}s", flush=True)
     if best is None:
         print("NENHUM codigo semi-linear")
