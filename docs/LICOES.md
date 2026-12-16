@@ -4299,3 +4299,82 @@ real estava no custo do objetivo. Medir o custo do score ANTES de escolher entre
 simetria e completude teria economizado esta rodada.
 
 **Custo:** ~8 min CPU. Arquivos: `verified/no3_sat_sim.py`, `verified/no3_rct4.py`.
+
+## L194. O LIMITE CONTINUO EXISTE: 0.392373428 -- e o gap para Haugland NAO e' efeito de N finito
+
+Pela primeira vez escrevi o problema CONTINUO que o discreto aproxima:
+
+    P(t) = 2 int_0^{1-t} f(x)(1 - f(x+t)) dx        [lag +]
+    N(t) = 2 int_0^{1-t} f(x+t)(1 - f(x)) dx        [lag -]
+    mu(f) = max{ max_t P(t), max_t N(t) }
+
+A janela 1-t e' o fator (1-k/N) do L171. NAO e' a versao toroidal (L181).
+
+Familia fechada f(x) = 1/2 + A cos(2 pi x), 0<=A<=1/2. Medido:
+    A=0.00 -> 0.499999500   (CONTROLE correto: 0.5)
+    A=0.20 -> 0.459999580
+    A=0.30 -> 0.409999680
+    A=0.33 -> 0.392373428   <- OTIMO
+    A=0.40 -> 0.409400524
+    A=0.45 -> 0.428830242
+    A=0.50 -> 0.452772764
+
+CONVERGENCIA discreto -> continuo (A=0.33), verificador racional:
+    N= 101: 0.392383075   diff 9.65e-06
+    N= 201: 0.392369611   diff 3.82e-06
+    N= 401: 0.392373722   diff 2.94e-07
+    N= 801: 0.392373514   diff 8.63e-08
+    N=1601: 0.392373470   diff 4.16e-08
+    N=3201: 0.392373441   diff 1.26e-08
+Monotono, 3 ordens de grandeza. **O 0.3923736 era o limite, nao artefato.**
+
+VEREDITO DURO: mu_continuo(cosseno) = 0.392373428  e  Haugland = 0.380926853
+(discreto em N=51). O gap +0.01145 NAO fecha refinando A nem theta, e NAO e'
+efeito de N finito: e' a FAMILIA que esta' errada. Nenhuma familia de 1 modo
+chega la'.
+
+## L195. P(t) == N(t) e' TEOREMA para f palindromica -- e minha formula de P-N estava errada
+
+Eu escrevi P(t)-N(t) = 1 - 2t - 2A sin(2 pi t)/pi. ERRADO. O codigo estava
+certo; a algebra estava errada.
+
+CORRETO:
+    N - P = 2 int_0^{1-t} [f(x+t) - f(x)] dx
+          = 2[ int_t^1 f(u) du - int_0^{1-t} f(x) dx ]
+Para f = 1/2 + A cos(2 pi x):
+    int_0^{1-t} f = (1-t)/2 - A sin(2 pi t)/(2 pi)
+    int_t^1    f = (1-t)/2 - A sin(2 pi t)/(2 pi)      <- IDENTICAS
+logo P(t) = N(t) para TODO t. Verificado por quadratura: diff 0.00000000 em
+t=0.1/0.25/0.4, e a forma fechada de P concorda com a quadratura em 5.6e-17.
+
+Este e' o L192 em forma continua, e fecha o ciclo:
+    f palindromica  =>  P == N  =>  os 2N-1 lags colapsam em N efetivos.
+NOSSA FAMILIA COSSENO E' PALINDROMICA. HAUGLAND TAMBEM E'.
+Logo os dois usam o MESMO numero de restricoes, e a diferenca 0.3924 vs 0.3809
+nao vem de explorar assimetria -- vem da escolha de f dentro das palindromicas.
+
+**Regra:** quando o codigo concorda com a quadratura e discorda da "forma
+fechada", a forma fechada esta' errada -- sempre. Nao reescrever o codigo antes
+de refazer a algebra a mao.
+
+## L196. A PERGUNTA ABERTA AGORA E' UM PROBLEMA VARIACIONAL LIMPO
+
+Restringindo a palindromicas (o que ambas as construcoes fazem), C5 continuo e':
+
+    min_f  max_{t in (0,1)}  P(t) = 2 int_0^{1-t} f(x)(1 - f(x+t)) dx
+    s.a.   f(x) = f(1-x),  0 <= f <= 1,  int_0^1 f = 1/2
+
+Estado medido:
+    cosseno de 1 modo ............ 0.392373428  (limite continuo, L194)
+    Haugland em N=51 ............. 0.380926853
+    melhor upper publicado ....... 0.380855628
+
+Haugland e' DISCRETO em N=51 e ja' vale menos que o limite continuo de qualquer
+cosseno. Logo existe uma f palindromica melhor que qualquer cosseno, e o
+problema acima e' o alvo correto -- nao "mais um otimizador sobre N", mas o
+problema continuo diretamente.
+
+**Regra:** quando uma familia parametrizada nao alcanca o valor de uma
+construcao discreta pequena (N=51), o proximo passo nao e' aumentar o
+parametro nem aumentar N: e' escrever o problema continuo e atacar a classe de
+funcoes, nao o parametro.

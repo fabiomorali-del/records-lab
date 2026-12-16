@@ -1,0 +1,16 @@
+{
+  "n_pontos": 25172,
+  "n_positivos": 1000,
+  "auc": {
+    "A^1 (conexao direta)": 0.5765771140162171,
+    "A^2 (caminhos de 2 passos)": 0.6438083319543273,
+    "grau (heuristica de controle)": 0.5537366994870098
+  },
+  "boot_95": [
+    0.6269052453824656,
+    0.6610550922348948
+  ],
+  "delta_A2_minus_A1": 0.06723121793811015,
+  "q_eq_th": 1.2,
+  "arestas_casadas": 4641
+}
