@@ -5064,3 +5064,57 @@ nulo de grau com densidade variando, e o z mede as duas coisas juntas.
 Um nulo errado nao da' resultado errado com sinal aleatorio -- ele da'
 resultado **sistematicamente enviesado** na direcao do defeito. E' pior que
 nao ter nulo.
+
+## L198. IAS entregou uma classe que eu nao tinha: V_diag. E ela da' UNSAT em
+## n=17 -- um fato novo sobre a classe, nao um bug
+
+**O que o conselheiro (muse-ember) derivou e eu verifiquei:**
+Subgrupos maximais de D4. O ciclico C4 e' impossivel para 150 (orbitas de
+tamanho 4, e 150 ≡ 2 mod 4 -- L194). **Qualquer grupo contendo reflexao de EIXO
+(hori/vert) tambem e' impossivel**: a linha central fica fixa pela reflexao, e
+com exatamente 2 pontos por linha a paridade nao fecha. Isso explica o UNSAT de
+hori/vert que eu tinha medido em n=11,13 (L191) sem saber por que.
+Sobra **V_diag = {1, rot180, refl_diag, refl_antidiag}**, com Burnside
+
+    (n^2 + 1 + n + n)/4 = (5625+1+150)/4 = 1444 orbitas   (n=75)
+
+e decomposicao para 150 pontos: 1 centro (ausente) + 1 orbita diagonal de
+tamanho 2 + 1 orbita axial de tamanho 4 + 36 orbitas genericas de tamanho 4
+= 2 + 4 + 144 = **150, em 38 orbitas selecionadas** (contra 75 orbitas no rot2).
+
+**MEDIDO (meu, com verificador independente):**
+    n=13  V_diag SAT  26 pts  VALIDO   0.2s
+    n=15  V_diag SAT  30 pts  VALIDO   4.8s
+    n=17  V_diag **UNSAT**              45.7s
+    n=20  V_diag SAT  40 pts  VALIDO 200.7s
+
+**O UNSAT em n=17 e' informacao, nao falha.** n=17 tem 2n=34 pontos conhecidos
+(decadas). Entao o UNSAT diz: **a classe V_diag nao contem nenhuma solucao de 34
+pontos em 17x17** -- a solucao existe, mas nao nessa classe. Isso e' um fato
+sobre a CLASSE, medido com solver completo, e nao estava na literatura que eu li.
+
+**Custo comparado (o ganho real):**
+    n=15: sem simetria 192.5s | rot2 2.2s | **V_diag 4.8s**
+    n=20: sem simetria (nao terminou) | rot2 91.7s | **V_diag 200.7s**
+  V_diag NAO e' mais rapido que rot2 em n=20 -- e' mais restritivo mas o solver
+  gasta mais procurando. A vantagem teorica (38 orbitas vs 75) nao se traduziu
+  em vantagem de tempo. **Medir venceu derivar.**
+
+**O que o conselheiro acertou e o que errou:**
+  ACERTOU: a classificacao de subgrupos maximais; a impossibilidade de reflexao
+  de eixo por paridade; a contagem de Burnside 1444; a decomposicao em 38
+  orbitas; e disse "**nao sei** se existe solucao em V_diag para n=75" -- que e'
+  a resposta correta.
+  ERROU: a extrapolacao de tempo. Ele calculou 91.7 * 41.68^11 = 6.1e19 s
+  (~1.9e12 anos) para n=75. Isso assume fator constante por passo de 5 em n, o
+  que os meus proprios dados nao sustentam (n=15->20 foi 41.7x, mas n=13->15 foi
+  24x e n=15->17 deu UNSAT, nao tempo). **Extrapolacao exponencial sobre 3 pontos
+  ruidosos, apresentada com 2 algarismos significativos.**
+
+**Regra:** conselheiro externo serve para (a) lembrar de uma estrutura que voce
+nao considerou (V_diag -- valioso) e (b) dizer "nao sei" honestamente. Nao serve
+para extrapolar custo: ele nao tem os dados, tem a minha descricao deles, e
+extrapolacao sobre descricao herda todo o ruido. **Classificacao de grupo: aceite
+e verifique. Numero de tempo: refaca voce.**
+
+**Custo:** ~5 min CPU. Classe implementada em `verified/no3_classes.py`.
