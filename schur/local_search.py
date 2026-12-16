@@ -161,6 +161,80 @@ def busca(n, p, segundos=60.0, semente=0, verbose=True, noise=0.30):
 
 
 if __name__ == "__main__":
+    modo = sys.argv[1]
+    if modo == "reparo":
+        # Reparo a partir de uma quase-solucao: dado um template valido de
+        # largura p, tentar largura p+1, p+2, ... Sabemos que p=380 e' valido
+        # (T7, verificado). Para p+1 o unico conflito novo e' a posicao p+1.
+        # O espaco de busca e' DENSO aqui, ao contrario da construcao do zero.
+        from templates_publicados import T7, T6, T5, para_lista
+        base_n, base_p = int(sys.argv[2]), int(sys.argv[3])
+        alvo = int(sys.argv[4])
+        seg = float(sys.argv[5]) if len(sys.argv) > 5 else 60.0
+        tab = {4: T5, 5: T6, 6: T7}.get(base_n)
+        if tab is None:
+            print("sem template base para n=", base_n)
+            sys.exit(1)
+        cores_base = para_lista({k: list(v) for k, v in tab.items()},
+                                base_n, base_p)
+        print("=" * 74)
+        print(f"REPARO: partir do template n={base_n} p={base_p} -> alvo p={alvo}")
+        print("=" * 74)
+        c = list(cores_base)
+        # crescer uma posicao por vez
+        semente = 0
+        while len(c) < alvo:
+            p_novo = len(c) + 1
+            melhor = None
+            for s in range(6):
+                tent = list(c)
+                rng = random.Random(semente * 100 + s)
+                # posicao nova: cor aleatoria nao-especial; depois busca
+                # local SO nas ultimas posicoes (janela), preservando o corpo
+                janela = max(12, p_novo // 6)
+                tent.append(rng.randrange(base_n - 1))
+                if p_novo >= base_n:
+                    tent[p_novo - 1] = base_n - 1   # manter p especial
+                # otimizar apenas as ultimas 'janela' posicoes
+                ini = max(1, p_novo - janela)
+                tot = custo_total(tent, base_n, p_novo)
+                for _ in range(3000):
+                    if tot == 0:
+                        break
+                    v = rng.randrange(ini, p_novo + 1)
+                    if v == p_novo:
+                        continue
+                    old = tent[v - 1]
+                    nova = rng.randrange(base_n - 1)
+                    if nova == old:
+                        continue
+                    tent[v - 1] = nova
+                    t2 = custo_total(tent, base_n, p_novo)
+                    if t2 <= tot or rng.random() < 0.15:
+                        tot = t2
+                    else:
+                        tent[v - 1] = old
+                if tot == 0:
+                    melhor = tent
+                    break
+            if melhor is None:
+                print(f"  travou em p={p_novo} -- nao estendeu")
+                break
+            c = melhor
+            v, e = verifica_def(c, base_n)
+            print(f"  p={p_novo}: OK  gamma={p_novo**(1.0/(base_n-1)):.5f} "
+                  f"verif={'OK' if v else e}", flush=True)
+            if p_novo >= alvo:
+                break
+        if len(c) > base_p:
+            v, e = verifica_def(c, base_n)
+            if v:
+                out = AQUI / f"tpl-n{base_n}-p{len(c)}.txt"
+                out.write_text("".join(str(x) for x in c))
+                print(f"\n  GRAVADO {out}")
+                print(f"  gamma = {len(c)**(1.0/(base_n-1)):.5f}")
+        sys.exit(0)
+
     n = int(sys.argv[1])
     p = int(sys.argv[2])
     seg = float(sys.argv[3]) if len(sys.argv) > 3 else 60.0

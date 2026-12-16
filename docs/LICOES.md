@@ -7273,3 +7273,62 @@ Sem elas, eu teria escrito tres licoes erradas sobre "o que nao funciona".
 cada metodo novo, o primeiro teste nao e' no problema alvo -- e' num caso onde a
 resposta e' conhecida e o metodo tem de reproduzi-la. Se falhar la, e' o
 instrumento. Foi o que a L95 ja dizia e eu repeti 3 vezes nesta hora.
+
+---
+
+## L100. A RAZAO PELA QUAL ESTENDER p E' DIFICIL: o parametro p entra no deslocamento do wrap, entao mudar p muda o PROBLEMA, nao so' o objeto
+
+Tentei a rota obvia de "reparo local": partir do template valido `T7` (n=6,
+p=380) e procurar p=381, 382... com busca local no espaco das coloracoes.
+Resultado:
+```
+REPARO: n=6 p=380 (T7 verificado) -> alvo p=381
+  travou em p=34 ....  (n=4, T5 p=33 -> nao estendeu para 34)
+  SAT com fase inicial em n=6 p=381: 480s+ sem resolver
+```
+
+### Por que isso nao e' "o search e' fraco"
+A condicao de admissibilidade e' (Definition 2.1):
+```
+x + y <= p   ==> x + y nao em A_c                      (linear)
+x + y >  p   ==> x + y - p nao em A_c                  (wrap)
+```
+O termo `-p` significa que **o parametro que se quer aumentar e' tambem o
+modulo do deslocamento**. Passar de p para p+1 nao mantem o problema e adiciona
+uma posicao: **desloca a fronteira de wrap de TODOS os pares**, alterando o
+estatuto de O(p) pares de uma vez. Um par (x,y) com x+y = p+1 era wrap (exigia
+x+y-p = 1 fora de A_c); em p+1 ele vira par linear (exige x+y = p+1 fora de
+A_c, que e' a propria posicao nova).
+
+Formalmente: **a familia de problemas e' indexada pelo proprio parametro da
+condicao.** Nao ha' "caminho" de p para p+1 -- sao problemas diferentes que
+compartilham a maioria das variaveis mas nao a maioria das clausulas.
+
+### Consequencia: as tres rotas de "busca local em p" estao mal postas
+1. Repair de T7 -> 381: falhou (delta de p muda tudo).
+2. SAT com fase de T7: 480s sem resolver (a fase ajuda pouco; o problema p=381
+   e' genuinamente mais dificil para o CDCL).
+3. Reconstrucao do zero por busca local: falhou (espaco de solucao esparso,
+   e meu custo estava errado -- L99).
+
+**Mas isso e' informativo, nao um beco:** a razao pela qual o custo cresce e'
+*estrutural*, e aponta para onde a alavanca esta': nao em "achar uma coloracao
+melhor", mas em **encontrar uma familia de templates com q maior** (isto e',
+mudar a CONSTRUCAO, nao a busca).
+
+### O que isso ainda nao prova
+- Nao prova que nao exista template com n=6, q=381. (O SAT nao devolveu UNSAT;
+  devolveu timeout.)
+- Nao exclui a possibilidade de que um solver melhor, ou tempo maior, resolva.
+  Meu limite de 420s e' empirico e nao mede a dificuldade intrinseca.
+
+### Regra
+**Quando o parametro da meta aparece DENTRO do predicado de validade, "buscar um
+pouco acima do melhor conhecido" nao e' busca local -- e' um problema novo.**
+Antes de tentar estender, cheque onde o parametro entra: se entra no divisor, no
+modulo ou no deslocamento, o espaco e' reindexado e o caminho existe so' se
+houver uma FAMILIA parametrizada (um template para cada p), nao uma escada.
+
+E: o fato de o problema ser mais dificil ao crescer p pode ser exatamente a
+razao pela qual os recordes sao raros -- e e' o que o paper de 2026 chama de
+"solved by SAT with templates" (cada um e' um SAT novo e caro).
