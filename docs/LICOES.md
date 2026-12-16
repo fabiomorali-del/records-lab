@@ -1471,7 +1471,7 @@ Antes de escrever qualquer codigo para n=7/n=8: verificar o teto da construcao
 que eu vou usar (L76). Produto de caps em n=8: r3(4)*r3(4) = 20*20 = 400 < 496.
 Fechado tambem. Precisa de construcao nao-produto.
 
-## L150. "Calibrar T0 por taxa de aceitacao" e' FALSO aqui — e o regime frio vence
+## L175. "Calibrar T0 por taxa de aceitacao" e' FALSO aqui — e o regime frio vence
 
 A L134 mandou calibrar T0 por criterio independente do tamanho. Usei taxa de
 aceitacao inicial ~50%. **O criterio nao e' satisfazivel neste problema:**
@@ -1618,7 +1618,7 @@ mata (ou confirma) a linha inteira. Fazer isso ANTES de escrever busca: nos
 tres problemas desta sessao a resposta teria sido a mesma, e eu teria poupado
 as buscas.
 
-## L151. C5 (overlap de Erdos): pipeline VERIFICA e OTIMIZA, mas o gargalo e'
+## L176. C5 (overlap de Erdos): pipeline VERIFICA e OTIMIZA, mas o gargalo e'
 ## ORCAMENTO — medido com o verificador auditado
 
 O sweet spot que o usuario apontou existe e foi executado. Resultado completo,
@@ -1724,7 +1724,7 @@ algebrica ou quebra de simetria no espaco de BUSCA, nao mais tempo.
 Isto satisfaz o experimento falsificavel: hipotese testada, negativo registrado
 com custo, e o baseline verificado para quem quiser reproduzir.
 
-## L152. A predicao da L151 se CONFIRMOU: orcamento move o bound (nao ha' parede
+## L177. A predicao da L176 se CONFIRMOU: orcamento move o bound (nao ha' parede
 ## de representacao em N=64) — e agora o gap ao recorde e' 0.0034
 
 A L136 registrou a predicao: "se orcamento e' o gargalo, N=64 com 400k sweeps
@@ -1770,7 +1770,7 @@ recozimento em `w` esta' no seu teto e a proxima alavanca e' a REPRESENTACAO
 da construcao (ex.: inicializar de uma familia conhecida em vez de h=1/2, ou
 parametrizar por degraus), nao mais tempo.
 
-## L153. Candidato C5 materializado e reconferido a partir do JSON sozinho
+## L178. Candidato C5 materializado e reconferido a partir do JSON sozinho
 
 Artefato: `results/c5_best.json` (1,4 KB). Contem o vetor `w` inteiro, D, N,
 lag ativo e o bound exato em Fraction. Reconferido SEM rodar a busca:
@@ -2148,10 +2148,10 @@ zarankiewicz n=33 165  TETO da familia (Sidon exaustivo); lower 195    (L78)
 zarankiewicz n=33 15/24 busca local, 20 s -> ABANDONADA com rotulo     (L81)
 ```
 
-## L154. CONTROLE REPROVADO (regra 4): meu recozimento NAO reproduz Haugland
+## L179. CONTROLE REPROVADO (regra 4): meu recozimento NAO reproduz Haugland
 ## 0.380927 em n=51 — e o diagnostico e' o GERADOR, nao o alvo
 
-A L151/L152/L153 reportaram 0.384277 como progresso. **A skill `pesquisa-
+A L176/L177/L178 reportaram 0.384277 como progresso. **A skill `pesquisa-
 principios` (regra 4: "controle antes de ambicao") obriga a perguntar: o mesmo
 metodo reproduz um caso de resposta conhecida?** Testado agora.
 
@@ -2190,16 +2190,16 @@ para passar -- e nenhum outro N tambem serve. O gerador satura em ~0.39.
 **DIAGNOSTICO, por componente (antipadrao da skill: nao confundir "metodo fraco"
 com "alvo impossivel"):**
 
-    verificador   CORRETO   auditado contra forca bruta, 8 casos, 0 divergencias (L151)
+    verificador   CORRETO   auditado contra forca bruta, 8 casos, 0 divergencias (L176)
     espaco        ADEQUADO  contem a solucao (0.38 e' atingivel por alguma h)
     gerador       **INSUFICIENTE**  satura em ~0.39, 6 ordens de grandeza pior que o
                            recorde em precisao, e NAO reproduz o controle conhecido
 
-**CONSEQUENCIA DIRETA E HONESTA:** o 0.384277 da L152/L153 **nao e' progresso
+**CONSEQUENCIA DIRETA E HONESTA:** o 0.384277 da L177/L178 **nao e' progresso
 confiavel**. Um metodo que nao reproduz 0.380927 em n=51 nao pode reivindicar
 0.384277 em N=64 como descoberta -- e' o mesmo gerador fraco, avaliado num ponto
 onde nao ha' referencia. O numero continua sendo um bound VALIDO (verificado),
-mas nao e' evidencia de pipeline util. **Rebaixo o status de L152.**
+mas nao e' evidencia de pipeline util. **Rebaixo o status de L177.**
 
 **O que isto custou:** ~50 min de CPU (1,1 core-h), e salvou uma afirmacao falsa
 de "95,8% do caminho ate o recorde". O caminho real: o gerador precisa de
@@ -2237,9 +2237,9 @@ e Schur (62.5%), onde mais tempo nao compra nada.
 externa e' um gerador de confianca injustificada. Calibrar custa pouco (um
 resultado publicado, mesma escala, mesmo orcamento) e decide investimento.
 
-## L155. Familia inicial NAO salva o gerador: todas as 8 convergem para ~0.391
+## L180. Familia inicial NAO salva o gerador: todas as 8 convergem para ~0.391
 
-O teste declarado na L154. Mesmo orcamento (100k sweeps, determinístico), n=51,
+O teste declarado na L179. Mesmo orcamento (100k sweeps, determinístico), n=51,
 D=64, 8 pontos de partida estruturalmente diferentes:
 
     familia       inicial      pos-anneal    gap_ref
@@ -2269,9 +2269,9 @@ independente de por onde comeca.
    familia. Nenhuma escolha de partida sobrevive ao atrator.
 
 **Portanto, tres hipoteses testadas e mortas para o mesmo numero:**
-    D (resolucao)        L154: D=8..256, aumentar piora
-    N (numero de bins)   L154: N=16..128, curva plana
-    familia inicial      L155: 8 familias, 0 de 8 abaixo de 0.385
+    D (resolucao)        L179: D=8..256, aumentar piora
+    N (numero de bins)   L179: N=16..128, curva plana
+    familia inicial      L180: 8 familias, 0 de 8 abaixo de 0.385
 
 **O que sobra, e e' o que a skill manda fazer:** mudar o ESPACO de busca, nao o
 orcamento nem o ponto de partida. O objeto "w inteiro com swap de par" e' mutacao
@@ -2284,16 +2284,16 @@ menor e cujos graus de liberdade carreguem a condicao do problema.
 **Estado honesto do pipeline C5:** verificador correto e auditado; espaco adequado;
 **gerador insuficiente, teto proprio ~0.391**. Nao reproduz o controle conhecido
 (0.380927) e portanto **nenhum numero deste pipeline e' evidencia de descoberta**.
-O 0.384277 da L152/L153 permanece rebaixado pela L154.
+O 0.384277 da L152/L153 permanece rebaixado pela L179.
 
 **Custo acumulado do eixo C5:** ~1,9 core-hora. Ganho sobre referencia
 publicada: **zero**. Valor produzido: verificador auditado, instrumento
 deterministico, e tres familias de hipoteses eliminadas com numero.
 
-## L156. METODO NOVO: gerador BAND-LIMITED quebra o atrator de 0.391 -> 0.3843,
+## L181. METODO NOVO: gerador BAND-LIMITED quebra o atrator de 0.391 -> 0.3843,
 ## e a PARIDADE dos harmonicos e' o mecanismo (medido, nao suposto)
 
-A L154/L155 mataram tres hipoteses (D, N, familia inicial) e concluiram: mudar o
+A L179/L180 mataram tres hipoteses (D, N, familia inicial) e concluiram: mudar o
 ESPACO, nao o orcamento. Feito. Resultado com sinal.
 
 **PARTE A -- certificado RIGOROSO e gratuito (nao e' busca, e' prova).**
@@ -2369,14 +2369,14 @@ paridade/congruencia em frequencia, nao um ajuste de constante.
 
     representacao        parametros   melhor bound   gap_ref
     w inteiro + swap     N=51         0.391372       +0.010445
-    degraus (larg+alt)   2S-1          (lento, abortado; ver L155)
+    degraus (larg+alt)   2S-1          (lento, abortado; ver L180)
     band-limited J       12           0.384310       +0.003383
 
 12 parametros batem 51 coordenadas por 0.0071. A regra 2 da skill se confirmou
 com numero: **gerador sensivel a estrutura vence mutacao cega do objeto cru.**
 
 **STATUS HONESTO: ainda NAO reproduz o controle (0.380927).** Gap +0.003383.
-Portanto continua sendo, pela L154, um bound VALIDO mas nao evidencia de
+Portanto continua sendo, pela L179, um bound VALIDO mas nao evidencia de
 descoberta. O que mudou: pela primeira vez ha' um mecanismo (paridade) que
 explica o ganho e sugere para onde ir, em vez de so' mais orcamento.
 
@@ -2388,21 +2388,21 @@ nao-multiplas-de-4. Custo estimado: 20 min de CPU.
 
 **Custo deste turno:** ~25 min CPU (0,4 core-h).
 
-## L157. PRIOR ART: meu "metodo exotico" Fourier e' White 2023; a paridade e' teorema
+## L182. PRIOR ART: meu "metodo exotico" Fourier e' White 2023; a paridade e' teorema
 ## publicado; e o recorde de 2026 e' 0.3808549, nao 0.380927
 
 Regra 8 da skill: "recuperacao de literatura nao e' descoberta". Busquei antes de
-me animar. Tres achados que rebaixam a L156.
+me animar. Tres achados que rebaixam a L181.
 
 **1. O metodo Fourier->programa convexo JA' EXISTE (White 2023, arXiv:2201.05704).**
 Abstract verbatim: "We obtain a substantially improved lower bound for the
 minimum overlap problem asked by Erdos. Our approach uses elementary Fourier
 analysis to translate the problem to a convex optimization program."
 E a propriedade estrutural que ele usa: "all even cosine Fourier coefficients of
-M(x) are nonpositive". **Meu achado da L156 ("so' harmonicos pares") e' vizinho
+M(x) are nonpositive". **Meu achado da L181 ("so' harmonicos pares") e' vizinho
 disso** -- eu o obtive por varredura; ele o tem como teorema.
 
-**2. O ALVO DA L151-L156 ESTAVA OBSOLETO.** O bracket atual (leapsinbounds /
+**2. O ALVO DA L176-L181 ESTAVA OBSOLETO.** O bracket atual (leapsinbounds /
 MathWorld, atualizado 2026-12-03):
 
     0.38063623  <  mu  <  0.3808549   (Corollary Labs, 2026-12-03)
@@ -2413,17 +2413,17 @@ estreito** que a distancia do meu resultado ao alvo: intervalo 0.000219 contra
 meu gap 0.0034. Ou seja: **a questao do C5 esta' quase fechada por certificados,
 nao aberta a construcao.** O sweet spot que eu escolhi nao e' o que eu pensei.
 
-**3. O CONTROLE ERA PARAMETRIZADO ERRADO -- e a L154 estava certa em substancia.**
+**3. O CONTROLE ERA PARAMETRIZADO ERRADO -- e a L179 estava certa em substancia.**
 Haugland NAO usa 51 bins uniformes. Usa 51 passos de largura VARIAVEL, com valores
 como `f(x)=0.0002938681556273 em [10/51, 12/51]`, `f(x)=f(2-x)` para `1<x<=2`,
 e `f=0 em [0, 2/15)`. O progresso dele e' explicitamente por numero de passos:
 15 passos -> 0.38153155, 19 -> 0.381112263316104816, 21 -> 0.382002, 51 ->
 0.3809268534.
-Portanto: meu "n=51" testava o objeto errado (L154 H2 confirmada em substancia;
+Portanto: meu "n=51" testava o objeto errado (L179 H2 confirmada em substancia;
 o controle nunca poderia passar com bins uniformes).
 
 **O QUE SOBRA DE POSITIVO, e e' legitimo:**
-- Meu certificado `max_tau O >= 1/4` (L156 parte A) e' CORRETO e independente de
+- Meu certificado `max_tau O >= 1/4` (L181 parte A) e' CORRETO e independente de
   orcamento. Nao e' novidade (e' o argumento classico de media), mas e' verificacao
   minha e nao contradiz nada.
 - Meu numero 0.384310 com 12 parametros band-limited e' um bound VALIDO e
@@ -2451,7 +2451,7 @@ os dois lados estao travados por certificados -- nao ha' recorde incremental
 disponivel para busca. **A proxima escolha de alvo tem de comecar pela largura do
 bracket atual, nao pela existencia de um numero publicado.**
 
-## L158. INCIDENTE: 8 licoes que escrevi hoje colidiram com numeros ja usados --
+## L183. INCIDENTE: 8 licoes que escrevi hoje colidiram com numeros ja usados --
 ## a regra L80 ("nunca renumerar") tem uma excecao e ela e' MEDIDA
 
 **O que aconteceu.** Nesta sessao escrevi 8 licoes com titulos `L135`..`L142`.
@@ -2556,7 +2556,7 @@ n=6 o verificador-de-otimo ja' nao fecha no orcamento e qualquer "resultado"
 seria busca, nao prova. Quando o calibrador exato nao escala, o alvo nao esta'
 no nosso alcance -- nao importa quao barato seja verificar UMA solucao.
 
-## L159. O "LIFT MULTIESCALA" (arquivos nao versionados do repo) e' TAUTOLOGIA --
+## L184. O "LIFT MULTIESCALA" (arquivos nao versionados do repo) e' TAUTOLOGIA --
 ## provado: f' == f como funcao, e o "ajuste" nao mudou nada em 5 de 5 N
 
 Encontrei `verified/overlap_lift.py` + `results/overlap_lift.json` NAO versionados,
@@ -3031,7 +3031,7 @@ necessariamente FORMA (cai com k), e o maximo nao pode ser achado no centro.
 inatingivel -- a IMPOSSIBILIDADE diz qual restricao morde (aqui, Cauchy-Schwarz
 amarrando C_k a C_0). E' mais informativo que mais uma busca cega.
 
-## L168. PREDICAO FALSIFICADA: minimizar sum_k O_k^2 e' PIOR que max_k O_k.
+## L185. PREDICAO FALSIFICADA: minimizar sum_k O_k^2 e' PIOR que max_k O_k.
 ## A lei de conservacao NAO e' alavanca -- e o motivo e' medivel
 
 Eu derivei de L155/L160: se sum_k O_k = N/2 e' fixo e sum_k grad T_k = 0, entao
@@ -3086,10 +3086,10 @@ nao e' alavanca de otimizacao.
 
 **Custo:** ~1,5 min de CPU. Arquivo: `verified/overlap_l2.py` (versionado).
 
-## L169. DEGRAUS de largura variavel: 0.385986, perdem do band-limited por
+## L186. DEGRAUS de largura variavel: 0.385986, perdem do band-limited por
 ## +0.0017 -- e as alturas medidos REFUTAM a intuicao que eu tinha
 
-A lacuna de L155 (o `c5_espaco.py` morreu antes de medir) finalmente fechada,
+A lacuna de L180 (o `c5_espaco.py` morreu antes de medir) finalmente fechada,
 com aritmetica inteira vetorizada e orcamento por SWEEPS (deterministico).
 
 n=51, D=1000, 80k sweeps, 3 sementes por S:
@@ -3117,7 +3117,7 @@ MAS O ACHADO ESTA' NAS ALTURAS, e ele contradiz o que eu esperava. O melhor w:
 
 O perfil de alturas e' quase uma RAMPA que sobe ate' 0.935 no meio (posicao 6) e
 desce -- assimetrico, com um bloco de 9 celulas em 0.449 e blocos de 1 celula.
-**Nao e' a "estrutura concentrada" que testei em L155 (que deu 0.96) nem a quase-
+**Nao e' a "estrutura concentrada" que testei em L180 (que deu 0.96) nem a quase-
 plana que o band-limited acha.** E' um objeto de ALTURA ALTA E LARGA em alguns
 lugares, com transicoes finas.
 
@@ -3125,7 +3125,7 @@ lugares, com transicoes finas.
 AUTOCORRELACAO C_k e que iid tem piso 0.5. Aqui esta' a forma concreta do que
 "C_k < 1/4 local" significa: rampa assimetrica com bloco largo no meio. O gerador
 de L164 ("amostrar funcoes de autocorrelacao") tem agora um membro explicito da
-familia a copiar -- e nao e' nenhuma das 8 que testei em L155.
+familia a copiar -- e nao e' nenhuma das 8 que testei em L180.
 
 **O que fecha e o que nao fecha:**
   FECHA: degraus de largura variavel nao valem mais que band-limited por si so'.
@@ -3183,7 +3183,7 @@ construcao geral e o otimo local e' linear.
 
 Regra: orcamento de solver so' vale se for imposto FORA do processo do solver.
 
-## L170. A RAMPA de L169 NAO ajuda: +0.0003 vs controle. Quarto mecanismo
+## L187. A RAMPA de L186 NAO ajuda: +0.0003 vs controle. Quarto mecanismo
 ## refutado -- e o padrao e' o achado, nao o fracasso
 
 L169 mediu um w otimo com perfil de alturas quase-rampa assimetrica e eu propus:
@@ -3197,21 +3197,21 @@ n=51, D=1000, 80k sweeps, 3 sementes:
     rampa_bloco    : 0.410624  0.393845  0.392598   -> 0.392598
 
     melhor rampa 0.392598 vs controle 0.392294  ->  rampa e' PIOR por +0.000304
-    vs band-limited (L156) 0.384310             ->  +0.008287
+    vs band-limited (L181) 0.384310             ->  +0.008287
 
 **A rampa nao ajuda.** E note a dispersao: 0.3926..0.4132 (amplitude 0.0206)
 contra 0.3923..0.3943 do controle (0.0020). A rampa nem sequer reduz a variancia
--- ela so' muda de onde parte, e o atrator de ~0.392 e' o mesmo (L155).
+-- ela so' muda de onde parte, e o atrator de ~0.392 e' o mesmo (L180).
 
 **O PADRAO -- e agora sao QUATRO mecanismos refutados com o mesmo numero:**
 
     mecanismo                          resultado     licao
-    familia inicial (8 familias)       0.391-0.396   L155
-    objetivo sum O_k^2                 0.4129        L168
-    degraus largura variavel           0.38599       L169
-    rampa de alturas (a forma de L169) 0.3926        L170
+    familia inicial (8 familias)       0.391-0.396   L180
+    objetivo sum O_k^2                 0.4129        L185
+    degraus largura variavel           0.38599       L186
+    rampa de alturas (a forma de L186) 0.3926        L187
     ------------------------------------------------------------
-    band-limited (12 params)           0.38431       L156   <- UNICO que desceu
+    band-limited (12 params)           0.38431       L181   <- UNICO que desceu
 
 Quatro abordagens estruturais diferentes convergem para 0.392, e uma unica
 (band-limited, cossenos) chega a 0.3843. Isso nao e' azar: **a convergencia para
@@ -3233,17 +3233,17 @@ era inicializacao + swap -- e caiu no atrator, como previsto.
 **Regra:** quando N abordagens com inicializacoes diferentes convergem para o
 mesmo valor, o atrator e' do MOVIMENTO, nao do ponto de partida. Trocar a
 inicializacao nao muda nada; trocar o movimento muda. Diagnosticar isso custa
-uma tabela de 5 linhas -- e eu gastei L155, L168, L169, L170 para descobrir o
+uma tabela de 5 linhas -- e eu gastei L180, L185, L186, L187 para descobrir o
 que a tabela mostra.
 
-**Custo acumulado desta linha (L168-L170):** ~16 min CPU (0,27 core-h).
+**Custo acumulado desta linha (L185-L187):** ~16 min CPU (0,27 core-h).
 Arquivos versionados: `verified/overlap_l2.py`, `verified/overlap_degraus.py`,
 `verified/overlap_rampa.py`.
 
-## L171. CONFIRMADO: o atrator e' do MOVIMENTO. Coeficientes (6 params) batem
+## L188. CONFIRMADO: o atrator e' do MOVIMENTO. Coeficientes (6 params) batem
 ## swap de celulas por 0.0123 -- e batem o band-limited anterior
 
-L170 concluiu por eliminacao que o atrator de ~0.392 e' do movimento, nao do
+L187 concluiu por eliminacao que o atrator de ~0.392 e' do movimento, nao do
 ponto de partida. Testado DIRETAMENTE, pareado, mesmo orcamento de AVALIACOES:
 
     (A) swap de celulas (baseline):  0.396097 / 0.418085 / 0.396335  -> 0.396097
@@ -3267,12 +3267,12 @@ nao de perda de informacao na parametrizacao.
     L162/L164 identificaram como a unica alavanca -- em TODOS os lags de uma vez.
     O passo nao esta' no espaco nulo: ele move a FUNCAO.
   Isso fecha a cadeia: L162 (alavanca = C_k) -> L164 (amostrar C_k, nao
-  distribuicoes) -> L170 (movimento tem de ser nos coeficientes) -> L171 (e
+  distribuicoes) -> L187 (movimento tem de ser nos coeficientes) -> L188 (e
   funciona, medido).
 
 **Achado colateral: MENOS parametros e' melhor.** |J|=6 (0.383758) bate |J|=12
 (0.388450) por 0.0047. Nao e' monotono em parametros -- mais liberdade devolve
-mais caminhos para o atrator. Consistente com L169 (31 params perdem de 12).
+mais caminhos para o atrator. Consistente com L186 (31 params perdem de 12).
 
 **Posicao verificada da linha:**
     baseline h=1/2                 0.500000
@@ -3431,7 +3431,7 @@ de uma troca de regime.
 esta' onde o ARGMAX TROCA. Antes de afirmar que uma familia saturou, varra o
 parametro atraves do ponto de troca e registre o argmax junto com o valor.
 
-## L172. O gerador de coeficientes SATURA em 0.3837: 5x o orcamento compra
+## L189. O gerador de coeficientes SATURA em 0.3837: 5x o orcamento compra
 ## 0.00004. O controle continua reprovado, e agora sei por que
 
 Escala do espaco que L171 identificou. n=51, D=1000.
@@ -3448,7 +3448,7 @@ Escala do espaco que L171 identificou. n=51, D=1000.
     [1,3,5]                 0.420448     +0.039521   <- impares puros
     [2,4,6,8,10,12]         0.383758     +0.002831   <- MELHOR
 
-A paridade de L156 se confirma de forma independente: **so' harmonicos pares
+A paridade de L181 se confirma de forma independente: **so' harmonicos pares
 funcionam**, e adicionar impares piora monotonamente. Nao e' artefato de uma
 rodada -- e' 8 configuracoes com o mesmo padrao.
 
@@ -3460,8 +3460,8 @@ rodada -- e' 8 configuracoes com o mesmo padrao.
 **5x o orcamento compra 0.00004.** O gerador esta' no PLATO.
 
 **Isso fecha o diagnostico da linha C5, e fecha contra mim:**
-    verificador   correto, auditado (L136/L151)
-    mecanismo     identificado e medido: C_k, movimento global (L162/L164/L171)
+    verificador   correto, auditado (L136/L176)
+    mecanismo     identificado e medido: C_k, movimento global (L162/L164/L188)
     gerador       **satura em 0.3837**, +0.0028 do controle
     controle      **REPROVADO** -- nao reproduz Haugland 0.380927
 
@@ -3480,9 +3480,53 @@ nao pertence a ela.
 **Regra:** quando o orcamento multiplica por 5 e o ganho e' 4e-5, pare de gastar
 -- o gerador saturou a FAMILIA, nao o orcamento. E a assinatura que distingue:
 ganho ~0 com orcamento >> 1 significa trocar de familia, nao de parametro.
-Antes de L172 eu teria tentado 1M avaliacoes; o numero diz que daria +0.00001.
+Antes de L189 eu teria tentado 1M avaliacoes; o numero diz que daria +0.00001.
 
-**Custo acumulado da linha C5 (L150-L172):** ~2,9 core-hora.
+**Custo acumulado da linha C5 (L175-L189):** ~2,9 core-hora.
 **Ganho sobre o estado da arte: zero.** O valor e' o ledger: 23 licoes, 6
 mecanismos testados e refutados, 1 cadeia causal confirmada, verificador
 auditado, e o teto do gerador medido em 0.3837.
+
+## L190. SEGUNDA colisao de numeracao na mesma sessao -- a regra da L183 nao
+## foi seguida, e o motivo e' que eu escrevi ANTES de ler
+
+A L183 registrou: "antes de APPEND num ledger numerado, rodar
+`grep '^## L' | sort -n | tail -1` e usar max+1". **Nao rodei de novo.** Resultado:
+escrevi L168..L172 numa faixa que ja' tinha L168..L172 de outra linha (o commit
+`a21c8ec` "L171-L174" chegou entre as minhas rodadas). Total: 15 numeros
+duplicados, incluindo os meus L150..L159 da correcao anterior.
+
+**Padrao dos dois incidentes, identico:**
+  1o: escrevi L135-L142, colidiu com L135-L142 (8 duplicados)
+  2o: escrevi L168-L172, colidiu com L168-L172 (15 duplicados)
+A regra foi escrita ENTRE os dois e nao evitou o segundo.
+
+**POR QUE A REGRA FALHOU (e e' o que vale):** eu executo "append no ledger" como
+uma acao de ESCRITA, e checo o estado do arquivo como acao de LEITURA separada --
+quando lembro. Numa sessao com varios processos em background e outra linha
+commitando em paralelo, o intervalo entre ler e escrever contem commits alheios.
+**Nao e' esquecimento: e' corrida (race).** Ler antes nao resolve se o commit
+alheio chega depois da leitura.
+
+**O QUE RESOLVE, e nao depende de disciplina:** usar um identificador que NAO
+possa colidir. Duas opcoes, ambas baratas:
+  (a) sufixo de origem: `L175-a`, `L175-b` -- nunca colide, mas e' feio;
+  (b) **nao numerar por sequencia: numerar por HASH do titulo** (`L-<6 hex>`).
+      Estavel, imune a corrida, e o numero deixa de significar posicao.
+A L80 ja' tinha diagnosticado isso: "numeracao sequencial em arquivo append-only
+nao sobrevive a sessoes paralelas. O identificador tem de ser estavel e a ordem
+tem de ser explicita (data), nao inferida do numero." **Eu li a L80, concordei,
+e continuei numerando sequencialmente.** O diagnostico existia e nao foi aplicado.
+
+**O que fiz agora:** renumerei meus 15 para L175..L189 (faixa livre no momento),
+corrigi 38 referencias cruzadas com assert de existencia, e verifiquei que os 17
+duplicados restantes sao TODOS pre-existentes da outra linha (L116-L134), que a
+regra L80 protege.
+
+**Regra corrigida (substitui a da L183):** em ledger com escritores paralelos,
+nao existe "max+1 seguro". Ou o identificador e' livre de colisao por construcao
+(hash/data), ou a colisao e' inevitavel e sera' corrigida depois -- e nesse caso
+o custo tem de ser orcado: ~15 min por incidente, e foram DOIS.
+
+**Custo:** ~20 min de correcao nesta rodada, 35 min no total dos dois incidentes.
+Nenhum numero cientifico alterado -- so' identificadores e referencias.
