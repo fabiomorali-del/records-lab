@@ -139,6 +139,10 @@ def evolui_treino(E0, N, tr_idx, tr_lab, tr_n1, rng, passos, T0=0.02, Tf=0.0005)
             aplica(A, A2, u2, v1, -1.0)
             aplica(A, A2, u1, v1, +1.0)
             aplica(A, A2, u2, v2, +1.0)
+        if (t + 1) % 10000 == 0:
+            err = np.abs(A2 - A @ A).max()
+            if err > 1e-9:
+                raise SystemExit(f"A2 incremental divergiu no passo {t+1}: {err}")
     return bestA2, best
 
 
@@ -153,6 +157,29 @@ def main():
     all_lab = ((q < 0.05) & (dff > 0))[mask].astype(int)
     print(f"pares: {len(all_idx):,}  positivos: {all_lab.sum():,}")
     A2real = A0 @ A0
+
+    # GUARDA: a atualizacao incremental de A2 tem de ser exata. Se nao for, os
+    # numeros abaixo sao lixo -- abortar em vez de reportar.
+    _E = set(E0)
+    _A = A0.copy()
+    _A2 = A0 @ A0
+    _rng = random.Random(5)
+    for _ in range(50):
+        _s = sorteia_troca(_E, N, _rng)
+        if _s is None:
+            continue
+        (_u1, _v1), (_u2, _v2) = _s[0]
+        aplica(_A, _A2, _u1, _v1, -1.0)
+        aplica(_A, _A2, _u2, _v2, -1.0)
+        aplica(_A, _A2, _u1, _v2, +1.0)
+        aplica(_A, _A2, _u2, _v1, +1.0)
+        _E.discard((_u1, _v1)); _E.discard((_u2, _v2))
+        _E.add((_u1, _v2)); _E.add((_u2, _v1))
+    _err = np.abs(_A2 - _A @ _A).max()
+    print(f"  [guarda incremental] 50 trocas, |A2 - A@A|_max = {_err:.3e} "
+          f"{'OK' if _err == 0.0 else 'FALHOU'}")
+    if _err != 0.0:
+        raise SystemExit("A2 incremental divergiu ANTES de comecar -- abortar")
 
     PASSOS = 40000
     resultados = []

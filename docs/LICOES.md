@@ -5470,3 +5470,65 @@ Ha' uma simetria desagradavel aqui: eu passei a sessao inteira criticando o
 paper por nao testar otimalidade, e a primeira coisa que minha propria busca
 fez foi decorar. A verificacao nao protege contra vies do pesquisador -- so'
 contra erro de calculo.
+
+---
+
+## L92. A guarda de divergencia FUNCIONOU: o processo com a formula errada abortou com erro 100,0 em vez de reportar resultado. E as L89/L91 estao limpas (verificado apos o fato)
+
+O processo antigo de `evolucao_controle.py` (versao com a formula `np.outer`
+errada) terminou e imprimiu:
+
+```
+AUC do REAL (partida): 0.6033
+=== PARTIDA DO REAL (orcamento 20000) ===
+    REAL passo 5000: cur=0.4795 best=0.6033 |erro_incremental|=1.00e+02
+A2 incremental divergiu: 100.0
+```
+
+**Ele abortou em vez de reportar AUC.** O `raise SystemExit` disparou. Compare:
+- `cur=0.4795` -- a AUC caiu de 0,6033 para 0,4795, um valor **abaixo do acaso**,
+  que e' exatamente o que se espera quando A2 fica corrompido (valores negativos
+  e lixo numerico alimentando o ranking);
+- sem a guarda, esse 0,4795 teria sido impresso como "resultado da evolucao".
+
+Esta e' a diferenca entre um verificador e um numero: um verificador **recusa**.
+
+### Verificacao a posteriori das licoes que sobreviveram
+O risco obvio era que as L89/L90/L91 tivessem usado a formula errada tambem.
+Conferido:
+
+```
+grep -c "np.outer" evolucao_controle.py holdout_evolucao.py  ->  0 em ambos
+```
+
+A formula atual, nos dois arquivos:
+```python
+def aplica(A, A2, u, v, sigma):
+    A2[u, :] += sigma * A[v, :]
+    A2[:, v] += sigma * A[:, u]
+    A[u, v] = 1.0 if sigma > 0 else 0.0
+```
+
+E independentemente disso, reproduzi 40.000 trocas numa partida aleatoria com
+checagem a cada 5.000 passos:
+```
+|A2 - A@A|_max = 0.000e+00  em todos os 8 checkpoints
+```
+**L89, L90 e L91 sao validas.** A L90 nao esta' contaminada pelo bug.
+
+### O defeito que sobrou, e a correcao
+`holdout_evolucao.py` (o script que produziu a L91) **nao tinha guarda de
+divergencia nenhuma** -- so' o `evolucao_controle.py` tinha. Ou seja: a licao
+mais importante da sessao saiu de um script que, se tivesse divergido, teria
+reportado numeros corrompidos em silencio. Adicionei:
+- guarda antes de comecar (50 trocas, aborta se `|A2-A@A|_max != 0`);
+- guarda a cada 10.000 passos dentro de `evolui_treino`.
+
+### Meta-licao (a que eu levo)
+**A guarda tem de estar no script que PRODUZ O RESULTADO, nao no script que eu
+estava depurando.** Eu coloquei a validacao onde estava trabalhando no momento,
+e o script principal -- o que gerou o numero publicado -- ficou sem ela. Se a
+formula tivesse divergido la', a L91 teria passado por todos os meus controles e
+sido publicada com `AUC` corrompido, porque nenhum dos 5 splits teria reclamado.
+
+Verificador ausente nao da' erro: da' numero. E numero passa.
