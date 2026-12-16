@@ -7537,3 +7537,44 @@ outro terminal. Se quiser so' o fim, entao nao ha' monitoramento -- so' espera.
 - L104: `| tail` esconde progresso -> "SAT travou".
 Nos dois casos o instrumento de observacao mentiu e eu quase escrevi a conclusao
 como se fosse do fenomeno.
+
+---
+
+## L105. O DADO QUE FALTAVA, agora medido direito: o SAT em n=5 nao repete a facilidade de n=4
+
+### Medicao (com redirecionamento para arquivo, nao pipe -- L104)
+```
+n=4, p=33 (SAT, fronteira exata):        0,13 s   2.188 clausulas
+n=5, p=111 (SAT, S+(5)=111 conhecido):   >475 s   ~32.872 clausulas
+```
+**O crescimento de custo nao e' o das clausulas (15x).** 0,13 s -> >475 s e' um
+fator >3.600, contra 15x em clausulas. Ou seja: o problema satura perto da
+fronteira de forma **super-linear forte**, exatamente como SAT costuma fazer.
+
+### O que isso implica para o objetivo (n=6, q=381)
+```
+n=4 -> n=5 :  clausulas 15x, tempo >3.600x
+n=5 -> n=6 :  clausulas 13,5x (32.872 -> 442.722)
+```
+Se o fator de tempo se mantiver, `n=6, q=381` fica em **ordem de semanas em 1
+core**. Nao e' viavel neste hardware, e nao por falta de tempo de sessao -- por
+falta de 3-4 ordens de magnitude.
+
+**Conclusao honesta:** a rota "SAT direto no alvo" esta' morta para n>=6 neste
+equipamento. Nao e' "nao tentei o suficiente": e' uma extrapolacao de duas
+medidas reais, e a segunda ja' passou de 475 s no caso que *sabidamente tem
+solucao*.
+
+### O que isso NAO diz
+- Nao diz que `q=381` nao existe. Diz que eu nao consigo provar que existe por
+  SAT exaustivo aqui.
+- Nao diz que o metodo SAT e' ruim: o Heule usou **2 petabyte de prova** e o
+  maior cluster do mundo para 5 cores. Meu laptop nao e' a ferramenta.
+- A alternativa continua sendo **construcao** (familias de templates), nao busca.
+
+### Regra
+**Nao extrapole custo de um caso trivial.** `n=4` custou 0,13 s e eu quase escrevi
+"n=6 sera' ~17 s por linearidade em clausulas" (L103). A medicao real em `n=5`
+mostra >3.600x de crescimento onde as clausulas cresceram 15x. A extrapolacao
+linear estava errada por 2+ ordens de magnitude, e a medicao intermediaria
+custou 8 minutos para provar isso. **Meça o ponto do meio antes de extrapolar.**
