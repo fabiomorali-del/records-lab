@@ -5137,15 +5137,28 @@ grau por construcao) e a resposta e' que o real ja' esta' praticamente no topo.
   4 casos conhecidos antes de rodar. A paridade com a implementacao manual foi
   confirmada: 0,6033 identico ao `preditor_controles.py`.
 - **Orcamento**: 20.000 trocas duplas por execucao, recozimento simulado
-  (T: 0,02 -> 0,0005), 2 execucoes independentes.
+  (T: 0,02 -> 0,0005). **Execucao 1 completou 20.000**; a **execucao 2 foi
+  interrompida por mim em 15.000** (SIGTERM, exit 143) para liberar CPU, porque
+  outra sessao estava com a maquina em load 80/36 nucleos. A execucao 2 e'
+  portanto um limite inferior, nao um orcamento completo -- e digo isso porque
+  "20.000 em 2 execucoes" teria sido uma afirmacao falsa.
 
 ### O resultado
 ```
 AUC inicial do conectoma real ........ 0,6033
-AUC apos 20.000 trocas (execucao 1) ... 0,6059   ganho +0,0026
-AUC apos 20.000 trocas (execucao 2) ... 0,6038   ganho +0,0005
-ganho maximo .......................... +0,0026
+AUC apos 20.000 trocas (execucao 1) ... 0,6059   ganho +0,0026   COMPLETA
+AUC apos 15.000 trocas (execucao 2) ... 0,6038   ganho +0,0005   TRUNCADA
+ganho maximo observado ................ +0,0026
 ```
+
+### O que estas execucoes NAO medem (importante)
+Ambas foram **partindo do conectoma real**. Isso mede se ha' melhoria *local*,
+mas nao mede se a evolucao de um ponto **aleatorio** chega ao mesmo lugar. Essa
+e' a pergunta que distingue "bacia larga (qualquer grafo de mesmo grau chega
+la')" de "o real e' especial". O controle foi iniciado e **nao terminou**: o
+grafo aleatorio de mesmo grau comecou em 0,4946 e subiu para 0,5305 em 10.000
+passos, sendo interrompido antes de fechar. **A comparacao evolucao-real vs
+evolucao-aleatorio fica EM ABERTO** -- nao reporto conclusao sobre ela.
 
 E o controle que da' sentido ao numero:
 ```
@@ -5188,3 +5201,39 @@ ao otimo local em que ela esta'.** Um valor absoluto (AUC 0,60) nao diz se ha'
 espaco. O par (ponto de partida aleatorio, ganho da busca) diz: ganho grande =
 ha' espaco; ganho ~zero = ja' esta' la'. E o segundo numero precisa do primeiro
 para ser interpretavel -- sozinho, "+0,0026" parece fracasso.
+
+## L203. k-swap no lift: a razao e' aritmetica, e vale para todo k (nao so' 1)
+
+`kswap.py` + medicao. Fechamento definitivo do eixo "melhorar 256 por remocao".
+
+ESTRUTURA (medida, nao suposta): o lift tem |S_y| = 1 em 3840 pontos e |S_y| = 4
+nos 256 codewords, onde S_y = {c : d(c,y) <= 1}. Logo cada codeword possui
+EXATAMENTE 15 pontos de dono unico (3840/256 = 15) e remover k palavras abre
+exatamente 15k buracos, sem sobreposicao.
+
+A QUANTIDADE QUE DECIDE: quantos desses buracos UMA palavra nao-codigo pode
+cobrir. MEDIDO por enumeracao (k=1..4, e amostra de 2000 combinacoes para k>=3):
+    k=1: max 15   k=2: max 15   k=3: max 15   k=4: max 15
+Ou seja: nenhuma palavra nova cobre buracos de dois codewords diferentes.
+
+CONSEQUENCIA ARITMETICA, para todo k:
+    m(k) >= ceil(15k / 15) = k   =>   256 - k + m(k) >= 256
+Remover k palavras e recobrir nunca reduz o tamanho. E' o mesmo fenomeno do
+1-swap (m=5 > 1), agora sem precisar de busca: a razao 15/15 = 1 e' o que trava.
+
+BUG DE METODO PEGO NO CAMINHO: na primeira medicao o k=1 deu "max 15" e eu quase
+concluí que uma palavra recobria tudo -- mas a palavra em R ainda estava no
+mundo, cobrindo os proprios buracos. Excluir R da contagem e' obrigatorio. O
+numero 15 sobreviveu, mas por outro motivo; se eu tivesse parado na primeira
+leitura, o argumento estaria errado e com a conclusao certa.
+
+O QUE ISSO NAO PROVA, e e' importante: nao prova que 256 e' otimo GLOBAL. Prova
+que toda a vizinhanca de remocao do lift nao melhora. Codigo nao-lift com menos
+de 256 continua possivel em principio (o lower publicado e' 228). O gap
+228..256 permanece aberto, e o que o fecha e' o Teorema 9 de van Wee (LP sobre a
+distribuicao a_r), nao este argumento.
+
+**Regra:** quando a busca local estagna, procure a RAZAO de contagem que a
+trava (aqui: buracos por palavra removida = 15, buracos que uma palavra cobre =
+15). Se a razao e' >= 1 para todo k, nenhum orcamento move o objeto, e o numero
+que falta tem de vir de outra arquitetura de certificado.
