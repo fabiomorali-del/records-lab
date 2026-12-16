@@ -6213,3 +6213,46 @@ sobre as classes (dia2, rct4) e nao sobre o problema -- e o espaco total continu
 aberto, como estava.
 
 **Custo acumulado:** ~4h de CPU nos jobs de n=75 + ~2.7h nos controles.
+
+## L207. CONTROLE FORTE: meu verificador aprova as 36 configuracoes publicadas
+## do Flammenkamp (ntdia) sem UM falso negativo. E o formato de codificacao
+## leu-se errado na primeira tentativa (regra 14b ao vivo)
+
+**Baixei `ntdia` (as configuracoes com simetria dia2 publicadas) e decodifiquei.
+As 36 passaram pelo meu verificador independente: 36/36 VALIDAS, 0 falsas.**
+
+    n das 36 validadas: 2,3,4,6,10,12,13,14,15,16,18,20,22,23,24,25,
+                          29,30,31,32,35,36,38,42,44
+
+**Isto e' o controle que a regra 25b pede: o filtro/verificador se calibra contra
+positivos conhecidos.** Nao e' "verificou 36 objetos" -- e' "o verificador deu
+SIM em 36 objetos que a literatura diz serem validos". Se ele reprovasse um,
+todos os meus UNSAT seriam suspeitos. Zero reprovacoes.
+
+**E a regra 14b ao vivo -- eu li o formato errado na primeira vez:** assumi que o
+codificado teria `2n` caracteres (um por ponto). Os arquivos tem `1 + n` (prefixo
++ um caractere por LINHA, dando a coluna do ponto daquela linha). Tentei as duas
+leituras (A = 2 pts/linha, B = 1 pt/linha) e **deixei o verificador decidir**: a
+leitura A deu 36/36 validos e n = len/2; a leitura B nao produziu nada. Ler bem
+o formato foi o que decidiu -- se eu tivesse "corrigido" o decodificador para o
+formato que eu esperava, teria descartado os dados como corrompidos.
+
+**E isto documenta um erro meu de leitura de L200:** eu comparei o comprimento
+"77 = 1 + 75 + newline" com "1 + 2n = 151" e achei que nao batia. Nao batia porque
+`ntdia` e' o arquivo das configuracoes **dia2**, cujo indice maximo e' n=44.
+Aquelas 36 linhas sao n=2..44, nao n=75.
+
+**Formatos de codificacao (registro para a proxima sessao, verbatim da fonte):**
+    prefixo = classe de simetria: . : / - o c x + *
+              (iden rot2 dia1 ort1 rot4 rct4 dia2 ort2 full respectivamente)
+    corpo   = um caractere por LINHA (n caracteres), coluna do ponto na linha
+    ordem   = linhas de cima para baixo, colunas da esquerda para a direita
+    alfabeto= 0-9 A-Z a-z # $ % & @ ? ! ( ) [ ] < > { } = * + | - / ~ ^ _ : ; , .
+              (90 caracteres; extrato do readme.html, 2026-12)
+  Logo o comprimento de uma linha valida = 1 + n (nao 1 + 2n).
+
+**Status dos jobs:** dia2 4h23; rct4+diag 3h06; orbitas n=31 nao terminou.
+Nenhum resultado. O gap do alvo e' 148 vs 150 confirmado no JSON do leapsinbounds
+(`lower_bound` 148 verified, `upper_bound` 150 verified, gap 2, rel 1.35%).
+
+**Custo deste controle:** segundos (download + decode + verifica 36 objetos).
