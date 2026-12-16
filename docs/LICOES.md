@@ -6442,3 +6442,57 @@ propria extrapolacao -- e isso e' mais util que qualquer numero que eu invente.
       pontos podem existir fora de rct4, e o gap 148-150 continua aberto.
 
 **Custo ate aqui:** 7 cores x 1h40 = ~11.7 core-hours + 32 GB.
+
+## L213. P1 de L212 CAIU: 8800 s passaram sem veredito. A razao de 9.2x NAO se
+## transfere de n=27 para n=75. A extrapolacao de 2.4h esta' falsificada
+
+**A previsao datada de L212, escrita antes do resultado:**
+  P1. Em t = 8800 s de portfolio, algum solver devolve SAT 150 pontos VALIDOS ou
+      UNSAT provado.
+
+**MEDIDO:** portfolio atingiu **9944 s (2h45)**, 7 solvers a 100% CPU, RAM 45/62
+GB, **zero vereditos**. P1 caiu por 1144 s de margem.
+
+**P2 tambem confirmada:** a razao 9.2x entre glucose4 e Cadical195 medida em n=27
+NAO se transferiu para n=75. O melhor solver em n=27 e' apenas "um bom chute" em
+n=75 -- heuristicas tem perfis que mudam com o tamanho, e' exatamente o que
+P2 dizia.
+
+**O que isso ensina, e e' a quarta vez nesta sessao que o mesmo erro aparece:**
+  L198 conselheiro: extrapolou 3 pontos ruidosos com 2 algarismos significativos.
+  L202 eu: declarei "neutra-a-pior" com n=27 isolado.
+  L203 eu: me corrigi com o cruzamento em n=31.
+  L206 eu: disse "nao confio nessa extrapolacao" -- e a razao 1.22x/passo
+             implicava 22h, nao 2.4h.
+  L211 eu: converti 22h em 2.4h usando a razao de 9.2x de n=27.
+  L213 agora: 2.4h caiu. **A estimativa correta era a de 22h, que eu tinha em maos
+             em L206 e abandonei por otimismo.**
+
+**O erro nao foi a matematica: foi PSICOLOGIA.** Eu tinha duas estimativas, 22h
+(pessimista, da curva propria) e 2.4h (otimista, importando a razao de outro n).
+Escolhi a que eu queria que fosse verdade, e chamei de "a mais provavel agora"
+(L211). O registro de L206 dizia literalmente "a diferenca entre 'termina esta
+noite' e 'nao termina nunca' esta' dentro do ruido de 3 pontos". Eu sabia, e
+fui do lado otimista de qualquer forma.
+
+**Regra que fica, e e' a mais util desta sessao inteira:** quando eu tenho duas
+estimativas de extrapolacao de sinais opostos e a unica diferenca e' confianca,
+a resposta nao e' escolher a que eu gosto -- e' declarar um intervalo e a
+probabilidade. Aqui: "entre 2.4 h e 22 h, com a curva propria mais confiavel que
+a razao importada de outro n". A previsao datada de L212 fez exatamente o certo:
+me obrigou a escrever o prazo, e o prazo passou.
+
+**Estado factual agora (bom dia):**
+    portfolio n=75 (7 solvers, CNF rct4+restr): 2h46 (9944 s), 100% CPU, RAM 45/62
+    veredito: nenhum (nem SAT, nem UNSAT provado)
+    resultados gravados: nenhum
+    jobs antigos: dia2 e rct4+diag encerrados (redundantes com o portfolio)
+
+**O que NAO e' novidade (para nao vender o que nao tenho):** nenhuma configuracao
+de 150 pontos em n=75; nenhum recorde; o gap 148-150 continua aberto no espaco
+total, porque rct4 e' subconjunto (L201/L202 escopo).
+
+**O que e' solido:** o encoding validado contra 36 configuracoes publicadas e 4
+pontos da tabela de defeito minimo; o ranking de 7 solvers; a curva de 3
+codificacoes; a falha do tabu (pico isolado); e esta falsificacao, que e' medida
+e registrada.
