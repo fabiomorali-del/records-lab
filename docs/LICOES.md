@@ -3819,3 +3819,99 @@ degrada, ou introduz cruzados de sinal nao controlado.
 composicao e' uma desvantagem sistematica. O otimo mora em correlacao de baixa
 frequencia e essencialmente UM modo (L173), o que e' coerente com tudo medido
 nesta linha.
+
+## L186. A HIERARQUIA DE CLASSES ANALITICAS NAO E' MONOTONA EM C5 -- e o 2o termo vence
+
+Teste direto da afirmacao "polinomios < trig < exp/log < Gama/Bessel < ...":
+se "classe mais poderosa" fosse vantagem, a base mais rica daria bound menor.
+Mesmo orcamento, mesma normalizacao (h em [0,1], massa exata, repara),
+mesmo verificador racional exato.
+
+  familia     N=101        N=201        N=401        spread     k*/N
+  poly       0.4398165    0.4398274    0.4398303    1.4e-05    0.178-0.184
+  trig       0.3967174    0.3949021    0.3939900    2.7e-03   -0.269..-0.264
+  explog     0.4663622    0.4663606    0.4663663    5.7e-06    0.115-0.119
+  bessel     0.4113760    0.4113090    0.4113055    7.1e-05   -0.208..-0.197
+
+(menor = melhor). As quatro convergem (spread <= 3e-3), entao sao limites
+reais das familias, nao ruido de busca.
+
+ORDEM MEDIDA (melhor -> pior): trig < bessel < poly < explog
+ORDEM AFIRMADA:                poly < trig < explog < bessel
+
+Duas violacoes:
+  - explog (3o) e' 18% PIOR que trig (2o)
+  - bessel (4o, funcao especial) e' 4.4% pior que trig (2o)
+O vencedor e' a SEGUNDA classe da lista, nao a mais sofisticada.
+
+**Regra:** "classe mais rica" nao e' eixo de poder para um problema especifico.
+Sofisticacao e' propriedade da FUNCAO; adequacao e' propriedade do PAR
+(funcao, problema). Em C5 o otimo exigido e' uma correlacao de baixa frequencia
+essencialmente de UM modo (L173), que trig K=1 fornece exatamente -- e nenhuma
+classe mais rica fornece melhor, porque o alvo nao precisa de mais.
+
+## L187. ERRO FACTUAL na cadeia de crescimento: multifatorial NAO e' menor que exponencial
+
+Afirmado: "multifatorial < exponencial < tetracao < ...". Medido (exato):
+
+    n= 7: n!! = 105      2^7  = 128      n!! < 2^n
+    n= 8: n!! = 384      2^8  = 256      n!! > 2^n    <- cruzamento
+    n=1000: ln(n!!) = 2957.90   ln(2^1000) = 693.15
+
+n!! e' multiplicativo com passo 2: log(n!!) ~ (n/2)log n, isto e',
+n!! ~ n^{n/2}, SUBEXPONENCIAL-EM-n mas SUPERA qualquer exponencial fixa.
+Ordem correta do trecho: **2^n < n!! < n! < n^n**.
+
+Para k=3: n!^(3) ~ n^{n/3}, ainda > 2^n (medido: n=1000, ln = 1972.82 vs
+693.15) e ainda < n^n (6907.76).
+
+Conclusao: o fatorial e os multifatoriais ficam ENTRE exponencial e potencia
+n^n, nao abaixo do exponencial. A cadeia tem essa inversao.
+
+**Regra:** "cresce mais devagar" tem de ser dito com a base. Fatorial e
+familia (n!^(k)) sao mais lentos que n^n e mais rapidos que c^n para todo c
+fixo. Nao existe posicao "abaixo do exponencial" para eles.
+
+## L188. ERRO DE TIPO na cadeia: TREE(3) e' NUMERO, BB(n) e' FUNCAO
+
+A cadeia escrita "TREE(3) < SSCG(3) < ... < BB(n) < Loader < Rayo" compara
+valores com uma funcao sem fixar n. Enunciados rigorosos possiveis:
+  - "BB domina TREE eventualmente": existe n0 com BB(n) > TREE(n) para n>n0.
+  - "BB(6) vs TREE(3)": comparacao de dois numeros, e BB(6) << TREE(3)
+    (BB(6) tem cotas inferiores da ordem de torres; TREE(3) excede f_{Gamma0}).
+Logo a posicao de BB na cadeia como FUNCAO esta' certa, mas o encaixe
+"depois de SSCG(3)" e' erro de tipo e, numericamente, invertido para n=6.
+
+VERIFICADO sobre TREE (prior art): Wikipedia/Kruskal -- "TREE function
+eventually dominates every provably recursive function of ACA0 + Pi^1_2-BI.
+It grows far faster than f_{Gamma0}(n)". E o ordinal da prova de Kruskal e' o
+PEQUENO ORDINAL DE VEBLEN (nao Gamma0). Entao o checkpoint "TREE(3) domina
+f_{Gamma0}" esta' CORRETO, e a precisao que falta e' Veblen pequeno.
+
+## L189. O que a trilha tem de mais valioso e' o criterio, nao a ordem
+
+A frase certa da mensagem: "Busy Beaver ... nos leva de numeros enormes ate um
+limite do que os computadores podem calcular em geral". Isso e' precisamente o
+eixo que importa e que NAO e' o de tamanho: e' o de VERIFICABILIDADE.
+
+Ordenar por tamanho e' quase inutil (nao ha ordem total entre classes de
+funcoes, e o campeao depende do problema). Ordenar por "o que se pode decidir"
+e' uma ordem real e tem teoremas:
+  - BB(n) nao e' computavel (diagonalizacao sobre maquinas que param)
+  - Maquina de 7910 estados com parada independente de ZFC (Yedidia-Aaronson)
+  - BB(5) = 47.176.870 PROVADO (bbchallenge) -- BB(6) em aberto
+  - eps0 = ordinal de PA (Gentzen, correto); Gamma0 = limite da predicatividade
+    (Feferman-Schutte, correto)
+
+Ligacao com esta linha de pesquisa: TODO o records-lab opera no regime em que
+a verificacao e' barata (certificado = funcao degrau + racional exato, checado
+em O(N^2)). Em C5 a assimetria e' exatamente a inversa do BB: o CERTIFICADO e'
+barato e o que e' caro e' a PROVA DE OTIMALIDADE (lower bound). Medido nesta
+linha: a melhor relaxacao LP+Bochner satura em 0.380713 (bzanghi), 1.5e-4
+abaixo do upper 0.380856. O gap nao fecha por falta de busca -- fecha por falta
+de uma arquitetura de certificado diferente.
+
+**Regra:** antes de ordenar objetos por "tamanho" ou "poder", perguntar qual e'
+a ordem que tem teorema. Para discovery automatizado a ordem util e'
+{decidivel barato} > {decidivel caro} > {indecidivel}, e nao
+{pequeno} < {grande}.
