@@ -6297,3 +6297,43 @@ orbitas) foram testadas; a tabu nem resolve n=27.
 "este CDCL termina ou nao".
 
 **Custo:** ~10 min CPU (8 buscas x ~60-80 s). Arquivo: `verified/no3_tabu.py`.
+
+## L209. O SOLVER importa mais que o encoding: Glucose4 bate Cadical195 por 9.2x
+## no mesmo CNF. Eu estava usando um core de 36
+
+**Mesmo CNF (rct4 + restricao de diagonais, n=27), 8 solvers em paralelo:**
+
+    solver        status   tempo     pontos  verificador  diag
+    glucose4      SAT      100.4 s     54     VALIDO        2
+    kissat404     SAT      316.4 s     54     VALIDO        2
+    maplechrono   SAT      573.4 s     54     VALIDO        2
+    cadical195    SAT      922.9 s     54     VALIDO        2   (medido em L204)
+    lingeling     ERRO: "Limited solve is currently unsupported by Lingeling"
+
+**Glucose4 e' 9.2x mais rapido que Cadical195 no MESMO problema.** Eu usei
+Cadical195 em todos os experimentos desta sessao. Se eu tivesse rodado o portfolio
+no inicio, n=27 teria custado 100 s em vez de 922 s e todos os meus controles
+teriam sido ~9x mais baratos.
+
+**E o erro de metodo e' o mais bobo possivel:** a maquina tem **36 cores** e a
+carga media era ~5. Eu rodava 1-3 solvers por vez. O lever nao era encoding, nem
+simetria, nem orcamento -- era **usar os cores que ja' estavam la'**. Um portfolio
+de 8 solvers custa o mesmo wall-clock do mais lento e devolve o mais rapido.
+
+**Por que solvers diferentes importam aqui:** CDCL e' sensivel a heuristica de
+decisao e a politica de reinicio. Glucose4 usa LBD-based restart, Kissat usa
+diferente, MapleChrono usa chrono backtracking. O mesmo CNF pode ter ordens de
+magnitude diferentes conforme qual ramo e' explorado primeiro. Isso NAO muda o
+espaco de busca (o CNF e' o mesmo, o veredito e' o mesmo) -- muda quanto do espaco
+e' visitado antes de achar. **E' o unico lever que nao arrisca enfraquecer o CNF**
+(o que CEGAR e reparo fizeram, L196/L197).
+
+**Regra que fica:** antes de concluir "o problema e' caro", rode o mesmo CNF em
+todos os solvers disponiveis, em paralelo. Custa uma rodada e pode dar 10x. Eu
+gastei 4h de Cadical195 em n=75 antes de descobrir que Glucose4 existe nesta
+maquina.
+
+**Status:** portfolio rodando n=27 (3 Cadicais ainda, 20+ min) e depois vai para
+n=75 com os 8. Jobs antigos: dia2 5h15, rct4+diag 3h58, ambos sem veredito.
+
+**Custo:** ~10 min wall-clock para o portfolio de n=27.
