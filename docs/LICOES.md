@@ -6870,3 +6870,51 @@ foi o print de sum s, nao o bound.
 **Regra:** toda busca em C5 (ou em qualquer problema com igualdade de massa)
 tem de imprimir a violacao da igualdade a cada resultado. Nao confiar em bound
 reportado por busca que nao confere massa.
+
+## L217. Diagnostico dos processos: 3 travamentos reais, 2 validos. E a ablacao
+## 2x2 desmoraliza as duas "economias" que eu tinha acabado de inventar
+
+**INVENTARIO (pedido do usuario: "verifique se sao validos ou travamentos"):**
+
+    PID     ET      CPU   RAM      o que era                     veredito
+    424391  7h03   99.9   184MB   no3_orbita.py (n=31)          TRAVAMENTO
+    705893  1h55   99.8   197MB   permcurve (n=18)              TRAVAMENTO
+    811537  0h24  100     149MB   no3_hibrido.py (n=20)         TRAVAMENTO
+    540756-65 5h20 700%  ~33GB    portfolio n=75 (7 solvers)     VALIDO
+    848834  0h14  100     117MB   no3_abacao_enc.py             VALIDO
+
+**Por que os tres primeiros sao travamentos e nao trabalho:**
+  orbita: n=27 levou 63.1s, n=29 levou 709.5s (11.3x por passo de 2). n=31 em 7h
+    => fator >35x. A curva de L205 ja' dizia que essa codificacao e' a PIOR em
+    crescimento; deixar rodar mais 7h nao muda o veredito.
+  permcurve: n=15 398.8s, n=18 em 1h55. L216 ja' tinha o numero que mata.
+  hibrido: n=15 963.9s. A ablacao (abaixo) mostra que ele e' o PIOR quadrante.
+  **Os tres eram experimentos cujo resultado eu ja' conhecia por medicao previa.**
+  Deixa-los rodando consumia 3 cores e nao produzia informacao nova.
+
+**O que e' valido:** o portfolio (unica chance real em n=75) e a ablacao (que
+estava no meio de n=15 e produz o numero que eu preciso).
+
+**A ABLACAO 2x2, e ela me corrige de novo. Em n=12, solver FIXO Glucose4:**
+
+    quadrante                          tempo   cl     vars
+    A  pairwise k<=6  + at-least-2/linha  45.7s  5064   1184
+    B  seqcounter     + at-least-2/linha  27.0s  5804   2584
+    C  pairwise k<=6  + at-least-2n      8.2s 10344   3824
+    D  seqcounter     + at-least-2n      3.2s 11084   5224   <- BASELINE
+
+**As duas "economias" que eu inventei em L217 PIORAM. Ambas. Separadamente.**
+  pairwise piora (45.7 vs 27.0; 8.2 vs 3.2) -- 1.7x e 2.6x
+  dropar a restricao global piora 5.6x e 8.4x
+  E o hibrido que eu rodei (43.6s) era exatamente o PIOR quadrante (A).
+
+**O baseline D e' o melhor: mais clausulas, mais variaveis, mais rapido.**
+  D tem 2.2x mais clausulas e 4.4x mais variaveis que A e e' **14.3x mais rapido**.
+  Em n=15, A levou 997.9s; D e' o que eu devo esperar que seja o melhor.
+
+**Quinta vez na sessao que "menos clausulas/variaveis" = PIOR tempo** (L202
+diagonais, L205 orbitas 2572x, L214/L216 permutacoes 347x, agora L217 pairwise).
+O padrao e' consistente e a explicacao tambem: **o CDCL nao paga por tamanho, paga
+por falta de estrutura local aprendivel.** O contador global sobre 5625 variaveis
+da' ao solver o bound "faltam N pontos ate 150" em cada propagacao -- e' informacao
+global que nenhuma versao local substitui.
