@@ -1,0 +1,10 @@
+=== VALIDACAO ===
+  [valida AUC] 4 casos: OK
+
+300 neuronios, 3995 arestas reais
+pontos (sem sinapse direta, observados): 23,160  positivos: 773
+
+AUC do conectoma REAL (estrato sem sinapse): 0.6033
+  (paridade: preditor_controles.py mediu 0,6033 -- deve bater)
+
+=== EVOLUCAO PARTINDO DO REAL ===

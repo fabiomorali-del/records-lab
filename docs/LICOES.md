@@ -4948,3 +4948,57 @@ ou deram ganho constante. Isso e' um diagnostico fechado por medicao, e e' o
 resultado honesto da rodada.
 
 **Custo:** ~8 min CPU. Arquivo: `verified/no3_reparo.py`.
+
+## L201. van Wee: instrumento calibrado, forma simples fraca (36, nao 228)
+
+Implementei a cota de excesso de van Wee em `vanwee.py`, e o que importa e' o
+que a calibracao revelou -- inclusive sobre os meus proprios bugs.
+
+CALIBRACAO (caso perfeito, resposta conhecida = excesso 0):
+    q=3,n=4 Hamming: |C|=9, V=9, cobriu=True, soma1=soma2=9, excesso=0. PASS.
+A identidade `soma1 = sum_c |B_R(c) cap B_1(x)|` e `soma2 = sum_r a_r N(r)`
+fecha EXATA. O instrumento mede o que diz medir.
+
+NO ALVO (lift C_6, 256 palavras):
+    a_r de x a distancia 1: {1:1, 2:9, 3:34, 4:74, 5:93, 6:45}
+    soma1 = soma2 = 22, excesso em B_1(x) = 3, multiplicidade total = 768
+    N(y) = 15 em 256 pontos (codewords) e 18 em 3840 pontos
+    van Wee: N(y) <= |C|/2 = 128. Medido max 18. FOLGA enorme.
+    Cota resultante: |C| >= 2*18 = 36. INUTIL (esfera ja' da 216).
+
+POR QUE A FORMA SIMPLES NAO CHEGA EM 228: a desigualdade de van Wee aperta so'
+quando N(y)/|C| -> 1/2, isto e', quando o codigo e' quase perfeito. Nossa
+construcao tem N/|C| = 18/256 = 0.07. O Teorema 9 do artigo (que da' o 228) nao
+e' esta desigualdade: e' um LP sobre a distribuicao `a_r` com as restricoes de
+tipo exatas, maximizando o tamanho do codigo fracionario. Implementei a
+desigualdade pontual, nao o LP. Registrado como ABERTO com o caminho nomeado.
+
+BUGS MEUS NESTA RODADA, todos pegos por checagem interna (o que funcionou):
+1. `hamming_code` com lista de pontos projetivos errada: usei (1,0),(0,1),(1,a)
+   a em 0..q-2, que repete (1,0) e omite (1,q-1). Correto: (0,1) mais (1,a) para
+   a em F_q -- exatamente q+1 colunas.
+2. Usei aritmetica mod 4 para q=4, que NAO e' corpo. GF(4) precisa de tabela.
+   Sintoma: excesso -4 (negativo), impossivel.
+3. Mascara de vizinhanca com OR das coordenadas iguais -- da' densidade 0.82 em
+   vez de 0.0046. `d(x,y)<=1` e' concordar em >= n-1 coordenadas (soma), nao OR.
+4. Faltava a diagonal na mascara (distancia 0 <= 1).
+
+**Regra:** a calibracao no caso perfeito pegou tres dos quatro bugs porque o
+valor esperado era ZERO e qualquer erro virava numero diferente de zero. Onde o
+valor esperado e' zero, o instrumento e' auditavel ate' o ultimo digito.
+
+## L202. A ponta solta da L200: `wc -l` mentiu, e o flint nao falhou
+
+Na L200 registrei "flint-v1.1-free produziu 0 bytes (falha silenciosa)". FALSO.
+O `wc -l` rodou ENQUANTO o arquivo era escrito. O arquivo tem 7564 bytes e 201
+linhas, e trouxe material util: o Teorema 9 de van Wee e a legenda da tabela de
+Keri confirmando que `y = improved sphere-covering bound`.
+
+O que o flint fez de errado: quebrou a regra TEXT-ONLY e foi ler o PDF e a tabela
+em disco. Mas o conteudo recuperado foi exatamente o que faltava para nomear o
+mecanismo do 228.
+
+**Regra:** antes de registrar falha de um processo em background, conferir o
+TAMANHO do arquivo e o exit code real, nao a contagem de linhas lida no meio da
+escrita. E: `wc -l` em arquivo de saida de LLM mede quebras de linha, nao
+conteudo -- uma resposta inteira em um paragrafo da' 0.
