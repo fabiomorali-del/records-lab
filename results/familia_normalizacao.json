@@ -1,0 +1,26 @@
+{
+  "todos": {
+    "R1 A^2/(dout_i*dout_j)  [=P4]": 0.6560826162502068,
+    "R2 P^2 caminhada aleatoria": 0.6577998717524408,
+    "R3 (A A^T)/(dout_i*dout_j) COLISAO": 0.6317886190633791,
+    "R4 (A A^T)/sqrt(d_i d_j)": 0.6292621007777593,
+    "R5 cosseno de perfis de saida": 0.6292396781399967,
+    "R6 P^2 simetrizado": 0.6617907496276684,
+    "R7 0,1A+0,01A^2 (tipo paper)": 0.6512635694191626,
+    "R8 A^2 puro (L85 baseline)": 0.6414724060896906,
+    "R9 A^2/(dout_i*din_j)": 0.6441175533675327,
+    "R10 A^2/(din_i*din_j)": 0.6289027593910309
+  },
+  "estrato": {
+    "R1 A^2/(dout_i*dout_j)  [=P4]": 0.6172511005538177,
+    "R2 P^2 caminhada aleatoria": 0.6184597869154681,
+    "R3 (A A^T)/(dout_i*dout_j) COLISAO": 0.5932959787522224,
+    "R4 (A A^T)/sqrt(d_i d_j)": 0.5896503301242503,
+    "R5 cosseno de perfis de saida": 0.5896286602757757,
+    "R6 P^2 simetrizado": 0.6223016776912261,
+    "R7 0,1A+0,01A^2 (tipo paper)": 0.6032614219893256,
+    "R8 A^2 puro (L85 baseline)": 0.6032614219893256,
+    "R9 A^2/(dout_i*din_j)": 0.6061578428295714,
+    "R10 A^2/(din_i*din_j)": 0.5969757212751279
+  }
+}

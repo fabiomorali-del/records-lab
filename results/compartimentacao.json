@@ -1,0 +1,88 @@
+{
+  "real": {
+    "scc": 67,
+    "maior_scc": 234,
+    "fraca": 67,
+    "maior_fraca": 234,
+    "modularidade": -1.4815093842839855,
+    "grupos": 68,
+    "entropia_espectral": 0.9340673653674327,
+    "perron": 21.58380711987713,
+    "diametro": 8,
+    "dist_media": 2.816773962804006
+  },
+  "rewired": [
+    {
+      "scc": 67,
+      "maior_fraca": 234,
+      "modularidade": -0.6122787154232394,
+      "perron": 20.71519576277647
+    },
+    {
+      "scc": 67,
+      "maior_fraca": 234,
+      "modularidade": -0.6187668712899286,
+      "perron": 20.586177646785202
+    },
+    {
+      "scc": 67,
+      "maior_fraca": 234,
+      "modularidade": -0.6075954418216283,
+      "perron": 20.59634230466858
+    },
+    {
+      "scc": 67,
+      "maior_fraca": 234,
+      "modularidade": -0.6175829910857489,
+      "perron": 20.573289791864692
+    },
+    {
+      "scc": 67,
+      "maior_fraca": 234,
+      "modularidade": -0.6158106911275851,
+      "perron": 20.456090409344213
+    },
+    {
+      "scc": 67,
+      "maior_fraca": 234,
+      "modularidade": -0.6223298208543602,
+      "perron": 20.55265376440351
+    },
+    {
+      "scc": 67,
+      "maior_fraca": 234,
+      "modularidade": -0.6087634833348108,
+      "perron": 20.620335970689275
+    },
+    {
+      "scc": 67,
+      "maior_fraca": 234,
+      "modularidade": -0.6187668712899286,
+      "perron": 20.578017181426063
+    },
+    {
+      "scc": 67,
+      "maior_fraca": 234,
+      "modularidade": -0.6099333735022878,
+      "perron": 20.606332919844473
+    },
+    {
+      "scc": 67,
+      "maior_fraca": 234,
+      "modularidade": -0.6175829910857489,
+      "perron": 20.676412919685866
+    },
+    {
+      "scc": 67,
+      "maior_fraca": 234,
+      "modularidade": -0.6235212537013317,
+      "perron": 20.522441901740468
+    },
+    {
+      "scc": 67,
+      "maior_fraca": 234,
+      "modularidade": -0.6105190130507347,
+      "perron": 20.486928784203
+    }
+  ]
+}

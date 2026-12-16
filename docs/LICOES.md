@@ -4755,3 +4755,60 @@ e' "nao afirmar nada que nao sobreviva a controle", passa inteiro.
 da diferenca e o split-half.** AUC isolada de 9 testes nao significa nada; o
 intervalo da diferenca nos mesmos pares significa. E o split-half e' o unico
 teste que simula honestamente "eu nao vi estes dados quando escolhi".
+
+## L197. Cota inferior de cobertura: LP = esfera e' PROVADO, e a rigidez de 1-swap explica o plato
+
+Fechamento do arco K_4(6,1).
+
+(1) O LP do set cover NAO pode dar mais que a esfera. Prova em uma linha: o ponto
+uniforme y_v = 1/V e' viavel no dual (cada soma <= |bola|/V = 1), logo LP >= |F|/V
+sempre. Medimos IGUALDADE em todos os casos (4096/19 = 215.578947 exato; K_2(4,1)
+16/5; K_2(5,1) 16/3; K_3(5,1) 22.0909; K_4(4,1) 19.6923). Logo a relaxacao LP do
+set cover e' o PISO da tabela, nao o instrumento. Nenhum orcamento muda isso.
+
+(2) O lower 228 da tabela de Keri vem de "sphere covering bound melhorado"
+(Blokhuis-Lam / van Wee: contagem de excesso sobre pares de bolas). NAO e'
+reproduzivel com a bancada atual: exige contar pares de esferas com excesso,
+o que e' um LP cuja relaxacao ja' medimos saturar. Registrado como aberto.
+
+(3) RIGIDEZ DE 1-SWAP, agora medida: removendo uma palavra de C_6, sobram 15
+buracos reais; o minimo de palavras que os recobre e' 5 -- e o otimo e' EXATAMENTE
+os 5 vetores unitarios e_1..e_5 (cada e_i cobre os 3 buracos da coordenada i).
+Consequencia: 1-swap custa |C| - 1 + 5 = 260 > 256. O lift e' otimo local
+ESTRITO sob 1-swap, e isso explica por que os 12 processos travaram em 15: nao
+ha gradiente de 1-swap, e a vizinhanca de k-swap so' piora (k=1 ja' custa +4).
+O plato de qualquer busca local sobre o lift e' ESTRUTURAL, nao de orcamento.
+
+(4) MINHA HIPOTESE REFUTADA: eu supunha que nenhuma palavra cobriria >=2 buracos
+(logo 15 buracos -> 15 palavras -> 270). MEDIDO: 15 palavras cobrem 3 cada, 90
+cobrem 2, 45 cobrem 1, 3945 cobrem 0. A previsao estava errada por um fator 3.
+Registrado porque o mecanismo certo (minimo 5, vetores unitarios) so' aparece
+depois de refutar a previsao.
+
+**Regra:** relaxacao LP de set cover satisfaz LP >= cota elementar e a medicao de
+igualdade encerra o eixo. Quando a tabela tem um bound de "excesso", o trabalho
+e' caro e a arquitetura do certificado muda (contagem de pares), nao o solver.
+
+## L198. Busca local em objeto com 1-swap rigido: o plato nao e' escassez
+
+Medido: 12 processos, 240 s cada, partindo do lift verificado, todos travam em
+exatamente 15 descobertas; e 1-swap custa 260 > 256 (L197). O plato tem assinatura
+de pico isolado (regra 15c): toda vizinhança de 1-swap e' estritamente pior.
+Sintoma a procurar antes de gastar CPU: os processos convergem para o MESMO
+numero de descobertas e esse numero e' explicavel por uma contagem. Se sim,
+mude de OBJETO (construcao algebrica), nao de parametro de busca.
+
+## L199. Instrumento que empata com o teto elementar nao e' instrumento
+
+Auditoria da bancada de cotas:
+  - `lp_bound.py` (LP do set cover, ponto dual racional, viabilidade exata):
+    empata com a cota de esfera em 5/5 controles e no alvo. Sem folga.
+  - cota de esfera: 216 no alvo.
+  - tabela de Keri: 228 (letra y) .. 256 (trivial).
+  - construcao verificada: 256 (Hamming quaternario x GF(4)).
+O gap que trava a tabela e' 216 -> 228, e o LP nao alcanca nem 217.
+Nao reivindico nada aqui: os tres numeros sao da literatura e o meu unico
+numero novo -- 260 no 1-swap -- e' analise de vizinhanca, nao bound.
+
+**Regra:** se o seu instrumento reproduz o bound elementar e para ali, ele nao
+tem autoridade. O que se entrega ao repositorio e' a prova de que ele para ali.
