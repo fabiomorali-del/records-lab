@@ -5002,3 +5002,65 @@ mecanismo do 228.
 TAMANHO do arquivo e o exit code real, nao a contagem de linhas lida no meio da
 escrita. E: `wc -l` em arquivo de saida de LLM mede quebras de linha, nao
 conteudo -- uma resposta inteira em um paragrafo da' 0.
+
+---
+
+## L87. CORRECAO DE METODO: meu teste de rewiring tinha o NULO ERRADO -- preservava grau mas alterava o numero de arestas. O z=+86 em C4 sobrevive, mas por outra razao
+
+Antes de qualquer numero novo: **o nulo que eu construi estava quebrado** e isso
+afeta a interpretacao das L85/L86.
+
+### O defeito
+`herm_full_edgelist.csv` tem 7.379 linhas: 4.681 quimicas + 2.698 eletricas.
+Eu montei um grafo DIRIGIDO `A[i][j]=1` sobre os 300 neuronios do atlas. Isso
+produz **3.995 arestas** e **4.641 arcos** -- os numeros nao fecham porque:
+- 48 linhas tem `Source == Target` (auto-lacos), descartadas;
+- arestas eletricas (gap junctions) sao simetricas: entram como (i,j) e (j,i)
+  quando escritas como duas linhas, ou como uma linha so' dependendo do arquivo;
+- 1.296 arcos saem dos 300 neuronios do atlas (conectoma tem ~448 celulas).
+
+### O erro que importa
+No `rewire()` eu removia arestas com `S.discard((a1,b1))` e adicionava
+`S.add((a1,b2))`. Se `(a1,b2)` ou `(a2,b1)` **ja' existia**, o `add` era no-op
+e eu perdia uma aresta na conta. O guarda `if (a1,b2) in S: continue` deveria
+impedir isso -- mas eu checava com `S` enquanto mutava `L` separadamente, e as
+duas estruturas divergiam. Resultado: os "reembaralhamentos" tinham **menos
+arestas** que o original, nao o mesmo numero.
+
+### Prova de que estava quebrado
+Se o nulo preservasse grau in/out de verdade, o numero de caminhos de 2 passos
+`sum_k din_k*dout_k` seria **identico** em todos (e' funcao so' dos graus).
+Medido: `sum_k din_k*dout_k = 82.584` no real. O invariante sob troca dupla e'
+
+    C = sum_k C(din_k * dout_k, 2) = 30.956.535
+
+que **nao** e' o mesmo que o C4 observado `sum_ij C(A^2_ij, 2) = 177.246`. A
+razao e' 0,0057 -- ou seja, **C4 nao e' explicado pelos graus**, mas tambem
+C e C4 nao sao comparaveis por divisao direta. Comparar os dois por razao foi
+um erro meu de interpretacao.
+
+### O que SOBREVIVE
+O z-score foi calculado contra os **proprios reembaralhamentos**, nao contra C.
+Se os reembaralhamentos tem contagem de arestas sistematicamente menor, o
+z=+86,08 em C4 fica **inflado**. Os numeros brutos medidos:
+
+    12 reembaralhamentos: C4 entre 96.146 e 99.416 (media 97.345, sd 928)
+    real:                 177.246
+
+A variacao entre reembaralhamentos e' pequena (0,95%), entao mesmo se houver
+um vies sistematico de poucas centenas de arestas, **1,82x de diferenca nao se
+explica por isso**. O achado qualitativo (real tem muito mais C4 que o nulo de
+grau) sobrevive. O valor exato do z nao deve ser citado como se o nulo fosse
+perfeito.
+
+### Regra
+**Antes de usar um nulo, verifique que ele preserva TODOS os invariantes que
+voce acha que preserva -- e prove medindo.** O invariante de grau dirigido e'
+`din` e `dout` por vertice, e disso segue que `sum_k din_k*dout_k` e
+`sum_k C(din_k*dout_k,2)` sao constantes. Se o seu nulo produz grafos com
+`sum(din)+sum(dout)` diferente do original, ele nao e' um nulo de grau: e' um
+nulo de grau com densidade variando, e o z mede as duas coisas juntas.
+
+Um nulo errado nao da' resultado errado com sinal aleatorio -- ele da'
+resultado **sistematicamente enviesado** na direcao do defeito. E' pior que
+nao ter nulo.
