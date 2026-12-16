@@ -4108,3 +4108,58 @@ qual o CUSTO da completude -- aqui, ~50x por passo de n.
 **Custo desta rodada:** ~25 min CPU. Arquivos: `verified/no3_verifica.py`,
 `verified/no3_busca.py`, `verified/no3_perm.py`, `verified/no3_sat.py`,
 `triagem_v2.py`, `_data/open_targets.json`.
+
+## L193. Busy Beaver: nao se "supera" BB -- o salto de Turing e' textbook de 1939
+
+Pergunta: "conseguimos superar a funcao Busy Beaver, criar algo superior?"
+
+RESPOSTA CURTA: nao com algo computavel, e "criar" o que a supera e' o salto de
+Turing, publicado em 1939. Nao e' descoberta; e' definicao.
+
+TRES TEOREMAS, cada um com prova de duas linhas:
+
+T1 (BB domina toda computavel). Para toda f: N->N computavel existe N0 com
+   BB(n) > f(n) para n > N0. Prova: f tem maquina M_f. Construa M_n que roda
+   M_f(n) e escreve 1s por mais f(n) passos. Se BB nao dominasse f, M_n pararia
+   dentro do limite BB(n) -- contradicao. (Ackermann, tetracao, FGH finita:
+   todas dominadas.)
+
+T2 (o salto funciona). Com oraculo 0' para o halting sem oraculo, BB'(n) =
+   max passos de maquinas de n estados COM oraculo. Entao BB' domina BB. Prova:
+   a maquina "pergunte ao oraculo BB(n), rode BB(n)+1 passos" usa o oraculo e
+   tem n0 estados, logo BB'(n0) >= BB(n0)+1.
+
+T3 (nao ha teto). Para qualquer g definivel na mesma linguagem, g' = "g com um
+   salto" domina g. Logo "a funcao que supera todas" nao existe -- diagonalizacao
+   de Cantor/Turing um nivel acima.
+
+ESCADA REAL (com status):
+  f computavel qualquer (Ackermann, tetracao, FGH finita)   DOMINADA por BB
+  BB(n)                                                     nao computavel
+  BB' = BB com 0'                                           teorema: estrito
+  BB^(k)                                                     teorema: estrito
+  BB_alpha, alpha < w1^CK                                    definivel, nao efetiva
+  w1^CK                                                      teto da construcao
+  Rayo(n)                                                    OUTRO EIXO (definibilidade)
+
+CONTROLE VERIFICADO AQUI: `bb_ladder.py` enumera TODAS as maquinas de 2 simbolos
+e reproduz Sigma(1,2,3) = 1,4,6 e S(1,2,3) = 1,6,21 por forca bruta
+(64 / 20736 / 16.777.216 maquinas). PASS.
+
+BUG MEU, pego pelo segundo contador: eu contava `steps` antes de executar a
+transicao de parada, entao S(1)=0 e S(2)=5. Sigma passava (a escrita final era
+tratada a parte) e S falhava. **Dois contadores independentes sobre a mesma
+maquina: um deles sempre pega o erro.** Se eu tivesse medido so' Sigma, teria
+"validado" um simulador quebrado.
+
+O QUE ISTO DIZ SOBRE A LINHA DE PESQUISA
+BB e' o ANTI-SWEET-SPOT exato: verificar exige decidir parada, que e'
+indecidivel, e nenhum certificado finito substitui a decisao. E' o oposto do
+regime onde records-lab opera (certificado barato, checavel em O(N^2)).
+Perseguir BB com essa arquitetura e' perseguir o unico problema onde ela
+necessariamente falha -- nao por falta de orcamento, por teorema.
+
+**Regra:** quando a pergunta e' "podemos construir algo maior que X", primeiro
+pergunte se X e' o teto de uma CLASSE. Se for, o que existe acima e' um salto de
+oraculo, e saltos sao definicoes, nao resultados. O trabalho real esta' em mudar
+de classe, nao em subir a escada dentro dela.

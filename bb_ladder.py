@@ -33,7 +33,15 @@ def machine_tuples(n):
 
 
 def simulate(combo, n, cap):
-    """Devolve (parou, passos, uns) ou (False, cap, -1) se nao parou no cap."""
+    """Devolve (parou, passos, uns). `passos` conta TODAS as transicoes
+    executadas, incluindo a que leva ao estado de parada.
+
+    O bug da primeira versao: eu contava `steps` antes de executar a transicao
+    de parada, entao a maquina que para no primeiro passo reportava 0 em vez
+    de 1, e S(2) saia 5 em vez de 6. Sigma nao acusava porque a escrita final
+    era tratada a parte -- foi por isso que Sigma passou e S falhou. Dois
+    contadores independentes: um deles sempre pega.
+    """
     tape = {}
     st = 0
     pos = 0
@@ -41,17 +49,12 @@ def simulate(combo, n, cap):
     while steps < cap:
         sym = tape.get(pos, 0)
         w, m, nxt = combo[st * 2 + sym]
-        if nxt == n:
-            ones = sum(1 for v in tape.values() if v == 1)
-            if w == 1 and tape.get(pos, 0) == 0:
-                ones += 1
-            elif w == 0 and tape.get(pos, 0) == 1:
-                ones -= 1
-            return True, steps, ones
         tape[pos] = w
+        steps += 1
+        if nxt == n:
+            return True, steps, sum(1 for v in tape.values() if v == 1)
         pos += m
         st = nxt
-        steps += 1
     return False, cap, -1
 
 
