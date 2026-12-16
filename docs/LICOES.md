@@ -5365,3 +5365,44 @@ Isso e' reutilizavel e nao e' especifico de C5: sempre que um minimax tiver
 PLATO de restricoes ativas, a formulacao (h, mu) com as restricoes em mu
 converte o joelho em face de politopo. Medido: 122 iteracoes cegas de SLSQP
 deram 0 ganho; 2 iteracoes da formulacao com mu deram 0.011.
+
+---
+
+## L90. Com orcamento maior a busca ALEATORIA ultrapassa o conectoma real em +0,0347 -- mas isso e' SUSPEITA de overfitting, nao resultado
+
+A L89 mostrou que com 20.000 trocas um grafo aleatorio de mesmo grau empata com o
+real. Aumentando o orcamento, ele **passa na frente**:
+
+```
+partida aleatoria (mesma semente, mesmos graus):
+  20.000 trocas -> AUC 0,6104   (real evoluido: 0,6059, real puro: 0,6033)
+  40.000 trocas -> AUC 0,6170   (+0,0137 sobre o real puro)
+  80.000 trocas -> AUC 0,6380   (+0,0347 sobre o real puro)
+```
+
+### Por que isso NAO pode ser reportado como "o C. elegans nao e' otimo"
+A busca **maximiza AUC sobre os mesmos 23.160 pares que eu uso para avaliar**.
+Isso e' aprendizado supervisionado contra os rotulos de resposta medidos. Um
+grafo que atinge 0,6380 dessa forma pode estar **decorando quais pares respondem**,
+nao descobrindo estrutura. O conectoma real nunca viu os rotulos -- ele e' o
+produto de selecao natural, nao de ajuste a este dataset.
+
+A diferenca e' material:
+- "existe estrutura melhor que o conectoma" = afirmacao sobre biologia;
+- "consigo ajustar um grafo aos rotulos melhor que a biologia" = afirmacao
+  sobre o meu procedimento, e trivialmente verdadeira para qualquer dataset.
+
+### O teste que separa as duas
+Holdout: dividir os pares em treino/teste, evoluir maximizando AUC **so no
+treino**, e medir no teste. Se a vantagem sobreviver no teste, ha' estrutura nao
+explorada. Se evaporar, era overfitting. Rodei com 5 splits (nao confio em um
+split so'), 40.000 trocas cada.
+
+### A regra
+**Nunca reporte "meu otimizador supera X" quando o otimizador viu os rotulos que
+X nunca viu.** A comparacao so' e' valida se ambos sao avaliados em dados que
+nenhum dos dois usou para se ajustar -- e o real nunca se ajustou a nada. Esta
+licao existe para que a L90 nao vire, em uma sessao futura, a afirmacao de que o
+conectoma do C. elegans esta' abaixo do otimo.
+
+(Resultado do holdout na L91.)
