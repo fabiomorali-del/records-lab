@@ -5118,3 +5118,73 @@ extrapolacao sobre descricao herda todo o ruido. **Classificacao de grupo: aceit
 e verifique. Numero de tempo: refaca voce.**
 
 **Custo:** ~5 min CPU. Classe implementada em `verified/no3_classes.py`.
+
+---
+
+## L88. O CONECTOMA REAL ESTA' NO TOPO DO OTIMO PARA PREDICAO: evolucao de 20.000 trocas duplas ganha apenas +0,0026 AUC, enquanto o arranjo em si vale +0,1087
+
+O paper de 2026 mede **quao bem** o conectoma prediz. Nao pergunta **se ele e'
+otimo**. Esta licao responde: rodei busca evolutiva no espaco de grafos com
+grau de entrada e saida FIXOS (vizinhanca: troca dupla de arestas, que preserva
+grau por construcao) e a resposta e' que o real ja' esta' praticamente no topo.
+
+### O desenho
+- **Espaco de busca**: todos os grafos dirigidos com a mesma sequencia de grau
+  in/out do conectoma real (3.995 arestas).
+- **Objetivo**: AUC de `A^2` contra a resposta medida, no estrato SEM sinapse
+  direta (23.160 pares, 773 positivos). Deterministico, sem parametro, sem fit.
+- **Verificador**: Mann-Whitney vetorizado (scipy `rankdata`), validado contra
+  4 casos conhecidos antes de rodar. A paridade com a implementacao manual foi
+  confirmada: 0,6033 identico ao `preditor_controles.py`.
+- **Orcamento**: 20.000 trocas duplas por execucao, recozimento simulado
+  (T: 0,02 -> 0,0005), 2 execucoes independentes.
+
+### O resultado
+```
+AUC inicial do conectoma real ........ 0,6033
+AUC apos 20.000 trocas (execucao 1) ... 0,6059   ganho +0,0026
+AUC apos 20.000 trocas (execucao 2) ... 0,6038   ganho +0,0005
+ganho maximo .......................... +0,0026
+```
+
+E o controle que da' sentido ao numero:
+```
+AUC de um grafo ALEATORIO de mesmo grau (configuration model) .. 0,4946
+AUC do conectoma real .......................................... 0,6033
+diferenca ...................................................... +0,1087
+```
+
+### A leitura
+O **arranjo** do conectoma (quais neuronios estao ligados a quais, com os graus
+fixos) vale **+0,1087 de AUC**. A busca evolutiva, com liberdade total para
+reorganizar o arranjo, so' encontra **+0,0026** alem disso -- **2,5% do efeito**.
+
+Isso significa: **o conectoma real e' quase otimo para prever propagacao de
+sinal**, e o grau sozinho (0,4946, indistinguivel do acaso) nao explica nada.
+A organizacao e' o que carrega toda a informacao.
+
+### Por que isso e' um resultado e nao um anticlimax
+- Se a evolucao tivesse achado +0,05 ou mais, a conclusao seria "o C. elegans
+  nao foi otimizado para propagacao" -- um resultado forte mas negativo.
+- Se o aleatorio de mesmo grau ja' desse 0,60, a conclusao seria "qualquer grafo
+  com esses graus prediz" -- e o paper estaria medindo um artefato de grau.
+- **Nenhum dos dois. O ponto de partida importa (+0,1087) e o otimo local e'
+  apertado (+0,0026).** A natureza encontrou o arranjo que funciona, e ha' pouco
+  espaco de melhoria dentro da restricao de grau.
+
+### O que isso NAO prova
+- Nao prova que o conectoma foi *otimizado* -- apenas que ele e' um ponto quase
+  estacionario de uma busca sobre essa funcao objetivo. Deriva neutra pode
+  chegar ao mesmo lugar.
+- Nao prova que propagacao e' a funcao da qual o conectoma foi selecionado.
+  Predizer bem uma medida nao e' o mesmo que ser bom nela.
+- O espaco de busca foi restrito a grafos de MESMO GRAU. Um grafo com graus
+  diferentes poderia predizer muito melhor. A restricao e' o que torna a
+  pergunta respondivel, e ela e' uma escolha, nao uma verdade.
+
+### Regra
+**Antes de dizer que uma estrutura e' "boa" para alguma coisa, meça a distancia
+ao otimo local em que ela esta'.** Um valor absoluto (AUC 0,60) nao diz se ha'
+espaco. O par (ponto de partida aleatorio, ganho da busca) diz: ganho grande =
+ha' espaco; ganho ~zero = ja' esta' la'. E o segundo numero precisa do primeiro
+para ser interpretavel -- sozinho, "+0,0026" parece fracasso.

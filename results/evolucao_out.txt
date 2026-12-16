@@ -8,3 +8,6 @@ AUC do conectoma REAL (estrato sem sinapse): 0.6033
   (paridade: preditor_controles.py mediu 0,6033 -- deve bater)
 
 === EVOLUCAO PARTINDO DO REAL ===
+    passo 5000: atual=0.5351 melhor=0.6038 aceitos=4952
+    passo 10000: atual=0.5514 melhor=0.6038 aceitos=9813
+    passo 15000: atual=0.5523 melhor=0.6038 aceitos=14563
