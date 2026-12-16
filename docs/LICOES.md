@@ -7206,3 +7206,70 @@ Nada nesta linha ainda e' descoberta. O que tenho:
 - 2 refutacoes minhas (L95);
 - 1 alvo quantificado com o custo medido (L96).
 Nenhum `q` novo. Os SATs em aberto sao a primeira tentativa de produzir um.
+
+---
+
+## L99. TRES bugs meus em uma hora, TODOS pegos por controle, TODOS da mesma familia: medir a coisa errada e nao perceber
+
+Esta licao nao e' sobre Schur. E' sobre o vies que apareceu 3 vezes seguidas.
+
+### Bug 1 -- `custo_local` contava cada violacao 3 vezes
+O `custo_local(v)` tentava contar as clausulas violadas que envolvem `v`, mas
+somava o par `(x,y)`, o mesmo par visto como `(y,x)`, e o resultado `z`. Um unico
+`x+y=z` monocromatico virava 3. Consequencia: **os deltas estavam errados e o
+search era cego** -- ele nao tinha gradiente. Medido:
+```
+total=49   soma dos custo_local=178
+```
+O search rodou 1,5 milhao de iteracoes em `n=4, p=33` (que o SAT resolve em
+0,15 s) e travou em 111 violacoes. Eu ia concluir "local search nao serve" --
+conclusao que seria **falsa e sobre o metodo, nao sobre meu codigo**.
+
+Correcao: representar as clausulas violadas como conjunto de tuplas canonicas, e
+contar pertinencia.
+Verificacao correta (soma NAO deve igualar o total -- cada clausula toca 3
+variaveis; o teste valido e' do DELTA):
+```
+delta correto em 161 de 161 movimentos
+```
+
+**Regra:** para busca local, o teste de sanidade nao e' `total == soma_local`.
+E' `custo_total(estado apos) - custo_total(estado antes) == delta_local`. Um
+search com delta errado e' indistinguivel de um search que nao funciona, e o
+diagnostico errado culpa o metodo.
+
+### Bug 2 -- busquei p CRESCENTE em vez de decrescente
+Primeira abordagem: `para p in range(n, p_max)` chamando DFS em cada. Se `p_max`
+for inalcancavel, o laco queima o orcamento nos casos faceis e nunca chega aos
+dificeis -- e reporta "melhor encontrado" como se fosse resposta. O correto e'
+SAT com `p` DECRESCENTE a partir de um teto conhecido, para que o primeiro SAT
+seja o maior `p`.
+
+### Bug 3 -- `CardEnc.atmost` com `top_id` repetido entre iteracoes
+Ja' documentado na L96, mas o padrao e': **identificador compartilhado entre
+iteracoes de um laco**. Variedade do bug 1: assumir que uma chamada de biblioteca
+e' independente quando ela aloca estado global.
+
+### O padrao dos tres
+Os tres sao "medi a coisa errada e o numero parecia plausivel":
+- 111 violacoes parece um resultado de busca; e' artefato de contagem.
+- "melhor p encontrado = 30" parece fronteira; e' orcamento mal alocado.
+- UNSAT em `n=3,p=9` parece prova; e' colisao de variaveis.
+
+Nenhum dos tres teria sido pego sem um valor de referencia EXTERNO
+(`S+(3)=9`, `S+(4)=33` exatos, e o template `T5` valido com custo 0).
+
+### O que salvou
+Duas calibracoes contra valores conhecidos:
+```
+S+(2)=3, S+(3)=9, S+(4)=33      -> SAT 6/6 correto depois do fix
+custo_total(T5 valido) = 0      -> funcao de custo correta
+delta 161/161                   -> gradiente correto
+```
+Sem elas, eu teria escrito tres licoes erradas sobre "o que nao funciona".
+
+### Regra
+**Antes de concluir que um metodo falha, prove que seu instrumento mede.** Para
+cada metodo novo, o primeiro teste nao e' no problema alvo -- e' num caso onde a
+resposta e' conhecida e o metodo tem de reproduzi-la. Se falhar la, e' o
+instrumento. Foi o que a L95 ja dizia e eu repeti 3 vezes nesta hora.
