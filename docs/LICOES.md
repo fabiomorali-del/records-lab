@@ -3030,3 +3030,58 @@ necessariamente FORMA (cai com k), e o maximo nao pode ser achado no centro.
 **Regra:** derivar o alvo que "zeraria" o objetivo e' util mesmo quando ele e'
 inatingivel -- a IMPOSSIBILIDADE diz qual restricao morde (aqui, Cauchy-Schwarz
 amarrando C_k a C_0). E' mais informativo que mais uma busca cega.
+
+## L168. PREDICAO FALSIFICADA: minimizar sum_k O_k^2 e' PIOR que max_k O_k.
+## A lei de conservacao NAO e' alavanca -- e o motivo e' medivel
+
+Eu derivei de L155/L160: se sum_k O_k = N/2 e' fixo e sum_k grad T_k = 0, entao
+baixar o maximo deveria equivaler a ESPALHAR a massa, logo o objetivo suave
+      F(w) = sum_{k} O_k^2
+(que tem gradiente nao-nulo, ao contrario do max) deveria atingir pico menor.
+Predicao escrita ANTES: com mesmo espaco, orcamento e sementes, 'l2' bate 'max'.
+
+MEDIDO (n=51, D=1000, 60k sweeps, 3 sementes cada):
+
+    objetivo   semente   max_O        sum_O     gap2016
+    max         0        0.392656      25.5000   +0.011729
+    max         1        0.392370      25.5000   +0.011443
+    max         2        0.416330      25.5000   +0.035404
+    l2          0        0.413238      25.5000   +0.032311
+    l2          1        0.412941      25.5000   +0.032014
+    l2          2        0.414477      25.5000   +0.033550
+
+    melhor max = 0.392370 | melhor l2 = 0.412941 | diferenca +0.020570
+
+**PREDICAO FALSIFICADA.** E o padrao e' informativo: o 'l2' e' muito mais
+ESTAVEL (0.4129, 0.4129, 0.4145 -- amplitude 0.0015) e o 'max' e' instavel
+(0.3924, 0.3927, 0.4163 -- amplitude 0.0239, 16x maior). O l2 encontrou um
+ponto CONSISTENTEMENTE pior.
+
+**POR QUE (mecanismo, agora com o dado na mao):** minimizar o segundo momento
+espalha a massa por TODOS os 101 lags -- inclusive os que ja' estavam baixos --
+e o preco e' que a distribuicao fica mais uniforme, com o pico em ~0.413. O max
+direto aceita um perfil MUITO desigual (pico alto num lag, quase zero em outros)
+porque so' um lag precisa ser baixado por vez. **A conservacao da a soma, nao a
+forma: espalhar e' um objetivo diferente de achatar, e neste problema eles sao
+ANTAGONICOS.**
+
+Haugland confirma: ativos em k=2..21 com BURACO em k=0 e +-1 (L163). O otimo tem
+perfil deliberadamente DESIGUAL, nao plano -- e L167 ja' tinha derivado que o
+perfil plano e' impossivel por Cauchy-Schwarz.
+
+**Correcao formal do meu raciocinio:** Cauchy-Schwarz da max >= ||O||_2/sqrt(M),
+que e' um PISO valido. Mas minimizar ||O||_2 nao minimiza max: a desigualdade
+nao e' apertada, e o trade-off real e' que ||O||_2 baixo exige O uniforme, cujo
+maximo e' a propria media, ~0.25..0.41. O 'max' pode explorar assimetria que o
+'l2' penaliza. **Piso e objetivo sao coisas diferentes.**
+
+**Regra:** de uma lei de conservacao NAO se segue que espalhar reduz o pico.
+Um bound (max >= f(||O||)) so' ajuda se for APERTADO, e testar isso e' uma
+corrida, nao uma deducao. Antes de trocar max por soma-de-quadrados em qualquer
+problema minimax, meça os dois -- custou 30 s e derrubou a hipotese.
+
+**O que NAO foi falsificado:** sum_k O_k = N/2 (verificado de novo: sum_O =
+25.5000 exato em todas as 9 linhas, inclusive nos w do l2). A lei vale; ela so'
+nao e' alavanca de otimizacao.
+
+**Custo:** ~1,5 min de CPU. Arquivo: `verified/overlap_l2.py` (versionado).
