@@ -3959,3 +3959,86 @@ linha) ou por titulo, nunca so' pelo numero.** E o proximo numero livre e' L193.
 
 **Regra de metodo:** um ledger que serve de memoria de pesquisa precisa de chave
 unica. Se o registro de licoes nao e' confiavel, todo o resto herda a duvida.
+
+---
+
+## L84. Simular cerebro humano: o gargalo NAO e' compute (errei por ~100x), e o preditor que funciona e' a MESMA conta que eu ja' fazia
+
+Pergunta do Fabio: "voce consegue simular um cerebro humano real? seria inovador".
+Resposta medida, nao opinativa.
+
+### Onde eu errei, e o numero certo
+Estimei de cabeca `1e20 flops/s` para tempo real e concluí "84x o Frontier".
+**Errado por ~100x.** O SOBE 2025 (State of Brain Emulation Report, Zanichelli
+et al.) mediu com 5 compartimentos HH + sinapses Tsodyks-Markram:
+```
+1.4e19 flops/s  (98% e' processamento sinaptico)
+com event-driven + FP16: 3e17 - 1e18 flops/s = 2.300 a 5.000 H100
+```
+E o Lu et al. 2024 **ja' rodou** um modelo de escala humana em 14.000 GPUs.
+Conclusao: **compute deixou de ser a parede.** El Capitan (1.7 exaflops) chega perto.
+
+### As tres paredes reais, em ordem de dureza
+1. **VARREDURA**: MICrONS = 1 mm3 de cortex de rato em 1,4 PB e ~3 anos.
+   Cerebro humano ~1,2e6 mm3 -> serial **3,6 milhoes de anos**. O SOBE 2025
+   chama isso de gargalo primario: "scanning speed, 100,000x too slow".
+2. **NAO SE SABE QUANTO DETALHE E' NECESSARIO**: Sandberg-Bostrom da' 1e15 a
+   1e30 FLOPS. Isso nao e' estimativa -- e' **15 ordens de magnitude de
+   ignorancia**. Sem o alvo, nao ha' como dizer se a simulacao esta' certa.
+3. **O QUE MATA COMO CIENCIA: nao ha' VERIFICADOR.** "Quanto detalhe e'
+   necessario" so' se responde comparando com cerebro real -- e o cerebro real
+   nao emite gabarito. Voce registra ~200 neuronios de 86 bilhoes.
+
+### O teste que decide (e que ja' rodou, por 40 anos)
+**C. elegans: 302 neuronios, conectoma COMPLETO desde 1986.**
+```
+2024 BAAIWorm "mais completo": modela 136 de 302 neuronios, so' zigzag, nao aprende
+OpenWorm (2011-2026): sem modelo que reproduza o comportamento real
+Randi et al. 2023 (Nature): perturbacao de 1 neuronio por vez, resposta gravada
+2025 WIRED: "The Worm That No Computer Scientist Can Crack"
+```
+O motivo esta' escrito pelo proprio OpenWorm: *"we do not know the synaptic
+weights at each of the known synapses. We do not even know whether the synapses
+are inhibitory or excitatory."* A fiacao nao contem o que falta.
+
+### MAS: encontrei o que E' possivel, e ja' medi
+Sale & Richardson 2026 (bioRxiv 2026.11.03.762695), *Connectome structure
+constrains neural activity across scales*: **conectividade direta prediz mal a
+propagacao de sinal; um preditor LIVRE DE PARAMETROS baseado em caminhos de 2
+passos prediz substancialmente melhor.** E o sinal esta' no *arranjo*, nao no
+numero de conexoes.
+
+**A conta de A^2 e' EXATAMENTE a condicao de Zarankiewicz que eu estava
+atacando (L78/L79).** "Sem 2x2 de 1s" == "A^2 sem entrada >= 2" == Sidon.
+Nao e' analogia: e' a mesma estrutura matematica. Eu ja' tinha o instrumento.
+
+### MEDIDO AGORA, no conectoma real (OpenWorm c302, herm_full_edgelist)
+```
+neuronios ............ 448
+sinapses ............. 7.379  (4.681 quimicas + 2.698 eletricas)
+densidade ............ 3,30%
+grau de saida ........ media 14,8  max 63
+grau de entrada ...... media 14,8  max 91
+
+pares com caminho de 2 passos ... 52.043 de 200.704 (25,9%)
+caminhos de 2 passos no total ... 142.109
+maximo para um unico par ........ 56 caminhos
+
+dos 193.671 pares SEM conexao direta, 45.441 (23,5%) TEM caminho de 2 passos
+```
+Este ultimo numero e' a medicao do fenomeno que o paper descreve como "muitos
+neuronios respondem a estimulo sem receber sinapse direta". Reproduzido aqui,
+independentemente, em 0,5 s.
+
+### O que NAO foi medido (declarado, nao escondido)
+Nao baixei o dataset de perturbacao (Randi et al. 2023). Entao **nao medi
+predicao de ATIVIDADE** -- medi predicao de ESTRUTURA. A diferenca importa:
+o paper mede AUC contra resposta medida; eu medi caminhos no grafo. O gabarito
+de atividade nao esta' no meu disco e eu nao vou inventa-lo.
+
+### Regra
+**Quando um projeto parece "grande demais", testar a MENOR instancia onde o
+verificador existe.** Nao "simular cerebro humano" -- mas "o preditor de 2
+passos reproduz o efeito no verme, onde o conectoma e' completo e a perturbacao
+foi medida?" Isso e' falsificavel hoje, em 0,5 s de CPU, e e' a mesma matematica
+que os extremos de grafo que eu ja' estava fazendo.
