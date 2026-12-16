@@ -4524,3 +4524,68 @@ versao deste score era 100% errada E mais lenta; so' a auditoria por movimento
 revelou as duas falhas ao mesmo tempo.
 
 **Custo:** ~10 min CPU. Arquivo: `verified/no3_incr.py`.
+
+## L194. Teto LP de cobertura = cota de esfera. Nao ha relaxacao a ganhar.
+
+Construi `lp_bound.py`: relaxacao LP do set cover de cobertura, dual
+`max 1'y s.t. A^T y <= 1, y>=0`, com o ponto dual reconstruido como RACIONAL e
+viabilidade checada em aritmetica exata (Fraction) -- porque float nao e' prova.
+
+MEDIDO nos controles (K exato conhecido):
+    K_2(4,1)=4   LP=3.200000 = 16/5  esfera=4
+    K_2(5,1)=7   LP=5.333333 = 16/3  esfera=6
+    K_3(4,1)=9   LP=9.000000         esfera=9
+    K_3(5,1)=27  LP=22.090909        esfera=23
+    K_4(4,1)=24  LP=19.692308        esfera=20
+
+O LP EMPATA com a cota de esfera em todos os cinco. Isso e' exatamente o que a
+teoria manda (a cota de esfera e' o ponto dual uniforme y_v = 1/|bola|) e o
+resultado e': **a relaxacao LP do set cover de cobertura NAO tem folga sobre a
+cota de esfera**. Nao existe ganho a extrair ali -- nem por mais orcamento, nem
+por melhor solver.
+
+Consequencia para K_4(6,1): esfera = 4096/19 = 215.6 -> 216. O LP nao passa
+disso. Os 228 da tabela de Keri (letra y = improved sphere-covering) e os 216 da
+cota simples NAO vem de LP de set cover: vem de uma arquitetura de certificado
+DIFERENTE. Confirma a regra 11b por medicao, nao por leitura.
+
+**Regra:** antes de investir num certificado, resolva a relaxacao e compare com o
+teto conhecido. Se empatar com uma cota elementar, o certificado nao tem poder e
+o gap e' estrutural. LP de set cover em cobertura de codigos e' o caso onde isso
+acontece -- e' o piso, nao o instrumento.
+
+## L195. Gerador que nao redescobre a construcao classica nao pode reportar fracasso
+
+`qary_lns.py` partindo do VAZIO em K_4(6,1) M=255: 14 processos x 900 s
+(3,5 h CPU), melhor = 308 palavras descobertas. Registrei como negativo -- e
+estava ERRADO registrar assim: 256 e' CONSTRUTIVEL pela regra de comprimento
+sobre K_4(5,1)=64. Um gerador que nao acha 256 a partir do vazio esta' medindo o
+proprio defeito, nao a parede do problema.
+
+Controle que faltava e agora existe: `hamming_lift.py` constroi GF(4), o codigo
+de Hamming quaternario (|C_5|=64, PERFEITO: 1024/64 = 16 = 1+5*3) e o lift
+C_6 = C_5 x GF(4) com 256 palavras. Verificado por forca bruta pura: cobre F_4^6
+inteiro. **K_4(6,1) <= 256 confirmado por construcao.**
+
+Ataque a 255 a partir dessa semente (12p x 240 s): os 12 processos travam em
+EXATAMENTE 15 descobertas. Nao e' orcamento -- e' pico isolado (regra 15c).
+
+**Regra:** o controle do gerador NAO e' "roda e ve se acha". E' "roda e ve se
+redescobre o otimo conhecido". Se nao redescobre, o numero no alvo e' ruido.
+
+## L196. Minha previsao teorica errou por 4 -- e a medicao deu o mecanismo certo
+
+Previ: removendo (c0,a0) de C_6, as 19 palavras descobertas seriam TODAS
+irreparaveis (nenhuma outra palavra do codigo as cobriria), logo 255 impossivel
+"por perfeicao". MEDIDO: 4 das 19 sao recobertas.
+
+Mecanismo correto: a fibra {c0} x GF(4) tem 4 palavras; removida uma, as outras 3
+cobrem as 4 (cada (c0,b) esta' a distancia 1 de (c0,b')). As outras 15 --
+(w,a0) com d(w,c0)=1 nas 5 primeiras coords -- ficam descobertas, e para elas o
+argumento de perfeicao VALE: com b=a0 exigiria c' em C_5 a distancia 1 de w,
+impossivel porque as bolas de C_5 particionam F_4^5.
+
+**Regra:** a parte do argumento que eu acertei (as 15) e a que eu errei (as 4)
+tem a mesma aparencia de rigor. Um argumento correto em 79% dos casos e' um
+argumento errado. Contar as classes antes de enunciar o lema -- e checar cada
+classe separadamente, como manda a L19.
