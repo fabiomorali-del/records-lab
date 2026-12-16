@@ -2974,3 +2974,59 @@ Logo: um gerador util tem de amostrar FUNCOES DE AUTOCORRELACAO com C_k < 1/4
 para k pequeno (correlacao negativa local), pagando o custo em outros lags por
 conservacao. Amostrar distribuicoes tem piso 0.5 (L162); amostrar alturas sem
 controlar C_k converge para platô subotimo (o caso "frozen" deles, 0.380870).
+
+## L165. PRIMEIRA familia NOSSA que quebra o piso 0.5 -- variancia x suavidade
+
+Antes desta rodada, tudo que eu tinha tentado dava >= 0.5 (constante 0.5 exato,
+iid ~0.50, periodicas 1.0) ou era prior art. A varredura de dois parametros
+(a = amplitude, L = comprimento de correlacao) MOVEU o bound:
+
+  a=0.10  O_0=0.4950  bound=0.4950
+  a=0.20  O_0=0.4800  bound=0.4811
+  a=0.225 O_0=0.4747  bound=0.4809  <- MELHOR
+  a=0.300 O_0=0.4550  bound=0.4880
+  a=0.425 O_0=0.4097  bound=0.5098
+
+Meta-alcancada pela primeira vez: 0.5 -> 0.4809 (N=401, D=1e6, verificacao
+racional exata). Continua longe do recorde (0.380855628): gap +0.100.
+
+**Regra:** quando o piso e' o caso SEM estrutura (iid/constante), o primeiro
+ganho vem de introduzir estrutura com um grau de liberdade. Medir a familia de
+2 parametros e' barato e diz imediatamente se o eixo e' o certo.
+
+## L166. A decomposicao em DOIS ramos (O_0 vs plato) esta' ERRADA -- os lags intermediarios mandam
+
+Eu previ: bound = max(ramo variância = 1-2E[h^2], ramo plato = 1/2 - C_k/2), e
+o otimo no joelho onde empatam. MEDIDO (N=401, L=5): em a=0.425,
+  O_0 = 0.4097,  ramo plato (C_1) = 0.3524,  e bound = 0.5098.
+O bound EXCEDE os dois ramos em 0.10. A decomposicao ignora k intermediarios.
+
+Perfil medido (a=0.425, O_k para k=0..12):
+  0.4097 0.4093 0.4105 0.4130 0.4167 0.4213 0.4266 0.4323 0.4382 0.4440 ...
+O maximo MIGRA para fora conforme a cresce: k* = 0 (a=0.1), 14 (a=0.2),
+19 (a=0.225), 27 (a=0.3), 30 (a=0.425). O_0 desce, o perfil SOBE.
+
+E' o MESMO padrao de Haugland (ativo em k=2..21, buraco em k=0,+-1).
+
+**Regra:** em objetivo que e' max sobre muitos lags, "os dois termos extremos"
+quase nunca sao os que mandam. Medir o argmax em funcao do parametro antes de
+escrever qualquer decomposicao em ramos.
+
+## L167. A DERIVACAO DO ALVO DE CORRELACAO DA UM ALVO IMPOSSIVEL (e isso e' o resultado)
+
+Pedindo perfil PLANO O_k = m para todo k, de O_k = (1-k/N)(1-2C_k):
+    C*_k = (1 - m/(1 - k/N)) / 2
+Para m = 0.3808556 isso da C*_k ~ 0.3096 em k pequeno, decaindo para 0 perto de
+k/N -> 1-m. Quase CONSTANTE nos k que importam.
+
+IMPOSSIBILIDADE (Cauchy-Schwarz): C_k <= C_0 = E[h^2] sempre, com igualdade so'
+se h_i e h_{i+k} proporcionais (isto e', h constante). Perfil plano exigiria
+C_k = C_0 = 0.3096 em k>0, o que forca h constante -- e h constante tem
+E[h^2] = 1/4, nao 0.3096. Contradicao.
+
+Logo: **o otimo NAO tem perfil plano de O_k.** A distribuicao de O_k do otimo tem
+necessariamente FORMA (cai com k), e o maximo nao pode ser achado no centro.
+
+**Regra:** derivar o alvo que "zeraria" o objetivo e' util mesmo quando ele e'
+inatingivel -- a IMPOSSIBILIDADE diz qual restricao morde (aqui, Cauchy-Schwarz
+amarrando C_k a C_0). E' mais informativo que mais uma busca cega.

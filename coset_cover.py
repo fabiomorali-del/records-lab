@@ -232,7 +232,8 @@ def verify_pure(codes, q, n, R):
 
 # ------------------------------------------------------------------ sweep
 
-def sweep(q, n, R, sample=3000, seed=0, top=3, drop=2, quiet=False):
+def sweep(q, n, R, sample=3000, seed=0, top=3, drop=2, quiet=False,
+          use_sat=True, budget=6.0):
     rng = np.random.default_rng(seed)
     best = None
     stats = []
@@ -275,16 +276,19 @@ def sweep(q, n, R, sample=3000, seed=0, top=3, drop=2, quiet=False):
             continue
         cands.sort(key=lambda x: x[0])
         refined = []
-        for size, tails, A, Q in cands[:top]:
-            t = size - 1
-            for _ in range(drop):
-                if t < 1:
-                    break
-                A2 = Q.sat(t, budget=12.0)
-                if A2 is None:
-                    break
-                A, t = A2, t - 1
-            refined.append((len(A), size, tails, A, Q))
+        if use_sat:
+            for size, tails, A, Q in cands[:top]:
+                t = size - 1
+                for _ in range(drop):
+                    if t < 1:
+                        break
+                    A2 = Q.sat(t, budget=budget)
+                    if A2 is None:
+                        break
+                    A, t = A2, t - 1
+                refined.append((len(A), size, tails, A, Q))
+        else:
+            refined = [(c[0], c[0], c[1], c[2], c[3]) for c in cands[:top]]
         refined.sort(key=lambda x: x[0])
         b = refined[0]
         stats.append({"k": k, "mode": mode, "n": nt, "ok": len(cands),
@@ -307,12 +311,15 @@ def main():
     ap.add_argument("--sample", type=int, default=3000)
     ap.add_argument("--top", type=int, default=3)
     ap.add_argument("--drop", type=int, default=2)
+    ap.add_argument("--no-sat", action="store_true")
+    ap.add_argument("--budget", type=float, default=6.0)
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
     lo, hi = KNOWN.get((a.q, a.n, a.R), (None, None))
     print(f"K_{a.q}({a.n},{a.R})  tabela: {lo}..{hi}", flush=True)
     t0 = time.time()
-    best, stats = sweep(a.q, a.n, a.R, a.sample, top=a.top, drop=a.drop)
+    best, stats = sweep(a.q, a.n, a.R, a.sample, top=a.top, drop=a.drop,
+                        use_sat=not a.no_sat, budget=a.budget)
     print(f"tempo total {time.time()-t0:.1f}s", flush=True)
     if best is None:
         print("NENHUM codigo semi-linear")
