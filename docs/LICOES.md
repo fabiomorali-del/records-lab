@@ -6256,3 +6256,44 @@ Nenhum resultado. O gap do alvo e' 148 vs 150 confirmado no JSON do leapsinbound
 (`lower_bound` 148 verified, `upper_bound` 150 verified, gap 2, rel 1.35%).
 
 **Custo deste controle:** segundos (download + decode + verifica 36 objetos).
+
+## L208. Busca TABU sobre orbitas rct4 FALHA no controle. Isto e' a medicao da
+## regra 15c: o alvo e' PICO ISOLADO, nao vale investir em busca local
+
+**Desenho:** representacao por orbitas (L201: 37 orbitas de tamanho 4 + 2 celulas
+diagonais = 150 pontos, tamanho INVARIANTE por construcao). Movimento = troca uma
+orbita. Score incremental auditado a cada movimento contra recalculado do zero
+(regra 25c). Bacia DIFERENTE do CDCL saturado (regra 21: nao somar testes locais).
+
+**CONTROLE contra gabarito externo (Flammenkamp documenta solucao rct4 nesses n):**
+
+    n    SAT exato (L204/L205)    TABU melhor de 4 seeds
+    27        63.1 s              6    (nunca 0)
+    29       709.5 s              10   (nunca 0)
+    31       >2200 s              (rodando)
+
+**A auditoria passou** (score incremental == recalculado, tamanho == 150 sempre).
+Entao nao e' bug: e' o MECANISMO. A busca tabu nao acha 0 nem em n=27, onde a
+solucao existe e o SAT exato acha em 63 s.
+
+**Leitura (regra 15c, e e' o valor real deste experimento):** o conjunto de
+solucoes rct4 e' **pico isolado**, nao regiao densa. Permutar/trocar uma orbita
+leva a estados com 6-16 triplas e nao ha gradiente que desca ate 0. Isto e'
+exatamente o sintoma que a regra 15c descreve: "se a melhor permutuacao fica 20%+
+acima, o alvo e' pico isolado -- recozimento/mutacao/evolucao estao
+estruturalmente condenados". Aqui a razao e' pior que 20%: e' 6 contra 0.
+
+**Consequencia pratica, e ela e' dura:** nao adianta investir em gerador
+evolutivo, recozimento, ou LLM-propoe-solucao nesta familia. O unico mecanismo que
+funcionou em todos os meus testes e' o SAT completo (CDCL). Isto tambem explica
+por que Heule usa SAT e nao busca local -- nao e' preferencia, e' a estrutura.
+
+**E fecha a pergunta da regra 21 para esta linha:** "n=75 nao fecha" nao e'
+artefato de uma bacia. Duas bacias independentes (CDCL saturado e tabu sobre
+orbitas) foram testadas; a tabu nem resolve n=27.
+
+**O que sobra:** o CDCL. E o CDCL em n=75 esta' em 4h48 (dia2) e 3h32
+(rct4+diag) sem veredito. A pergunta que resta nao e' "que outro metodo", e'
+"este CDCL termina ou nao".
+
+**Custo:** ~10 min CPU (8 buscas x ~60-80 s). Arquivo: `verified/no3_tabu.py`.
