@@ -6164,3 +6164,52 @@ uma que so' parece boa no primeiro n.**
 ainda medindo n=31. Nenhum resultado.
 
 **Custo:** (C) 63+709 = 772s ate aqui. Total da linha de controles: ~9700s.
+
+## L206. Balanco da rodada com numeros. Nenhum recorde. Uma curva e' plana,
+## duas explodem, e n=75 nao terminou em 4h
+
+**Estado medido no momento deste registro:**
+
+    job                              tempo    CPU    RSS      resultado
+    n=75 dia2 (celulas)              4h03    99.9%  1.6 GB   nenhum
+    n=75 rct4 + restr (celulas)      2h47   100%    5.1 GB   nenhum
+    controle orbitas n=31            >1h     100%    233 MB   nenhum
+
+**Curvas de controle completas (todas VALIDAS contra gabarito externo):**
+
+    n    (A) celulas   (B) cel+restr   (C) orbitas
+    27     672.3 s        922.9 s        63.1 s
+    29    1645.6 s        838.3 s       709.5 s
+    31    3851.4 s       1021.2 s       >2200 s (nao terminou)
+    fator   2.45x          1.22x         11.3x
+           por passo      por passo      por passo
+
+**Leitura:** (B) e' a unica curva que nao explode. (C), a codificacao com 2572x
+menos variaveis, e' a PIOR em crescimento -- ja' esta' 2x pior que (B) em n=31 e
+piora. (A) explode a 2.45x/passo.
+
+**Extrapolacao de (B) para n=75, e por que eu NAO confio nela:**
+  de n=31 para n=75 sao 22 passos de 2. A 1.22x/passo: 1021 * 1.22^22 ~ 1021 * 79
+  ~ 81000 s ~ 22h. Mas a curva de (B) tem so' 3 pontos e o fator nao e' monotonico
+  (0.91x em 27->29, 1.22x em 29->31). **Se o fator real for 1.5x, sao 1021*1.5^22
+  ~ 1021 * 18000 ~ 5e6 s ~ 60 dias.** A diferenca entre "termina esta noite" e
+  "nao termina nunca" esta' dentro do ruido de 3 pontos. Isso e' exatamente o erro
+  que eu apontei no conselheiro (L198) e no meu proprio L202.
+
+**O que a rodada produziu de defensavel:**
+  1. rct4 e' a classe dos impares (fonte primaria: Flammenkamp, odd_results.html).
+     Meu modulo estava correto e eu o tinha marcado como defeituoso (L200).
+  2. Estrutura rct4 em n impar: exatamente 2 pontos nas diagonais, 37 orbitas de
+     tamanho 4 (L201). **Previsao confirmada 3 vezes** (diag=2 em n=27,29,31).
+  3. table_min_defect valida as 4 medicoes de dia2 (L200). Eu redescobri um numero
+     publicado e chamei de descoberta em L198 -- corrigido.
+  4. Tres codificacoes medidas; variaveis nao predizem tempo (L205). A melhor em
+     n=31 e' a de celulas com restricao, nao a de orbitas.
+  5. 22 falsos resultados meus rejeitados pelo verificador ao longo da linha.
+
+**O que NAO existe:** nenhuma configuracao de 150 pontos em n=75. Nenhum recorde.
+Nenhum numero meu superou o estado da arte. Se os jobs terminarem UNSAT, e' fato
+sobre as classes (dia2, rct4) e nao sobre o problema -- e o espaco total continua
+aberto, como estava.
+
+**Custo acumulado:** ~4h de CPU nos jobs de n=75 + ~2.7h nos controles.
