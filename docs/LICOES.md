@@ -7394,3 +7394,71 @@ load 11-37). Meus processos: 0.
    Custo: horas. Se UNSAT/timeout, registra limite empirico.
 3. **Busca no espaco das CONDICOES do template** (nao das coloracoes): e' o que o
    certificado do Claude descreve e o que ainda nao implementei.
+
+---
+
+## L102. BATCH DE 4 PROCESSOS: quatro falhas, zero resultados -- e a auditoria que eu devia ter feito ANTES de confiar em qualquer UNSAT
+
+### O que o batch entregou
+```
+proc 47315eb73fdd  n=5 varredura      AttributeError: Cadical153.set_timeout
+proc fd80c999dce2  n=5 varredura      morto por mim (24 min, load alheio 11-37)
+proc e5b055a80b8f  n=6 incremental    morto por mim (8min47)
+proc a8738b81750c   n=6 p=381         exit -9 (morto)
+```
+**Zero resultados.** Dois morreram por bug meu (`set_timeout` nao existe em
+Cadical153 -- corrigido para timer+interrupt), dois porque eu os matei para
+respeitar a regra de CPU do Fabio (load chegou a 47 por causa de 10 forks de
+`no3_portfolio.py` alheios, rodando ha' >13 h).
+
+### O erro de metodo que quase passou: a clausula "1 na cor 0"
+Meu `sat_template.build()` fixa **`[idx(1, 0)]`** -- o inteiro 1 tem de estar na
+cor 0 (nao-especial) -- como quebra de simetria. Mas a **Definition 2.1 permite 1
+na COR ESPECIAL**: a cor especial so' precisa ser sum-free linear, sem condicao
+de wrap. Se a restricao nao for preservadora de solucoes, **todo UNSAT meu seria
+sem valor** -- eu estaria provando impossibilidade de um problema mais restrito e
+relatando como impossibilidade do original.
+
+Isso e' grave e eu so' notei depois de rodar 4 processos e matar todos.
+
+### A auditoria, feita agora
+**Teste 1 -- contra os 6 valores exatos conhecidos** (`S+(2)=3, S+(3)=9, S+(4)=33`):
+```
+n=2 p= 3: fix=SAT   [OK]   sem-fix=SAT   [OK]
+n=2 p= 4: fix=UNSAT [OK]   sem-fix=UNSAT [OK]
+n=3 p= 9: fix=SAT   [OK]   sem-fix=SAT   [OK]
+n=3 p=10: fix=UNSAT [OK]   sem-fix=UNSAT [OK]
+n=4 p=33: fix=SAT   [OK]   sem-fix=SAT   [OK]
+n=4 p=34: fix=UNSAT [OK]   sem-fix=UNSAT [OK]
+```
+**Teste 2 -- caca direta ao contraexemplo**: varrer `n=2..6`, `p` ate `n+13`
+(65 casos) comparando A (1 nao-especial, minha codificacao), B (1 especial) e
+C (sem restricao):
+```
+Nenhuma divergencia A vs C na faixa varrida.
+```
+Se existisse `(n,p)` com A=UNSAT e B=SAT, a restricao perderia solucao. Nao
+existe nessa faixa.
+
+**Conclusao registrada com o limite explicito:** a clausula e' inofensiva nos 65
+casos varridos e nao destroi os 6 valores exatos. **Nao e' prova geral** -- e'
+evidencia empirica numa faixa. Para uso em `p` grandes (381, 1249) isso e' o
+melhor que tenho, e e' honesto dizer que e' heuristico.
+
+### Porem: ha' uma razao teorica para a restricao ser segura
+Se 1 esta' na cor especial `S`, entao nenhum `s in S` tem `s-1 in S` (senao
+`1+(s-1)=s` violaria sum-free). Isso e' uma condicao real, nao artefato. O que
+nao sei e' se **sempre** existe um template equivalente com 1 fora da especial.
+Por isso a evidencia empirica importa e a prova nao existe.
+
+### Custo real desta rodada
+~1h20 de CPU minha, mais 2 ciclos de matar processos. Load da maquina chegou a
+47 por causa de forks alheios; **nenhum dos meus processos sobreviveu nem
+produziu numero**.
+
+### Regra
+**Antes de reportar UNSAT, prove que sua codificacao nao e' mais restritiva que
+o problema.** Dois testes: (a) reproduzir valores exatos conhecidos com e sem a
+restricao; (b) cacar contraexemplo onde a restricao alternativa e' SAT e a sua e'
+UNSAT. "Bateu nos casos conhecidos" nao basta -- uma restricao pode ser
+inofensiva nos pequenos e fatal nos grandes, que e' exatamente onde eu quero usar.
